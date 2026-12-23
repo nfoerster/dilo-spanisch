@@ -13,15 +13,27 @@
 
 Die **Web-App** gleicht deinen Lernstand auch bei ausgeschaltetem PC ab. Tippe auf den Status, um den Abgleich anzustoßen. Wenn beide Geräte verschiedene Übungen bearbeiten, führt Dilo sie zusammen. Bei zwei konkurrierenden Ständen derselben offenen Aufgabe bietet **Stand prüfen** die Wahl. Du kannst beide vorher herunterladen. Verwende ein eigenes Browserprofil und kein privates Fenster. Gelöschte Browserdaten entfernen den Offlinekurs und können noch ausstehende Änderungen löschen.
 
+## Mikrofon einstellen und testen
+
+Falls die App noch die bisherige Ansicht zeigt, öffne den Synchronisierungsstatus und wähle **Neue Version laden**, sobald der Knopf erscheint. Alternativ alle Dilo-Fenster schließen und die App mit Internet erneut öffnen. Den Lernstand und die Website-Daten behalten.
+
+1. Öffne **Einstellungen → Mikrofon → Mikrofon testen**. Erlaube den Zugriff und sage „Un café con leche, por favor“. Nach einer kurzen Pause endet die Aufnahme. Mit **Stopp** kannst du sie auch selbst beenden.
+2. **Anhören** spielt deine Aufnahme ab. Wenn du nichts hörst oder der Pegel flach bleibt, wähle unter **Audioeingang** ein anderes Mikrofon. Die Gerätenamen erscheinen häufig erst nach der ersten Freigabe. Prüfe bei Bedarf die Freigabe für Dilo im Browser und für den Browser in Windows oder Android. Öffne die Seite direkt in Chrome oder Edge, falls das eingebettete Fenster den Zugriff blockiert.
+3. **Mit Whisper am PC prüfen** zeigt den erkannten Wortlaut. Dafür muss der aktuelle Tutor geöffnet sein. **Im Browser prüfen** nutzt das spanische Offline-Modell. Der Test zählt weder als Übung noch zum Fortschritt. Die Testaufnahme wird beim Verlassen der Einstellungen verworfen.
+4. Bei **Worterkennung → Automatisch** nutzt Dilo den erreichbaren PC-Tutor mit Whisper. Fehlt die Verbindung, erkennt der Browser Spanisch mit Vosk. **Nur in diesem Browser** hält den Ton auf dem aktuellen Gerät. Diese Wahl und die Mikrofon-Auswahl gelten je Browser. Für den Flugmodus den Offlinekurs vorab laden.
+
 ## Der KI-Tutor am PC
 
 1. Starte [Dilo Tutor starten.cmd](Dilo%20Tutor%20starten.cmd) im Spanisch-Ordner auf deinem Windows-PC per Doppelklick. Warte, bis das kleine Fenster **Bereit** meldet. Lass es geöffnet. Du brauchst kein Browserfenster am PC.
 2. Öffne auf dem Handy oder PC **KI-Livechat**. Wähle **Meine Lektion**, **Freies Gespräch** oder eine der 17 Reisesituationen. **Ganz einfach** ist für den Einstieg gedacht. Du kannst nach einer Lektion direkt auf **Lektion mit KI vertiefen** tippen.
-3. Hör dir die erste Frage an. **Deutsch** zeigt eine Übersetzung, **Beispiel** hilft dir beim Antworten. Mit dem Schildkrötensymbol wird der Satz langsamer vorgelesen.
-4. Tippe auf **Spanisch sprechen**, erlaube bei Bedarf das Mikrofon, antworte und drücke **Stopp**. Prüfe den erkannten Satz und sende ihn ab. Bei Erkennungsfehlern kannst du erneut sprechen oder den Text korrigieren. Über **Tippen** kannst du auch eine kurze Frage auf Deutsch stellen.
-5. Unter **Fortschritt** zeigt **KI-Livechat** die Zahl deiner Antworten. Gesprochene Beiträge zählen zusätzlich unter **Gesprochen**. Freie Antworten bekommen keine automatischen Fehlerpunkte. Die KI kann sich beim Hören, bei der Grammatik oder beim Übersetzen irren.
+3. Wähle **Freisprechen** und tippe auf **Gespräch starten**. Hör dir die erste Frage an. Nach der Wiedergabe öffnet sich das Mikrofon. Antworte auf Spanisch, sobald **Ich höre zu** erscheint. Eine Sprechpause von etwa anderthalb Sekunden beendet die Aufnahme und sendet den erkannten Satz. Die nächste Antwort wird vorgelesen. **Pause** unterbricht das Freisprechen. **Beenden** schließt den Dialog. Dilo braucht dafür die Einstellungen **Automatisch vorspielen** an und **Leise üben** aus.
+4. Für mehr Kontrolle wähle **Vor Senden prüfen**. **Spanisch sprechen** startet eine Aufnahme. Prüfe den erkannten Satz und sende ihn ab oder nimm ihn erneut auf. Mit **DE** stellst du bei verbundenem Whisper eine Frage auf Deutsch. Prüfe sie vor dem Senden. Danach ist Spanisch wieder eingestellt. Über **Tippen** geht es auch ohne Ton.
+5. Mit **Deutsch** siehst du die Übersetzung. **Beispiel** hilft beim Antworten, die Schildkröte spielt langsamer ab. Bei erkannten Fehlern bekommst du eine bessere Formulierung. Kurze Korrekturen kannst du noch einmal anhören. Beim Freisprechen spielt Dilo verfügbare gesprochene Korrekturen vor der Antwort ab.
+6. Unter **Fortschritt** zeigt **KI-Livechat** die Zahl deiner Antworten. Gesprochene Beiträge zählen zusätzlich unter **Gesprochen**. Freie Antworten bekommen keine automatischen Fehlerpunkte. Die KI kann sich beim Hören, bei der Grammatik oder beim Übersetzen irren.
 
 Im Tutorfenster wählst du **Schnell · Qwen3.5 9B** oder **Groß · Qwen4 35B**. Dilo merkt sich die letzte erfolgreiche Auswahl am PC. Auf dem Handy kannst du unter **KI-Modell** für dein Gespräch ein anderes Modell auswählen. Mit **Wie am PC** verwendest du wieder die PC-Voreinstellung. Das Laden beim Wechsel kann einen Moment dauern.
+
+Mit **KI-Modell → Codex · ChatGPT** wählst du ausdrücklich den Online-Chat über die Codex-Anmeldung am PC. Dazu muss Codex installiert und mit ChatGPT angemeldet sein. Der [Codex App Server](https://learn.chatgpt.com/docs/app-server) erhält die Dialogtexte, den Übungskontext und ausgewählte Lernwörter. Dafür gelten die [Nutzungsgrenzen deines Kontos](https://learn.chatgpt.com/docs/pricing). Das Mikrofon und die Sprachausgabe übernimmt Dilo. Du kannst im nächsten Gespräch wieder eines der beiden Unsloth-Modelle wählen.
 
 Nach zehn Minuten ohne Anfrage gibt Dilo den Modellspeicher frei. Bei der nächsten Nachricht lädt Dilo das Modell wieder. **Tutor beenden** meldet den PC ab.
 
@@ -29,9 +41,11 @@ Der Livechat braucht Internet und einen eingeschalteten PC. Das Handy kann unter
 
 ## Was läuft wo?
 
-Die Lektionen und die geführten Dialoge sind redaktionell vorbereitet. Der Livechat erzeugt seine Antworten auf deinem PC mit einem der beiden Unsloth-Modelle und der CUDA-Laufzeit von Unsloth Studio. Die ChatGPT-Anmeldung schützt den Zugang zur privaten App. Dilo benötigt weder einen kostenpflichtigen OpenAI-API-Schlüssel noch Ollama. Ein neues ChatGPT-Gespräch ist vom Dilo-Dialog getrennt.
+Die Lektionen und die geführten Dialoge haben vorbereitete Beispiele. Die KI erzeugt die Antworten im Livechat. Standardmäßig läuft dafür eines der beiden Unsloth-Modelle auf deinem Windows-PC. Dilo braucht dafür keinen OpenAI-API-Schlüssel. Der optionale Codex-Modus sendet Text über deine ChatGPT-Anmeldung. Deine Audiodaten gehen bei keiner Modellauswahl an Codex.
 
-Die Worterkennung im Browser nutzt Vosk. Im Livechat wird nur der von dir freigegebene Text zusammen mit dem Gesprächskontext und ausgewählten Lernwörtern verschlüsselt an den PC geschickt. Die Stimme für die Antwort erzeugt der PC mit Piper. Die private Website vermittelt die verschlüsselten Nachrichten. Nachrichten sind kurzzeitig abrufbar und werden nach Abholung gelöscht. Nach Verbindungsabbruch kann ein abgelaufener verschlüsselter Auftrag bis zum nächsten Kontakt im Postfach bleiben. Es gibt keinen gespeicherten Gesprächsverlauf. Der Lernstand in der privaten Datenbank enthält Übungsdaten, offene Aufgaben und Statistik.
+Die Web-App schickt bei **Whisper** pro Aufnahme höchstens 15 Sekunden Ton verschlüsselt über die private Website zum PC. Die Erkennung erfolgt dort mit Whisper Small. Bei der Browser-Erkennung wird der Ton direkt im Browser verarbeitet. Im Livechat gehen die erkannten oder eingegebenen Sätze mit dem Gesprächskontext anschließend verschlüsselt zum PC. Piper erzeugt dort die spanische Stimme.
+
+Die Website vermittelt die verschlüsselten Aufträge. Sie werden bei Abholung aus dem Postfach entfernt. Nach einem Verbindungsabbruch kann ein abgelaufener verschlüsselter Auftrag bis zum nächsten Kontakt im Postfach bleiben. Dilo speichert in der Lerndatenbank nur Übungsdaten, offene Aufgaben und Statistik. Beim Schließen verwirft die App den Dialog.
 
 ## Wenn du schon mit Dilo.html geübt hast
 
@@ -44,8 +58,8 @@ Die Datei hat einen eigenen Speicher. Für die einmalige Übernahme öffne dort 
 ## Deine ersten fünf Minuten
 
 1. Starte unter **Heute** die Lektion **Hallo sagen**. Hör dir die Grüße an. Mit der Schildkröte hörst du ein Beispiel langsamer.
-2. Sprich es laut nach. Mit **Aufnehmen** kannst du dich selbst anhören. Beim ersten Mal fragt der Browser nach der Mikrofonfreigabe. Stoppe die Aufnahme, sobald du fertig bist. Sie endet spätestens nach 15 Sekunden.
-3. In einer Sprechaufgabe kannst du auch **Ohne Mikrofon** wählen. Sprich zuerst, decke dann das Beispiel auf und markiere bei Bedarf **Laut gesagt**. Mit **Noch üben**, **Unsicher** oder **Gewusst** entscheidest du, wann du die Karte wiedersehen solltest.
+2. Sprich es laut nach. Tippe auf **Aufnehmen**. Dilo hört bis zu einer kurzen Sprechpause zu und zeigt dir die erkannten Wörter. Mit **Meine Aufnahme** kannst du dich selbst anhören.
+3. Wenn der Wortlaut passt, übernimmt **Weiter** das Ergebnis. Bei Abweichungen kannst du **Neu aufnehmen** oder den Satz **Zum Wiederholen vormerken**. Die Erkennung kann sich verhören. Dafür gibt es **Selbst bewerten**. In einer Sprechaufgabe kannst du auch **Ohne Mikrofon** wählen. Sprich zuerst, decke dann das Beispiel auf und markiere bei Bedarf **Laut gesagt**. Mit **Noch üben**, **Unsicher** oder **Gewusst** entscheidest du, wann du die Karte wiedersehen solltest.
 4. Über **Später fortsetzen** kommst du zurück zur Übersicht. Beim nächsten Start bringt dich **Weiterlernen** zur offenen Aufgabe. Die App startet ohne angerechnete Übungen aus früheren Chats.
 
 ## Wenn du nur kurz Zeit hast
@@ -55,9 +69,9 @@ Die Datei hat einen eigenen Speicher. Für die einmalige Übernahme öffne dort 
 | für ein paar Minuten weiterlernen | **Heute → Lektion starten** oder **Weiterlernen** |
 | ohne Ton üben | **Heute → Leise üben**. Dann liest und wählst du Antworten. Ton gibt es nur, wenn du ihn ausdrücklich abspielst. |
 | einen Dialog zuerst hören | **Gespräche → Auf der Plaza → Beide Rollen anhören** |
-| in den Pausen selbst antworten | **Gespräche → Im Straßencafé → Mitsprechen**. Nach deiner Antwort hörst du ein Beispiel. Bestätige am Ende, wenn du alle Antworten laut gesagt hast. |
-| ein Gespräch mit Hilfen durchspielen | **Gespräche → Los geht’s**. Du kannst Übersetzung, Satzanfang und nach der Antwort weitere Formulierungen aufrufen. |
-| bestimmte Wörter üben | **Vokabeln**. Filtere nach Kapitel, Merkliste oder unsicheren Karten, dann wähle **Auswahl üben**. |
+| ein Gespräch mit Korrektur üben | **Gespräche → Im Straßencafé → Mitsprechen**. Du hörst die Frage und ein Beispiel. Danach öffnet sich das Mikrofon zum Nachsprechen. |
+| ohne Vorlage sprechen | Blende in der Übung das Beispiel mit **Ohne Vorlage sprechen** aus. Du kannst die Vorlage jederzeit wieder einblenden. |
+| bestimmte Wörter üben | **Vokabeln**. Filtere nach Kapitel, Merkliste oder unsicheren Karten, dann wähle **Auswahl üben**. Auch auf den Lernkarten kannst du direkt antworten und deine Wörter prüfen lassen. |
 | Zahlen hören oder sagen | **Vokabeln → Zahlentrainer**. Fang mit 1 bis 10 an. |
 | das Tagesziel oder Tempo ändern | **Einstellungen**. Voreingestellt sind fünf Minuten und fünf Karten pro kurzer Runde. |
 
@@ -65,7 +79,7 @@ Die Datei hat einen eigenen Speicher. Für die einmalige Übernahme öffne dort 
 
 Im **Lernpfad** findest du 32 kurze Lektionen in acht Kapiteln. Du beginnst mit Grüßen, Namen und Nachfragen. Dann übst du Café, Zahlen, Restaurant, Wege und Fahrkarten, Hotel und Ferienwohnung, Einkaufen und Verhandeln sowie Smalltalk. In „Ein Abend in Spanien“ wechselst du von der Rezeption zu einer Verabredung und ins Restaurant. Jede Lektion enthält sechs Wörter oder Redewendungen, eine kleine Grammatikaufgabe, einen Lesetext und mündliche Antworten. Schreiben ist für keine Aufgabe erforderlich.
 
-Unter **Gespräche** gibt es 17 Rollenspiele mit je zwei Varianten. Die Gespräche folgen vorbereiteten Szenen. Ab 70 Prozent sicheren Antworten schlägt Dilo beim nächsten Mal die andere Variante vor. Wenn du das Mitsprechen bestätigst, zählt die App die Lernzeit und die gesprochenen Antworten. Eine Station im Lernpfad schließt du über die geführte Runde ab.
+Unter **Gespräche** gibt es 17 Rollenspiele. Jede Situation hat einen festen Ablauf. Du kannst beide Rollen anhören oder unter **Mitsprechen** Satz für Satz üben. Dilo vergleicht die erkannten Wörter mit dem Beispiel und passenden Alternativen. Deine Antworten und die Lernzeit zählen zur Übung. Alte, pausierte Gespräche kannst du an der bisherigen Stelle abschließen. Beim Einstieg über **Weiterlernen** ist die Vorlage sichtbar. Das Mikrofon startest du dann selbst über **Antwort aufnehmen**.
 
 **Fortschritt** zeigt dir 7, 14 oder 30 Tage. Der Reiter **Wortschatz** zählt jede der 192 Lernkarten beim ersten Kennenlernen. Wähle einen Tag für die Einzelheiten. „Gefestigt“ bedeutet, dass du die Karte an mindestens drei verschiedenen Lerntagen erfolgreich abgerufen hast. Zum Üben werden auch deine Selbsteinschätzungen gezählt. Der separate Zahlentrainer umfasst 0 bis 100.
 
@@ -85,8 +99,8 @@ Wenn der Lernstand im Projekt liegt, reicht bei der nächsten Unterhaltung eine 
 
 ## Ton und Datenschutz
 
-Die Sprachbeispiele wurden synthetisch auf Spanisch aus Spanien erzeugt. Die optionale Worterkennung läuft lokal und orientiert sich am Kurswortschatz. Sie kann sich verhören und vergibt keine Aussprachebewertung. Nutze das Beispiel und **Meine Aufnahme** zum Vergleich. Wenn dein Mikrofon nicht verfügbar ist, funktionieren die mündlichen Aufgaben auch mit Selbsteinschätzung.
+Die Hörbeispiele sind synthetische Stimmen aus Spanien. Dilo prüft Wortlaut und Reihenfolge. Das ist keine phonetische Bewertung einzelner Laute oder deines Akzents. Schau bei Zweifeln auf den erkannten Satz, höre deine Aufnahme an und vergleiche sie mit dem langsamen Beispiel.
 
-Das Mikrofon startet nur auf deinen ausdrücklichen Klick. Dilo verwirft die Aufnahme beim Aufgabenwechsel. Weder Aufnahme noch Transkript werden Teil der Sicherungen. Bei der optionalen Ordnerkopie können die Fortschrittsdateien durch OneDrive synchronisiert werden.
+Beim Freisprechen und beim geführten Mitsprechen geht nach der Wiedergabe das Mikrofon an. Andere Aufnahmen startest du selbst. Beim Wechsel in den Hintergrund stoppt die Aufnahme. Aufnahmen und Transkripte gehören nicht zum Lernstand. Bei der optionalen Ordnerkopie können die Fortschrittsdateien durch OneDrive synchronisiert werden.
 
 [Quellen und Lizenzen](licenses/QUELLEN.md) · [Illustrationen und Prompts](tools/illustrations.md) · [Aufbau und Tests](tools/ENTWICKLUNG.md)

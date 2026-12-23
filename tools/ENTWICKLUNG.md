@@ -17,21 +17,21 @@ Wenn Norman den Ordner verbunden hat, liegen die Dateien unter `Lernstand/`. Fü
 | Stelle | Aufgabe |
 | --- | --- |
 | `app/course.js`, `basics.js`, `ordering.js`, `travel.js`, `market.js` | Kapitel, Lektionen, Lernkarten, kleine Lesetexte und Regeln |
-| `app/scenes.js`, `variations.js`, `extras.js` | Rollenspiele, Varianten, Zahlentrainer und Sätze des Tages |
+| `app/scenes.js`, `variations.js`, `extras.js` | Rollenspiele, Kompatibilität für alte Dialoge, Zahlentrainer und Sätze des Tages |
 | `app/engine.js` | Fälligkeit nach lokalem Kalendertag, Aufgaben, Vergleich, Fortschritt, Wiederaufnahme und Prüfung von Sicherungen |
 | `app/view.js`, `pages.js`, `practice.js`, `preview.js`, `main.js` | Bildschirmansichten, Aufgabensteuerung, Dialoge und interaktiver Verlauf |
-| `app/device.js`, `folder.js`, `capture.js`, `speech.js` | Lokaler Speicher, optionale Ordnerkopie, Wiedergabe, Aufnahme und lokale Erkennung |
+| `app/device.js`, `folder.js`, `capture.js`, `microphone.js`, `speech.js` | Lokaler Speicher, optionale Ordnerkopie, Wiedergabe, Aufnahme und lokale Erkennung |
 | `app/assets/`, `app/voices/`, `app/offline/` | Medien und WebAssembly-Sprachmodell |
 | `tools/pack.cjs` | Erstellt die eigenständige HTML-Datei nur aus ausdrücklich aufgeführten Ressourcen. Lernstände und Testprofile werden nicht eingelesen. |
 | `mobile/` | Installierbare Web-App, Service Worker, Offlinepakete, Synchronisierung und Livegespräche |
 | `tools/mobile.cjs` | Packt die Web-App aus `app/` und `mobile/` in `site/public/` |
 | [`site/`](../site/README.md) | Anmeldung, D1-Datenbank, Revisionskontrolle und verschlüsselte Vermittlung der Gespräche |
-| `tutor/` | Windows-Fenster, ausgehende Verbindung zur Site, lokales Unsloth Studio, Rollenspiele und Piper |
+| `tutor/` | Windows-Fenster, ausgehende Verbindung zur Site, lokales Unsloth Studio, Whisper, optionaler Codex-Chat und Piper |
 | `tools/tutor-course.cjs` | Erstellt `tutor/course.json` aus den festen Kursdaten. Das Windows-Fenster braucht dadurch keine Node.js-Installation. |
 
-Für vorhandene Lektionen und Szenen stabile Kennungen und die Reihenfolge der Karten innerhalb einer Lektion beibehalten. Offene Runden verwenden diese Kennungen und gespeicherte Aufgabentypen. Jede Lektion hat sechs Karten und zwei Gesprächsantworten. Beim Anlegen neuer Kapitel die Kapitelgrenzen in der Validierung und in den Ansichten mitprüfen. Varianten einer Szene haben gleich viele Antworten.
+Für vorhandene Lektionen und Szenen stabile Kennungen und die Reihenfolge der Karten innerhalb einer Lektion beibehalten. Offene Runden verwenden diese Kennungen und gespeicherte Aufgabentypen. Jede Lektion hat sechs Karten und zwei Gesprächsantworten. Beim Anlegen neuer Kapitel die Kapitelgrenzen in der Validierung und in den Ansichten mitprüfen. Neue Dialoge verwenden immer die erste Fassung. Die anderen Texte bleiben erhalten, bis auch ältere gespeicherte Runden beendet sind.
 
-Nach Änderungen an den Lektionen `node tools/tutor-course.cjs` ausführen und die aktualisierte Kursreferenz zusammen mit den Quellen einchecken. `npm test` erkennt Abweichungen. Die Referenz enthält die 192 Redewendungen und ihre Übersetzungen, die Grammatikregeln, die Rollen sowie die Grundpreise der ersten Szenenvariante. Der Tutor formuliert die Dialoge frei. Für bekannte Wendungen zieht er zum Übersetzen den Kurs heran. In den Szenen mit Eintrittskarten und Gruppenmenü multipliziert der PC die angegebene Anzahl mit dem jeweiligen Einzelpreis. Bei mehrdeutigen Angaben kann eine Rückfrage nötig sein.
+Nach Änderungen an den Lektionen `node tools/tutor-course.cjs` ausführen und die aktualisierte Kursreferenz zusammen mit den Quellen einchecken. `npm test` erkennt Abweichungen. Die Referenz enthält die 192 Redewendungen und ihre Übersetzungen, die Grammatikregeln, die Rollen sowie die Grundpreise der aktuellen Szenen. Der Tutor formuliert die Dialoge frei. Für bekannte Wendungen zieht er zum Übersetzen den Kurs heran. In den Szenen mit Eintrittskarten und Gruppenmenü multipliziert der PC die angegebene Anzahl mit dem jeweiligen Einzelpreis. Bei mehrdeutigen Angaben kann eine Rückfrage nötig sein.
 
 ## Erstellen und prüfen
 
@@ -82,6 +82,17 @@ Auf dem eingerichteten PC genügt der Doppelklick auf `Dilo Tutor starten.cmd`. 
 - `.\tutor\setup.ps1 -Install` richtet die Stimme ein. Mit zusätzlichem `-Schnell` lädt es bei Bedarf den Unsloth-Download Qwen3.5 9B (6,74 GB). Vorhandene abweichende Dateien bleiben unangetastet.
 - Für Qwen4 35B müssen `Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf` und der zweite Teil im selben von Studio registrierten Ordner liegen. Optional lässt sich der Ordner mit `DILO_MODELLORDNER` angeben. Die Inferenz lauscht nur auf der Loopback-Adresse. Nach zehn ungenutzten Minuten wird das Modell entladen.
 
+- Für Whisper Small die bereits vorhandenen Laufzeitdateien von whisper.cpp, das mehrsprachige Modell `ggml-small-q5_1.bin` und beide Lizenzdateien in einem Ordner bereitstellen. `.\tutor\install-whisper.ps1 -Quelle 'Pfad zum Whisper-Ordner'` prüft die Dateinamen und SHA-256-Werte und kopiert nur die benötigten Dateien nach `%LOCALAPPDATA%\Dilo\whisper`. Der Browser verarbeitet weiter offline Spanisch, wenn Whisper fehlt.
+- Für den optionalen Codex-Chat Codex für Windows installieren und über das ChatGPT-Konto anmelden. `tutor/codex_chat.py` startet den App Server per Standardeingabe und -ausgabe mit erzwungener ChatGPT-Anmeldung. Jede Anfrage verwendet einen temporären Thread ohne Tools. Bei fehlender Funktion bricht der Modus ab. Es gibt keinen Wechsel zu einem API-Schlüssel. Die PC-Vorgabe bleibt ein lokales Modell.
+
+### Ablauf einer Sprachübung
+
+`app/microphone.js` nimmt mit der vom Gerät gewählten Abtastrate auf und prüft in 20-ms-Fenstern, ob der Nutzer spricht. Ein AudioWorklet oder als Ersatz ein ScriptProcessor liefert die Samples. Die Aufnahme endet nach einer Sprechpause, spätestens nach 15 Sekunden. Die Audiodaten für die Erkennung sind mono, 16 kHz, vorzeichenbehaftet mit 16 Bit. Bei einem Abbruch werden die Tonspur und der Audiokontext geschlossen. Bevor die Aufnahme beginnt, muss die Wiedergabe beendet sein.
+
+Der PC meldet zusätzlich zum öffentlichen Sitzungsschlüssel die verfügbaren Funktionen. Das optionale Suffix in der bestehenden Spalte `pub` wird vor der Auslieferung wieder abgetrennt. So bleiben alte Clients und die bisherige Datenbank gültig. Ein verschlüsselter Sprachauftrag enthält das Kennzeichen `DILO1`, die Länge der JSON-Metadaten als 32-Bit-Zahl in Little-Endian, die Metadaten und maximal 480.000 PCM-Bytes. Der Desktop prüft vor der Übergabe an Whisper die Datenlänge und das Signal. Er verwendet nur Standardeingabe und -ausgabe. Der erkannte Text wird als eigene verschlüsselte Antwort zurückgeschickt. Erst das Browserfenster entscheidet über Wortvergleich, erneutes Aufnehmen oder Versenden an das gewählte Chatmodell. Codex erhält reine Textdaten.
+
+### Zugang und Tests
+
 Die Produktionsanmeldung ist an das Windows-Profil und die private Website gebunden. Bei einem neuen Profil einen eigenen auf diese Site beschränkten Zugang über Sites einrichten. Für `$py` den Interpreter aus Studio verwenden. Nur bei der Ersteinrichtung `& $py -B tutor/access.py` ausführen und den Zugang verdeckt im Terminal eingeben. Der ausgegebene Vergleichswert hinter `RELAY_DIGEST=` gehört als `DILO_BRIDGE_SHA256` in die geschützte Site-Konfiguration. Der Vergleichswert eines neuen Tutors ersetzt den vorigen. Nie Zugangsdaten, Modellgewichte oder die Windows-Datei `zugang.dat` in Git übernehmen.
 
 ```powershell
@@ -92,6 +103,8 @@ $py = "$env:USERPROFILE\.unsloth\studio\unsloth_studio\Scripts\python.exe"
 Diese Prüfung läuft ohne Modell und Netzwerk. Sie deckt unter anderem Mengenangaben von 1 bis 100 als Ziffern und Wörter, geänderte Buchungen, Einzel- und Gesamtpreise sowie die Zuordnung der Kursrollen ab.
 
 Für den isolierten Test `& $py -B tutor/access.py --probe` mit einem frei erfundenen Testwert von mindestens 17 Zeichen verwenden. Nur den ausgegebenen Vergleichswert für diesen Test in `site/.dev.vars` als `DILO_BRIDGE_SHA256=…` speichern und den lokalen Testserver neu starten. `& $py -B checks/tutor-window.py` testet die gesamte Strecke mit synthetischer Sprache, beiden echten Modellen, dem Wechsel vom Handy und dem Schließen des Tutors. `checks/live-site.py --production` ist ein separater Verbindungstest für die tatsächliche private Website bei geschlossenem Tutor. Er sendet keine Gesprächsdaten.
+
+Mit installiertem Whisper und PyAV prüft `& $py -B -X utf8 checks/whisper.py` die PC-Erkennung mit kurzen spanischen Kursbeispielen, stillen Signalen und unterschiedlichen Nachrichtengrößen. Für den kompletten Test mit aktiver lokaler Vorschau `& $py -B -X utf8 checks/hands-free.py` starten. Das Skript nutzt die getrennte lokale Testdatenbank und simulierte Mikrofonaufnahmen. Nur mit `--codex` sendet der Test die erfundene Hotelunterhaltung als Text an Codex und nutzt das angemeldete Kontingent. Die Installation und alle Windows-Tests benötigen das Windows-Profil, unter dem die Modelle eingerichtet wurden.
 
 ### Änderungen veröffentlichen
 
@@ -114,10 +127,10 @@ node checks/folder.cjs
 ```
 
 - Der Logiktest umfasst 231 Durchgänge und 2.051 Schritte. Er prüft unter anderem die Wiederaufnahme nach einzelnen Aufgaben, Schaltjahre, wechselnde Zeitzonenoffsets, Fälligkeit, Mehrfachklicks und die Zuordnung aller Audiodateien.
-- Der vollständige Oberflächentest durchläuft alle Lektionen und beide Varianten der Gespräche jeweils laut und leise. Der Layouttest prüft 14 Ansichten bei 16 Breiten von 320 bis 1.920 Pixeln.
+- Der vollständige Oberflächentest durchläuft alle Lektionen und jedes Gespräch zweimal, jeweils laut und leise. Der Layouttest prüft 14 Ansichten bei 16 Breiten von 320 bis 1.920 Pixeln.
 - Der Test für den Lernstand beendet den Browser vollständig und öffnet ihn im gleichen Testprofil erneut. Er prüft außerdem absichtlich unlesbare Teststände.
 - Der Ordnertest nutzt echte browserinterne Dateihandles auf einer im Test abgefangenen sicheren Adresse. Die Auswahl des Ordners ist simuliert. Der Windows-Berechtigungsdialog für einen realen OneDrive-Ordner wurde nicht bedient.
-- Der Audiotest verwendet synthetische Eingaben. Die 41 Testphrasen prüfen die technische Funktion. Die Leistung bei echter Sprache, Akzenten und Hintergrundgeräuschen kann abweichen.
+- Die Audiotests verwenden synthetische Eingaben. Sie prüfen auch einen leisen Eingang, stationäres Brummen, Unterbrechungen, verzögerte Mikrofonfreigabe, hörbare Korrekturen und das Umschalten zwischen Wiedergabe und Aufnahme. Die 41 Testphrasen prüfen die technische Funktion. Die Leistung bei echter Sprache, Akzenten und Hintergrundgeräuschen kann abweichen.
 
 ## Nur bei neuen Medien nötig
 
