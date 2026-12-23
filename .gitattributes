@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.url text eol=crlf
+*.ps1 text eol=crlf
+*.gz binary
+*.webp binary
+*.woff2 binary
+*.mp3 binary
+*.png binary
+app/offline/vosk.js binary
+app/voices.js -diff
+app/icons.js -diff

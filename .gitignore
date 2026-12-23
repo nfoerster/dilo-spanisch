@@ -1,0 +1,43 @@
+# Personal data, credentials and generated local state
+/Lernstand/
+/Dilo-Lernstand*.json
+/Dilo-Fortschritt*.json
+/Dilo-Sicherung*.json
+/Dilo-Lernbericht*.md
+.env
+.env.*
+.dev.vars*
+*.pem
+*.pfx
+*.key
+*.dat
+*.db
+*.sqlite*
+*.gguf
+*.onnx
+*.onnx.json
+*.safetensors
+*.part
+*.log
+
+# Local build and verification
+/.qa/
+/.build/
+/Dilo.html
+/app/offline/es.js
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# The separately managed, private Sites checkout is not a submodule.
+# site/ is its reproducible source. Public assets are built from app/ and mobile/.
+/dilo-mobil/
+/site/public/
+/site/.wrangler/
+/site/.sites-runtime/
+/site/.vinext/
+/site/.next/
+/site/dist/
