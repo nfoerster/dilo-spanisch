@@ -86,6 +86,23 @@ class CourseReferenceTests(unittest.TestCase):
         self.assertEqual(revision("somos 8","Somos 6."), "")
         self.assertEqual(revision("ahora somos ocho personas","Ahora somos seis personas."), "")
 
+    def test_spoken_correction(self):
+        class Model:
+            choice="codex"
+            def respond(self,messages,schema,temperature):
+                return dict(es="¿Para cuántas noches?",de="Für wie viele Nächte?",example="",tip="")
+        class Voice:
+            def speak(self,text,level):
+                return text
+        request=dict(scene="libre",messages=["¡Hola!", "Tengo un reserva."])
+        fields=answer(Model(),Voice(),request)
+        self.assertIn("Tengo una reserva.",fields["tipAudio"])
+        self.assertIn("weiblich",fields["why"])
+        request["messages"][-1]="Tengo una reserva."
+        self.assertNotIn("tipAudio",answer(Model(),Voice(),request))
+        self.assertNotIn("tipAudio",answer(Model(),Voice(),dict(request, voice=False)))
+        self.assertEqual(revision("agua sin gas por favor", "Agua con gas, por favor."),"")
+
     def test_invalid_requests(self):
         for data in ({"scene":"unknown"}, {"scene":"tren","messages":["odd"]},
                      {"scene":"plaza","messages":["too","long"]*8}, {"scene":"profe","words":{}}):

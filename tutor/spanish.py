@@ -122,6 +122,29 @@ def spoken_words(text):
     return normalize(text).split()
 
 
+# Common, unambiguous article errors also get a short explanation when a model
+# overlooks them. Never alter a number, a choice such as con/sin, or a name.
+ARTICLES = {
+    "f": ("reserva", "cerveza", "habitación", "tostada", "cuenta", "botella", "mesa", "entrada", "llave", "naranja", "calle", "paella"),
+    "m": ("café", "té", "vaso", "billete", "zumo", "hotel", "desayuno", "bocadillo", "precio", "mercado"),
+}
+
+
+def article_fix(text):
+    for form, nouns in ARTICLES.items():
+        wrong = {"un":"una","el":"la"} if form=="f" else {"una":"un","la":"el"}
+        match = re.search(r"\b("+"|".join(wrong)+r")\s+("+"|".join(nouns)+r")\b", text, re.I)
+        if not match:
+            continue
+        article=wrong[match[1].lower()]
+        proper=article.capitalize() if match[1][0].isupper() else article
+        improved=text[:match.start(1)]+proper+text[match.end(1):]
+        gender="weiblich" if form=="f" else "männlich"
+        reason=f"„{match[2].lower()}“ ist {gender}. Hier passt „{article}“."
+        return improved[0].upper()+improved[1:], reason
+    return "", ""
+
+
 def revision(original, changed):
     # A model occasionally answers a sentence instead of repairing it. Withhold
     # large rewrites as well as punctuation-only differences from oral learners.
@@ -132,6 +155,8 @@ def revision(original, changed):
     def quantities(words):
         return [s for s in words if s.isnumeric() or VALUES.get(s, 0) > 1]
     if len(b)>len(a)+2 or quantities(a) != quantities(b):
+        return ""
+    if any((w in a)!=(w in b) for w in ("no", "sin", "con", "mas", "menos", "derecha", "izquierda")):
         return ""
     if difflib.SequenceMatcher(None,a,b).ratio()<.62:
         return ""
@@ -234,7 +259,7 @@ class Voice:
         self.voice = pt.PiperVoice.load(folder/"es.onnx")
 
     def speak(self, es, level):
-        # Only the generated Spanish role line is spoken. No SSML, raw phonemes or file output.
+        # Speak Spanish responses and brief corrections locally. No SSML, raw phonemes or file output.
         words = re.sub(r"[^\w¿¡'ñáéíóúüÜÁÉÍÓÚ ,.?¡!€:;-]", " ",es, flags=re.UNICODE).replace("€"," euros")
         cfg = self.pt.SynthesisConfig(speaker_id=1,length_scale=1.23 if level=="basic" else 1.13,noise_scale=.4,noise_w_scale=.29)
         samples = []
@@ -285,11 +310,22 @@ def answer(engine, voice, job):
     fields["es"]=re.sub(r"^Hola!","¡Hola!",fields["es"])
     if fields["es"].endswith("?") and "¿" not in fields["es"] and "." not in fields["es"]:
         fields["es"]="¿"+fields["es"]
+    if history:
+        repair, explanation = article_fix(history[-1])
+        if repair:
+            fields["tip"], fields["why"] = repair, explanation
+        elif normalize(fields["tip"]) == normalize(history[-1]):
+            fields["tip"] = ""
     if not job.get("messages") or fields["tip"].strip().lower() in ("ok","none","null","-","kein fehler.","ninguno"):
         fields["tip"]=""
     if voice and job.get("voice",True):
         try:
             fields["audio"]=voice.speak(fields["es"],job.get("level"))
+            tip=fields["tip"]
+            if tip and len(tip)<=145 and (fields.get("why") or revision(history[-1],tip)):
+                correction=voice.speak("Puedes decir. "+tip,"basic")
+                if correction and len(correction)+len(fields["audio"])<170000:
+                    fields["tipAudio"]=correction
         except (ValueError,RuntimeError,TypeError,OSError):
             pass
     return fields

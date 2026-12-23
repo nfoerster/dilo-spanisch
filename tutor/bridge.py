@@ -4,6 +4,7 @@ import concurrent.futures
 import json
 import os
 import secrets
+import subprocess
 import threading
 import time
 import urllib.error
@@ -12,6 +13,8 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import access
+import codex_chat
+import transcribe
 from unsloth_engine import Engine
 from spanish import Voice, answer
 
@@ -29,6 +32,8 @@ class Bridge:
         self.stop=threading.Event()
         self.engine=Engine(choice)
         self.default_choice=self.engine.choice
+        self.codex=codex_chat.CodexChat(None,self.stop)
+        self.caps=[]
         self.voice=None
         self.demo=demo
         self.session=secrets.token_hex(16)
@@ -43,6 +48,8 @@ class Bridge:
         self.ready=False
 
     def request(self, op, **args):
+        if op=="poll":
+            args["caps"]=self.caps
         data=json.dumps(dict(op=op,session=self.session,**args),separators=(",",":")).encode()
         headers={"Content-Type":"application/json","Accept":"application/json","X-Dilo-Relay":self.auth["relay"],
                  "User-Agent":"Dilo-Tutor/1.0"}
@@ -52,19 +59,58 @@ class Bridge:
         with self.loop.open(req,timeout=4 if op=="stop" else 10) as stream:
             if "json" not in stream.headers.get("Content-Type",""):
                 raise PermissionError("Anmeldung fehlgeschlagen")
-            return json.loads(stream.read(64000))
+            return json.loads(stream.read(690000))
 
     def solve(self, job, envelope):
         packet=base64.b64decode(envelope,validate=True)
-        if len(packet)<=284 or len(packet)>24576:
+        if len(packet)<=284 or len(packet)>505000:
             raise ValueError("Größe")
         secret=self.keys.decrypt(packet[:256],padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
         box=AESGCM(secret)
         plain=box.decrypt(packet[256:268],packet[268:],(job+".ask").encode())
-        data=json.loads(plain)
-        if self.stop.is_set():
-            return None
-        # A session can request only these two previously installed local models.
+        self.check()
+        if plain.startswith(b"DILO1"):
+            result=self.recognize(plain)
+        else:
+            if len(plain)>24000:
+                raise ValueError("Größe")
+            result=self.chat(json.loads(plain))
+        self.check()
+        iv=os.urandom(12)
+        response=json.dumps(result,ensure_ascii=False,separators=(",",":")).encode()
+        return b64(iv+box.encrypt(iv,response,(job+".answer").encode()))
+
+    def recognize(self, plain):
+        # One short, authenticated 16 kHz, signed 16-bit mono utterance.
+        size=int.from_bytes(plain[5:9],"little")
+        if not 1<=size<=256:
+            raise ValueError("Kopf")
+        data=json.loads(plain[9:9+size])
+        pcm=plain[9+size:]
+        if data.get("mode")!="transcribe" or not 0<len(pcm)<=transcribe.MAX_BYTES or len(pcm)%2:
+            raise ValueError("Audio")
+        self.display("Whisper hört zu", "Die Aufnahme wird auf diesem PC in Text umgewandelt.")
+        try:
+            heard=transcribe.transcribe(pcm,data.get("language","es"))
+        except (OSError,RuntimeError,TimeoutError,subprocess.SubprocessError):
+            return {"error":"whisper_failed"}
+        if not heard:
+            return {"error":"no_speech"}
+        return {"text":heard,"engine":"whisper"}
+
+    def chat(self,data):
+        if data.get("model")=="codex":
+            if data.get("codexOK") is not True or not self.codex.path:
+                return {"error":"codex_missing"}
+            self.display("Codex antwortet", "Codex verarbeitet den Gesprächstext über dein ChatGPT-Konto.")
+            try:
+                result=answer(self.codex,self.voice,data)
+                result["model"]="codex"
+                return result
+            except codex_chat.CodexError as exc:
+                return {"error":str(exc)}
+            except (OSError,ValueError,RuntimeError):
+                return {"error":"codex_failed"}
         # The desktop preference lives separately and is never written by a phone.
         choice=data.get("model")
         requested=choice if choice in ("schnell","gross") else self.default_choice
@@ -80,9 +126,7 @@ class Bridge:
         self.display("Antwort entsteht", "Unsloth formuliert die Antwort auf deinem PC.")
         result=answer(self.engine,self.voice,data)
         result["model"]=self.engine.choice
-        iv=os.urandom(12)
-        response=json.dumps(result,ensure_ascii=False,separators=(",",":")).encode()
-        return b64(iv+box.encrypt(iv,response,(job+".answer").encode()))
+        return result
 
     def check(self):
         if self.stop.is_set():
@@ -92,8 +136,18 @@ class Bridge:
         self.stop.set()
 
     def prepare(self):
+        self.codex.path=codex_chat.executable()
+        if transcribe.available():
+            self.caps.append("whisper")
+        if self.codex.path:
+            self.caps.append("codex")
         self.display("Starte Unsloth", self.engine.label+" wird auf diesem PC geladen.")
-        self.engine.start(self.check)
+        try:
+            self.engine.start(self.check)
+        except (RuntimeError,TimeoutError,FileNotFoundError):
+            if not self.caps:
+                raise
+            self.engine.close()
         self.check()
         try:
             self.voice=Voice()
@@ -106,7 +160,7 @@ class Bridge:
         if not self.engine.alive():
             self.display("Bereit", "Das Modell ruht. Es startet bei deiner nächsten Nachricht.")
         elif self.voice:
-            self.display("Bereit", "Öffne Dilo auf dem Handy und tippe auf „KI-Livechat“.")
+            self.display("Bereit", "Öffne Dilo auf dem Handy oder PC. Wähle im KI-Livechat dein Modell.")
         else:
             self.display("Bereit ohne PC-Stimme", "Die Stimme deines Browsers wird verwendet, falls verfügbar.")
 
@@ -128,21 +182,20 @@ class Bridge:
             if time.monotonic()-self.last_ping>12:
                 self.request("poll",pub=self.pub,phase="busy")
                 self.last_ping=time.monotonic()
-            return .25
+            return .12
         row=self.request("poll",pub=self.pub,phase="ready")
         self.last_ping=time.monotonic()
         if not self.online:
             self.online=True
             self.show_ready()
         if row.get("job"):
-            self.display("Antwort entsteht", "Unsloth formuliert die Antwort auf deinem PC.")
             self.pending=(row["job"],pool.submit(self.solve,row["job"],row["envelope"]))
             return .15
         idle=time.monotonic()-self.last_active
         if idle>=600 and self.engine.alive():
             self.engine.close()
             self.show_ready()
-        return .72 if idle<85 else 4.5
+        return .38 if idle<65 else 2.5
 
     def run(self):
         fatal=""
@@ -184,6 +237,7 @@ class Bridge:
             fatal="Die Einrichtung konnte nicht geladen werden. Prüfe Unsloth und dein Windows-Profil."
         finally:
             self.stop.set()
+            self.codex.close()
             if self.engine.alive() and self.pending:
                 try:
                     self.engine.process.terminate()

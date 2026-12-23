@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 const id = z.string().regex(/^[0-9a-f]{32}$/);
-const base64 = z.string().min(24).max(34000).regex(/^[A-Za-z0-9+/]+={0,2}$/);
+const base64 = z.string().min(24).max(675000).regex(/^[A-Za-z0-9+/]+={0,2}$/);
 const isProgress = z.object({
   app: z.literal("Dilo"), version: z.literal(1),
   updated: z.number().int().nonnegative(), prefs: z.record(z.unknown()),
@@ -15,7 +15,7 @@ const actions = z.discriminatedUnion("op", [
   z.object({op: z.literal("save"), rev: z.number().int().nonnegative(), change: id, snapshot: isProgress}),
   z.object({op: z.literal("ask"), job: id, session: id, envelope: base64}),
   z.object({op: z.literal("clear"), job: id}),
-  z.object({op: z.literal("poll"), session: id, pub: base64.refine(s => s.length < 950), phase: z.enum(["start","ready","busy"])}),
+  z.object({op: z.literal("poll"), session: id, pub: base64.refine(s => s.length < 950), caps: z.array(z.enum(["whisper","codex"])).max(2).optional(), phase: z.enum(["start","ready","busy"])}),
   z.object({op: z.literal("finish"), session: id, job: id, envelope: z.string().min(24).max(240000).regex(/^[A-Za-z0-9+/]+={0,2}$/).nullable()}),
   z.object({op: z.literal("stop"), session: id})
 ]);
@@ -82,7 +82,8 @@ async function slot(){
 }
 function statusOf(row: Slot|null, me:string, now:number) {
   if(!row || row.seen<now-expiresAfter || !allowed(row,me))return offline;
-  return {online:true, session:row.session, pub:row.pub,
+  const [pub,caps=""]=row.pub.split(".");
+  return {online:true, session:row.session, pub, caps:caps.split(",").filter(Boolean),
     busy:Boolean(row.job && (row.expires||0)>now && (row.stage==="active" || row.stage==="wait"))};
 }
 
@@ -114,10 +115,12 @@ async function relay(a: Extract<Action,{op:"poll"|"finish"|"stop"}>){
     return reply({ok:!!result.meta.changes});
   }
   let row=await slot();
-  if(!row || row.session!==a.session || row.pub!==a.pub) {
+  // A dot cannot occur in base64. Existing tutors still publish just the key.
+  const pub=a.pub+(a.caps?.length?"."+a.caps.join(","):"");
+  if(!row || row.session!==a.session || row.pub!==pub) {
     if(row && row.seen>now-expiresAfter && row.session!==a.session)return err("already_running",409);
     const result=await conn.prepare("INSERT INTO tutor(slot,session,pub,seen) VALUES(1,?,?,?) ON CONFLICT(slot) DO UPDATE SET session=excluded.session,pub=excluded.pub,seen=excluded.seen,"+clean+" WHERE tutor.seen<? OR tutor.session=excluded.session")
-      .bind(a.session,a.pub,now,now-expiresAfter).run();
+      .bind(a.session,pub,now,now-expiresAfter).run();
     if(!result.meta.changes)return err("already_running",409);
     row=await slot();
   }
@@ -140,14 +143,14 @@ async function relay(a: Extract<Action,{op:"poll"|"finish"|"stop"}>){
 export async function POST(req: Request) {
   try {
     if(!req.headers.get("content-type")?.startsWith("application/json"))return err("json",415);
-    if(Number(req.headers.get("content-length"))>630000)return err("too_large",413);
+    if(Number(req.headers.get("content-length"))>690000)return err("too_large",413);
     const isRelay=req.headers.has("x-dilo-relay");
     if(isRelay && !await relayOK(req))return err("denied",403);
     if(!isRelay && (req.headers.get("x-dilo-app")!=="1" || req.headers.get("sec-fetch-site")==="cross-site"))return err("denied",403);
     const me=isRelay?null:await scope();
     if(!isRelay && !me)return err("sign_in",401);
     const raw=await req.text();
-    if(raw.length>630000)return err("too_large",413);
+    if(raw.length>690000)return err("too_large",413);
     let parsed;
     try{parsed=actions.safeParse(JSON.parse(raw))}catch{return err("request")}
     if(!parsed.success)return err("request");
