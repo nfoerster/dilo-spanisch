@@ -51,6 +51,9 @@ if ($Schnell) {
 import sys
 sys.path.insert(0,sys.argv[1])
 import unsloth_engine as e
+import transcribe, codex_chat
+print('OK  Whisper Small' if transcribe.available() else 'Optional: Whisper ueber install-whisper.ps1 einrichten.')
+print('OK  Codex gefunden (Anmeldung separat)' if codex_chat.executable() else 'Optional: Codex am PC installieren und mit ChatGPT anmelden.')
 try:
     e.locate()
     print('OK  Qwen4 35B')

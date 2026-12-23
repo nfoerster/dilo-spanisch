@@ -282,3 +282,4 @@
  .scene-extras .btn{width:100%}
 }
 @media(max-width:360px){.recording .pulse i:nth-child(even){display:none}}
+.mic-heard{background:#e8f6ee;font-size:15px;line-height:1.45;color:#135a4a;padding:12px 14px;border-radius:12px;margin:9px 0;overflow-wrap:anywhere}

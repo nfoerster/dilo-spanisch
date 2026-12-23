@@ -3,6 +3,15 @@
 const {ui,e,es,ic,act,btn,ib,art,mark,pill,progress,quietToggle,time,clock,byScene,byLesson,app,play,device,brand}=D;
 const stage=()=>ui.run.tasks[ui.run.at];
 const guided=()=>ui.guided&&ui.run?.mode==='scene'&&!ui.s.prefs.quiet;
+function correctAloud(){
+ const t=stage(),rec=device.recorder;
+ if(!rec.text||!ui.s.prefs.autoplay||ui.s.prefs.quiet)return;
+ const target=D.info(t).es,match=D.compare(rec.text,[target,...D.alternatives(t)]);
+ if(!match.exact){
+   const owner=Array.from(document.querySelectorAll('#work-card [data-act="audio"]')).find(el=>el.dataset.v==='a|'+match.example);
+   device.say(match.example,'a',owner,Math.min(ui.s.prefs.speed,.88),true);
+ }
+}
 function autoGrade(){
  const t=stage(),result=D.compare(device.recorder.text,[D.info(t).es,...D.alternatives(t)]);
  return result.exact?'good':result.score>=.7?'hard':'again';
@@ -48,7 +57,7 @@ function comparison(answers){
  const advice=D.speechHint(r.text,result);
  const label=result.exact?'¡Muy bien! Das passt.':r.text.includes('…')?'Nicht alles erkannt':'Versuch es noch einmal';
  return `<div class="speech-result ${result.exact?'positive':'adjust'}" role="status">
- <div class="transcript">${ic(result.exact?'CircleCheck':'AudioLines',18)}<div><b>${label}</b><p>${r.route==='whisper'?'Whisper':'Browser'} hat ${es('„'+r.text+'“')} erkannt.</p></div></div>
+ <div class="transcript">${ic(result.exact?'CircleCheck':'AudioLines',18)}<div><b>${label}</b><p>${r.route==='whisper'?'Whisper':'Der Browser'} hat ${es('„'+r.text+'“')} erkannt.</p></div></div>
  ${result.exact?'':'<p class="model-words">Beispiel: <span lang="es">'+result.example.split(/\s+/).map((w,i)=>'<span class="'+(result.hit[i]?'hit':'miss')+'">'+e(w)+'</span>').join(' ')+'</span></p>'}
  ${advice?'<p class="speech-hint">'+ic('Lightbulb',17)+'<span>'+e(advice)+'</span></p>':''}
  </div>`;
@@ -194,7 +203,7 @@ function automatic(){
  if(!['learn','hear','number','turn'].includes(t.k))return;
  const clip=turn?.say||text,role=turn?'b':'a';
  const owner=Array.from(document.querySelectorAll('#work-card [data-act="audio"]')).find(el=>el.dataset.v===role+'|'+clip);
- if(!guided()||!turn){device.say(clip,role,owner,ui.s.prefs.speed,true);return}
+ if(!guided()||!turn||!ui.autoListen){device.say(clip,role,owner,ui.s.prefs.speed,true);return}
  // Playback and recording never overlap. Any interruption cancels the automatic hand-off.
  const generation=device.recorder.gen;
  const valid=()=>ui.run===r&&stage()===t&&generation===device.recorder.gen&&guided()&&
@@ -237,5 +246,5 @@ function finish(r){
  </section></main>`;
  if(ended)device.say(ended[0],'b',app.querySelector('.farewell .audio-btn'),s.prefs.speed,true);
 }
-Object.assign(D,{stage,refreshTask,screen,automatic,finish,autoGrade});
+Object.assign(D,{stage,refreshTask,screen,automatic,finish,autoGrade,correctAloud});
 })(Dilo);

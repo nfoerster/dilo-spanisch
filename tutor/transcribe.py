@@ -15,8 +15,9 @@ RATE = 16000
 MAX_BYTES = 15 * RATE * 2
 # The hint is constant across the course. Never tell the recognizer which answer is expected.
 CONTEXT = {
-    "es": "Español de España. ¡Hola! Buenos días. Buenas tardes. ¿Qué tal? Bien, gracias. De nada. ¿Algo de beber? Agua sin gas. Agua con gas. Café con leche. Una cerveza. Hotel. Norman. Málaga.",
-    "de": "Ich lerne Spanisch. Wie sagt man das auf Spanisch? Kannst du mir das erklären?"
+    "es": "Español de España. ¡Hola! Buenos días. Buenas tardes. ¿Qué tal? Bien, gracias. De nada. ¿Algo de beber? Agua sin gas. Agua con gas. Café con leche. Una cerveza. Hotel. Norman. Málaga. "
+          "¿A qué hora? A las nueve y cuarto, a las seis y media, a las siete menos cuarto. El billete cuesta veinte euros.",
+    "de": "Wie sage ich das auf Spanisch? Ich möchte im Hotel ein Zimmer mit Meerblick buchen. Reise, Café, Urlaub, Essen und Trinken."
 }
 
 
@@ -69,7 +70,8 @@ def transcribe(pcm, language="es"):
         return ""
     if not available():
         raise FileNotFoundError("Whisper fehlt")
-    args = [str(CLI), "-m", str(MODEL), "-l", language, "-np", "-nt", "-t", "8",
+    threads = max(1, min(12, (os.cpu_count() or 8) - 1))
+    args = [str(CLI), "-m", str(MODEL), "-l", language, "-np", "-nt", "-t", str(threads),
             "-nf", "--prompt", CONTEXT[language], "-otxt", "-bo", "1", "-bs", "2",
             "-ac", "0", "-f", "-"]
     result = subprocess.run(args, cwd=ROOT, input=wav_bytes(pcm), capture_output=True,

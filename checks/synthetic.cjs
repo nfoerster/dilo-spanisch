@@ -23,7 +23,12 @@ async function install(page){
      sim.tracks.push(track);
      const close=track.stop.bind(track);track.stop=()=>{close();ctx.close().catch(()=>{})};
      if(['silent','delayed'].includes(sim.source))return target.stream;
-     const stem=Dilo.voiceMap.a[sim.source];
+     if(['hum','hum-speech'].includes(sim.source)){
+       const tone=ctx.createOscillator(),hum=ctx.createGain();tone.frequency.value=150;hum.gain.value=.008;
+       tone.connect(hum);hum.connect(target);tone.start();
+       if(sim.source==='hum')return target.stream;
+     }
+     const stem=Dilo.voiceMap.a[sim.source==='hum-speech'?'Agua sin gas.':sim.source];
      const url=Dilo.pack?await Dilo.pack.clip(stem):Dilo.asset('voices/'+stem+'.mp3');
      const file=await fetch(url);
      const buffer=await ctx.decodeAudioData(await file.arrayBuffer());

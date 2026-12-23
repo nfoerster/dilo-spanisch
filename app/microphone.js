@@ -20,6 +20,8 @@ function explanation(error){
    NotFoundError:'Kein Mikrofon gefunden. Verbinde dein Mikrofon oder wähle in den Einstellungen ein anderes aus.',
    OverconstrainedError:'Das gewählte Mikrofon ist nicht angeschlossen. Wähle in den Einstellungen „Standardmikrofon“.',
    unsupported:'Hier ist kein Mikrofonzugriff möglich. Öffne Dilo direkt in Chrome oder Edge.',
+   embedded:'Dieses Fenster blockiert das Mikrofon. Öffne Dilo über „Dilo am PC öffnen“ im Tutor oder auf dem Handy in Chrome.',
+   background:'Ich höre ein gleichmäßiges Geräusch, aber keine deutliche Stimme. Prüfe den Eingang und den Abstand zum Mikrofon.',
    interrupted:'Die Aufnahme wurde unterbrochen. Prüfe, ob das Mikrofon noch verbunden ist.',
    muted:'Vom Mikrofon kommt kein Ton. Prüfe die Stummschaltung und teste in den Einstellungen, welches Mikrofon aktiv ist.',
    quiet:'Ich habe zu wenig gehört. Sprich näher am Mikrofon oder prüfe den Pegel in den Einstellungen.',
@@ -55,6 +57,14 @@ function fail(r,error){
  if(current!==r)return;
  cancel();r.fail(error);
 }
+function blocked(){
+ if(!navigator.mediaDevices?.getUserMedia||!Context)return 'unsupported';
+ try{
+   const policy=document.permissionsPolicy||document.featurePolicy;
+   if(policy?.allowsFeature&&!policy.allowsFeature('microphone'))return 'embedded';
+ }catch{}
+ return '';
+}
 function push(r,part){
  if(current!==r||!r.start||!part?.length)return;
  r.parts.push(part);
@@ -66,7 +76,17 @@ function push(r,part){
    r.count+=r.n;r.n=0;r.energy=0;
    r.peak=Math.max(r.peak,amp);
    r.level=Math.max(r.level*.80,Math.min(1,Math.sqrt(amp*7.5)));
-   const limit=Math.max(.0014,Math.min(.035,r.noise*2.7));
+   // A fan, steady hum or electronic hiss can be louder than a soft voice.
+   // Detect a steady background before the utterance and during trailing pauses.
+   r.recent.push(amp);if(r.recent.length>14)r.recent.shift();
+   if(r.recent.length===14){
+     const hi=Math.max(...r.recent),lo=Math.min(...r.recent);
+     if(hi>0&&lo>hi*.72){
+       r.floor=lo;
+       if(r.peak<lo*1.65){r.onset=null;r.hit=0;r.last=0}
+     }else if(hi<r.floor*.65)r.floor=hi;
+   }
+   const limit=Math.max(.00095,Math.min(.055,Math.max(r.floor*1.8,r.noise*2.5)));
    if(amp>=limit){
      r.hit++;r.gap=0;
      if(r.hit>=4){
@@ -75,7 +95,7 @@ function push(r,part){
      }
    }else{
      if(++r.gap>2)r.hit=0;
-     if(r.onset===null)r.noise=r.noise*.87+amp*.13;
+     if(r.onset===null&&amp<.003)r.noise=r.noise*.87+amp*.13;
    }
    if((r.onset!==null&&r.count-r.last>r.rate*r.pause)||(r.onset===null&&r.count>=r.rate*8.5)||r.count>=r.rate*15){
      r.finish();return;
@@ -84,8 +104,8 @@ function push(r,part){
 }
 async function open(finish,onError,{pause=1.28}={}){
  cancel();
- if(!navigator.mediaDevices?.getUserMedia||!Context)throw Error('unsupported');
- const r=current={parts:[],count:0,energy:0,n:0,hit:0,gap:0,peak:0,noise:.0006,level:0,onset:null,last:0,
+ const reason=blocked();if(reason)throw Error(reason);
+ const r=current={parts:[],count:0,energy:0,n:0,hit:0,gap:0,peak:0,noise:.00045,floor:0,recent:[],level:0,onset:null,last:0,
    start:0,pause,finish,fail:onError};
  try{
    // Open inside the click even while recognition or audio resources are still loading.
@@ -130,6 +150,7 @@ function take(){
  const r=current;if(!r?.start)throw Error('interrupted');
  close(r);
  if(r.peak<.00015)throw Error('muted');
+ if(r.floor>.0009&&r.peak<r.floor*1.65)throw Error('background');
  if(r.onset===null)throw Error('quiet');
  const {pcm}=D.device.pack(r.parts,r.rate);r.parts=[];
  const end=Math.min(pcm.length,Math.ceil(r.last*16000/r.rate)+4800);
@@ -137,7 +158,7 @@ function take(){
  if(samples.length<2000)throw Error('quiet');
  // Increase low-level microphones without clipping the recording.
  let peak=1;for(const x of samples)peak=Math.max(peak,Math.abs(x));
- const gain=Math.max(1,Math.min(12,26500/peak));
+ const gain=Math.max(1,Math.min(20,26500/peak));
  if(gain>1)for(let i=0;i<samples.length;i++)samples[i]=Math.round(samples[i]*gain);
  return samples;
 }
@@ -169,11 +190,11 @@ function panel(){
    '<label for="mic-input">Audioeingang</label><select id="mic-input"><option value="">Standardmikrofon</option></select>'+
    '<div id="mic-test" aria-live="polite"></div>'+
    (D.talk?'<label for="mic-engine">Worterkennung</label><select id="mic-engine">'+
-     '<option value="auto">Automatisch · Whisper am PC, sonst Browser</option>'+
+     '<option value="auto">Automatisch · PC bevorzugt</option>'+
      '<option value="browser"'+(pref('engine')==='browser'?' selected':'')+'>Nur in diesem Browser</option></select>':'')+
    '<p class="footnote" data-mic-route>'+e(label())+'</p>'+
-   '<p class="footnote">Der Mikrofontest bleibt auf diesem Gerät. Dilo prüft die erkannten Wörter und ihre Reihenfolge. Die Erkennung kann sich verhören. '+
-   (D.talk?'Bei verbundenem Tutor verarbeitet Whisper deine kurzen Aufnahmen am PC. Mit „Nur in diesem Browser“ bleibt der Ton hier. ':'')+
+   '<p class="footnote">'+(D.talk?'Die Testaufnahme bleibt hier, bis du sie mit Whisper prüfen lässt. ':'')+'Dilo vergleicht Wörter und Reihenfolge. Die Erkennung kann sich verhören. '+
+   (D.talk?'Bei verbundenem Tutor verarbeitet Whisper deine kurzen Aufnahmen am PC. Sonst übernimmt der Browser. Mit „Nur in diesem Browser“ bleibt der Ton hier. ':'')+
    'Dein Lernstand enthält keine Aufnahmen.</p></div>';
 }
 async function inputs(){
@@ -189,25 +210,45 @@ async function inputs(){
 function drawTest(){
  const box=D.$('#mic-test');if(!box)return;
  const r=test;
+ if(blocked()){
+   box.innerHTML='<p class="recorder-error">'+e(explanation(Error(blocked())))+'</p>';
+   return;
+ }
  box.innerHTML=(r?.error?'<p class="recorder-error">'+e(r.error)+'</p>':'')+
   (r?.waiting?'<div class="mic-sample">Mikrofon wird geöffnet … '+btn('test-cancel','','Abbrechen','btn small secondary')+'</div>':
     r?.live?'<div class="mic-sample"><meter aria-label="Mikrofonpegel" min="0" max="1" value="0"></meter>'+btn('test-stop','',ic('Square',13,'filled')+'Stopp','btn small secondary')+'</div><small>'+e(r.name)+' · Sag kurz „Hola“.</small>':
     '<div class="mic-sample">'+btn('test-mic','',ic('Mic',17)+(r?.url?'Erneut testen':'Mikrofon testen'),'btn soft small')+
     (r?.url?btn('test-play','',ic('Play',14,'filled')+'Anhören','btn secondary small'):'')+'</div>'+
-    (r?.url?'<small>'+e(r.name)+' · Ton erkannt. Hör dir die Aufnahme an.</small>':'<small>Nach deiner Freigabe kannst du den Eingang auswählen.</small>'));
+    (r?.url?'<small>'+e(r.name)+' · Ton erkannt.</small>':'<small>Nach deiner Freigabe kannst du den Eingang auswählen.</small>'));
+ if(r?.url&&path()!=='listen'){
+   const action=r.checking?'Prüfe …':path()==='whisper'?'Mit Whisper am PC prüfen':'Im Browser prüfen';
+   box.insertAdjacentHTML('beforeend','<div class="mic-sample">'+btn('test-recognize','',ic('AudioLines',16)+action,'btn small secondary','',r.checking?'disabled':'')+'</div>'+
+    (r.heard?'<div class="mic-heard" role="status">'+e(r.heard)+'</div>':''));
+ }
 }
 function discardTest(){
  if(!test)return;
  if(test.live||test.waiting)cancel();
- cancelAnimationFrame(test.frame);
+ test.ctrl?.abort();cancelAnimationFrame(test.frame);
  if(test.url)URL.revokeObjectURL(test.url);
  D.device.silence();test=null;
 }
 async function testMic(action,btn){
+ if(action==='test-recognize'&&test?.samples&&!test.checking){
+   const r=test;
+   const ctrl=r.ctrl=new AbortController();
+   r.error='';r.heard='';r.checking=true;drawTest();
+   try{
+     const result=await recognize(r.samples,path(),ctrl.signal,true);
+     r.heard=(result.engine==='whisper'?'Whisper':'Der Browser')+' hat „'+result.text+'“ erkannt.';
+   }catch(error){r.error=explanation(error)}
+   finally{if(test===r){r.checking=false;r.ctrl=null;drawTest()}}
+   return;
+ }
  if(action==='test-play'){if(test?.url)D.device.play(test.url,btn);return}
  if(action==='test-stop'&&test?.live){
    test.live=false;cancelAnimationFrame(test.frame);
-   try{test.url=D.device.waveUrl(take())}catch(error){test.error=explanation(error)}
+   try{test.samples=take();test.url=D.device.waveUrl(test.samples)}catch(error){test.error=explanation(error)}
    drawTest();return;
  }
  discardTest();D.device.silence();
@@ -231,6 +272,7 @@ async function testMic(action,btn){
 }
 function refresh(){
  for(const n of document.querySelectorAll('[data-mic-route]'))n.textContent=label();
+ if(test?.url&&!test.checking)drawTest();
 }
 document.addEventListener('change',ev=>{
  const field=ev.target;
@@ -240,6 +282,6 @@ document.addEventListener('change',ev=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&test){discardTest();drawTest()}});
 window.addEventListener('pagehide',()=>{discardTest();cancel()});
 D.mic={open,take,cancel,meter,path,label,warm,recognize,explanation,
- panel,discardTest,testMic,refresh,initPanel(){drawTest();inputs();D.live?.check()},
+ panel,discardTest,testMic,refresh,blocked,initPanel(){drawTest();inputs();D.live?.check()},
  get active(){return Boolean(current)},get browserOnly(){return pref('engine')==='browser'}};
 })(Dilo);

@@ -61,7 +61,8 @@ function begin(key,options={}){
  if(!r){close();toast('Aktuell gibt es für diese Auswahl keine Karten.');return}
  close();clearStep();ui.last=null;
  ui.s.pending[key]=r;r.updated=Date.now();
- ui.run=r;ui.guided=guided;
+ // Returning from the home screen should not switch on a microphone without notice.
+ ui.run=r;ui.guided=mode==='scene';ui.autoListen=guided;
  // A previous save may have been interrupted between grading and advancing.
  if(r.feedback&&r.feedback.choice===null){goForward();return}
  save();present();
@@ -104,6 +105,7 @@ function choose(i){
 function pref(key,val){
  tick();cancelAuto();const current=ui.modal;ui.s.prefs[key]=val;
  if(ui.run&&key==='quiet'){
+   ui.autoListen=false;
    if(!ui.run.feedback){device.clear();ui.revealed=false;ui.translated=false;ui.showText=false;ui.spoke=false;ui.run.recorded=false}
  }
  save();

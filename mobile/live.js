@@ -6,12 +6,12 @@ const {ui,btn,ic,ib,e,art,modal,toast,device,dialog}=D;
 let status=null,checking=false,selected='libre',level='basic',model='pc',active=null,refreshId=0;
 let style='auto';
 const cap=name=>Boolean(available()&&status?.caps?.includes(name));
-const automatic=()=>!ui.s.prefs.quiet&&ui.s.prefs.autoplay&&style==='auto';
+const automatic=()=>!ui.s.prefs.quiet&&ui.s.prefs.autoplay&&style==='auto'&&!D.mic.blocked();
 function describe(){
  const notice=D.$('#live-notice');if(!notice)return;
  const pc=D.mic.path()==='whisper';
- const input=ui.s.prefs.quiet?'Du antwortest per Tastatur. ':automatic()?'Nach jeder Antwort öffnet sich das Mikrofon. Eine Sprechpause sendet deinen Satz. ':'Starte jede Aufnahme selbst. Du kannst den Text vor dem Senden ändern. ';
- const privacy=ui.s.prefs.quiet?'':pc?'Whisper erkennt deine Stimme am PC. ':'Der Ton bleibt auf diesem Gerät. ';
+ const input=ui.s.prefs.quiet?'Du antwortest per Tastatur. ':D.mic.blocked()?D.mic.explanation(Error(D.mic.blocked()))+' ':automatic()?'Nach jeder Antwort öffnet sich das Mikrofon. Eine Sprechpause sendet deinen Satz. ':'Starte jede Aufnahme selbst. Du kannst den Text vor dem Senden ändern. ';
+ const privacy=ui.s.prefs.quiet||D.mic.blocked()?'':pc?'Whisper erkennt deine Stimme am PC. ':'Der Ton bleibt auf diesem Gerät. ';
  const online=model==='codex';
  notice.textContent=input+privacy+(online?'Codex erhält den Gesprächstext und Lernwörter über dein ChatGPT-Konto. Das nutzt dein Codex-Kontingent.':'Dilo sendet die Daten verschlüsselt an deinen PC. Unsloth antwortet lokal.');
  const option=D.$('#live-model option[value="codex"]');
@@ -102,7 +102,7 @@ function pick(id){
   '<div class="live-label">Schwierigkeit</div><div class="tabs equal levels">'+buttons.map(([k,label])=>btn('live-level',k,label,'tab'+(level===k?' active':''),'','aria-pressed="'+(level===k)+'"')).join('')+'</div>'+
   '<div class="model-select"><label for="live-model">KI-Modell</label><select id="live-model">'+[['pc','Wie am PC'],['schnell','Schnell · Qwen3.5 9B'],['gross','Groß · Qwen4 35B'],['codex','Codex · ChatGPT']].map(([key,name])=>'<option value="'+key+'"'+(key===model?' selected':'')+'>'+name+'</option>').join('')+'</select></div>'+
   '<p id="codex-warning" class="chat-error" hidden>Starte den aktuellen Tutor auf dem PC mit angemeldetem Codex.</p>'+
-  (!ui.s.prefs.quiet&&ui.s.prefs.autoplay?'<div class="model-select"><label for="live-style">Sprachmodus</label><select id="live-style"><option value="auto"'+(style==='auto'?' selected':'')+'>Freisprechen</option><option value="manual"'+(style==='manual'?' selected':'')+'>Vor Senden prüfen</option></select></div>':'')+
+  (!ui.s.prefs.quiet&&ui.s.prefs.autoplay&&!D.mic.blocked()?'<div class="model-select"><label for="live-style">Sprachmodus</label><select id="live-style"><option value="auto"'+(style==='auto'?' selected':'')+'>Freisprechen</option><option value="manual"'+(style==='manual'?' selected':'')+'>Vor Senden prüfen</option></select></div>':'')+
   '<div class="live-privacy">'+ic('ShieldCheck',19)+'<p id="live-notice"></p></div>'+
   btn('live-start','',ic(ui.s.prefs.quiet?'MessageCircle':'Mic',18)+'Gespräch starten','btn primary full','',available()?(status.busy?'disabled':''):'disabled hidden')+'</div>','wide','live-choice');
  updateStatus();if(!checking)check();
@@ -168,7 +168,7 @@ function topicWords(){
 function launch(){
  const known=D.byScene[selected];
  active={scene:selected,level,model,role:known?.role&&selected!=='final'?known.role:selected==='libre'?'Alba':'Lucía',
-   handsFree:automatic(),language:'es',words:topicWords(),answers:0,items:[],spoken:0,ms:0,began:0,phase:'idle',draft:'',dictated:false,micVersion:0,error:'',mode:ui.s.prefs.quiet?'text':'mic'};
+   handsFree:automatic(),language:'es',words:topicWords(),answers:0,items:[],spoken:0,ms:0,began:0,phase:'idle',draft:'',dictated:false,micVersion:0,error:'',mode:ui.s.prefs.quiet||D.mic.blocked()?'text':'mic'};
  modal(title(selected),'<div class="chat-info"><span id="live-model-info">'+ic('AudioWaveform',17)+(model==='codex'?'Codex':'Unsloth')+' · '+e(active.role)+'</span><span id="live-count">0 Antworten</span></div>'+
    '<div id="chat-feed" role="log" aria-live="polite"></div><div id="chat-foot"></div>','chat-box','live');
  request('');
@@ -224,7 +224,7 @@ function drawFoot(){
    if(txt)content=(t.dictated?'<p class="voice-check">Richtig verstanden? Du kannst den Text vor dem Senden ändern.</p>':'')+input;
    else content='<div class="speech-primary">'+btn('live-mic','',ic('Mic',21)+(t.language==='de'?'Deutsch':'Spanisch')+' sprechen','btn primary')+
      btn('live-keyboard','',ic('Keyboard',18)+'Tippen','btn secondary')+'</div>';
-   if(!ui.s.prefs.quiet){
+   if(!ui.s.prefs.quiet&&!D.mic.blocked()){
      if(txt)extras+=btn('live-mic','',ic('Mic',16)+(t.dictated?'Neu aufnehmen':'Sprechen'),'chat-help');
      if(!t.draft&&ui.s.prefs.autoplay)extras+=btn('live-auto','',ic('AudioWaveform',16)+'Freisprechen','chat-help');
      if(!t.draft&&route==='whisper')extras+=btn('live-lang','',ic('Languages',16)+(t.language==='de'?'ES':'DE'),'chat-help',t.language==='de'?'Auf Spanisch antworten':'Eine Frage auf Deutsch stellen');
@@ -232,6 +232,9 @@ function drawFoot(){
  }
  if(t.handsFree&&['playing','recording','askingMic','recognizing'].includes(t.phase))extras=btn('live-pause','',ic('Pause',16)+'Pause','chat-help');
  if(t.phase==='recording'&&!t.handsFree)extras='<span class="chat-counter">Pause zum Prüfen</span>';
+ if(t.phase==='recording'&&route==='whisper'){
+   extras+=btn('live-lang','',ic('Languages',15)+(t.language==='de'?'ES':'DE'),'chat-help',t.language==='de'?'Auf Spanisch antworten':'Eine Frage auf Deutsch stellen');
+ }
  if(t.items.length)content+='<div class="chat-bottom">'+(extras||'<span class="chat-counter">'+(t.spoken?t.spoken+' gesprochen':'')+'</span>')+
    btn('live-done','',ic('CircleCheck',16)+'Beenden','chat-help')+'</div>';
  foot.innerHTML=(t.error?'<p class="chat-error" role="alert">'+e(t.error)+'</p>':'')+content;
@@ -328,7 +331,7 @@ async function mic(){
      if(m){
        D.$('.mic-in-progress meter').value=m.level;
        D.$('.mic-time').textContent=D.clock(m.ms);
-       if(m.speech)D.$('#mic-message').textContent=t.handsFree?'Sprechpause sendet':'Sprich in Ruhe';
+       if(m.speech)D.$('#mic-message').textContent=t.handsFree&&t.language==='es'?'Sprechpause sendet':t.language==='de'?'Danach Text prüfen':'Sprich in Ruhe';
      }
      refreshId=requestAnimationFrame(step);
    }
@@ -345,6 +348,7 @@ async function stopMic(){
    const result=await D.mic.recognize(pcm,t.route,ctrl.signal,true,t.language);
    if(active!==t||t.micVersion!==ver||ctrl.signal.aborted)return;
    t.dictated=true;t.draft=result.text.slice(0,275);t.mode='mic';t.route=result.engine;
+   if(t.language==='de')t.handsFree=false;
    if(t.draft.includes('…')||result.text.length>275){
      t.handsFree=false;t.error='Ich habe nicht alles verstanden. Bitte prüfe den Text vor dem Senden.';
    }
@@ -379,7 +383,10 @@ async function handle(a,v,el){
  if(a==='live-send'&&t.draft.trim())return request(t.draft.trim().slice(0,275));
  if(a==='live-retry')return request('');
  if(a==='live-keyboard'){t.mode='text';drawFoot();D.$('#live-input')?.focus();return}
- if(a==='live-lang'){t.language=t.language==='es'?'de':'es';drawFoot();return}
+ if(a==='live-lang'){
+   t.language=t.language==='es'?'de':'es';drawFoot();
+   toast(t.language==='de'?'Stell deine Frage auf Deutsch und prüfe sie vor dem Senden.':'Sprich jetzt auf Spanisch.',1800);return;
+ }
  if(a==='live-mic'){t.handsFree=false;return mic()}
  if(a==='live-auto'){t.handsFree=true;return mic()}
  if(a==='live-skip'){cancelMic();t.handsFree=true;return mic()}

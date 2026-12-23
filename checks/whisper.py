@@ -67,5 +67,10 @@ for i,phrase in enumerate(cases):
     matched+=int(ok)
     if i<4:
         assert ok
-print(f"Whisper {matched}/{len(cases)} synthetic samples")
+for role in ["a","b"]:
+    for phrase in ["A las cinco y cuarto.","A las ocho menos cuarto."]:
+        value=request(sample(phrase,role)).get("text","")
+        print(role,phrase,"->",value)
+        assert norm(value)==norm(phrase)
+print(f"Whisper {matched}/{len(cases)} synthetic samples and four spoken times")
 assert matched>=len(cases)-3

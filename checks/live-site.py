@@ -14,6 +14,15 @@ parser.add_argument("--production",action="store_true",required=True,
 parser.parse_args()
 t=Bridge(lambda *args:None)
 t.auth=access.read_from()
+t.caps=["whisper","codex"]
+expected_assets={
+    "/lernen/":b'microphone.js',
+    "/lernen/microphone.js":b'Mikrofon testen',
+    "/lernen/live.js":b'Freisprechen',
+    "/lernen/talk.js":b'DILO1',
+    "/lernen/practice.js":b'grade-auto',
+    "/lernen/preview.js":b'Mitsprechen',
+}
 def check(path,authorized):
     headers={"OAI-Sites-Authorization":"Bearer "+t.auth["site"]} if authorized else {}
     req=urllib.request.Request(access.SITE+path,headers=headers)
@@ -23,6 +32,8 @@ def check(path,authorized):
             print("service" if authorized else "visitor",path,r.status,r.headers.get("Content-Type"),len(data),
               'course' if b'id="dilo-credits"' in data else '',
               'worker' if b'dilo-shell-' in data else '')
+            if authorized and path in expected_assets and expected_assets[path] not in data:
+                raise SystemExit("Sprachupdate fehlt auf "+path)
             if authorized and path in ["/lernen/","/sw.js"]:
                 print("cache inspection", {k:r.headers.get(k) for k in ["Vary","Content-Encoding","Cache-Control","Service-Worker-Allowed"]})
             if path=="/api/dilo" and authorized and r.status==200:
@@ -34,7 +45,7 @@ def check(path,authorized):
 for path in ["/","/lernen/","/api/dilo","/sw.js"]:
     if check(path,False) not in (301,302,303,307,308,401,403):
         raise SystemExit("Private page did not request sign-in")
-for path in ["/lernen/","/sw.js","/api/dilo","/lernen/app.webmanifest","/lernen/packs/es-0.bin","/lernen/offline/vosk.js"]:
+for path in [*expected_assets,"/sw.js","/api/dilo","/lernen/app.webmanifest","/lernen/packs/es-0.bin","/lernen/offline/vosk.js"]:
     if check(path,True)!=(401 if path=="/api/dilo" else 200):
         raise SystemExit("Unexpected site response")
 try:

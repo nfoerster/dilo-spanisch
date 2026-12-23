@@ -1,6 +1,7 @@
 /* Start the PWA in a fresh browser process after the connection is gone. */
 const {chromium}=require('playwright');
 const {origin,url,mobile,click,shot}=require('./site.cjs');
+const {install:installAudio,set,report}=require('./synthetic.cjs');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 (async()=>{
@@ -43,6 +44,15 @@ const path=require('node:path');
   });
   console.log('Restart',info);assert(info.offline&&info.loaded&&info.account&&!info.online);assert(info.revision>=before);
   assert(info.words.includes('leche'));
+  await installAudio(p);
+  assert.equal(await p.evaluate(()=>Dilo.mic.path()),'browser');
+  await p.evaluate(()=>Dilo.begin('cards:offlinecheck',{ids:['agua-1'],format:'flash'}));
+  await set(p,'Agua sin gas.');await click(p,'mic');
+  await p.waitForSelector('.speech-result.positive');
+  assert.match(await p.locator('.speech-result').innerText(),/Browser/);
+  await click(p,'grade-auto');await p.waitForSelector('.finish');
+  await click(p,'nav','home');
+  assert.equal((await report(p)).active,0);
   await click(p,'nav','scenes');await click(p,'scene','terraza');
   await click(p,'preview','');await p.waitForTimeout(1400);
   await shot(p,'pwa-offline-scene');

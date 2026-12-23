@@ -185,6 +185,7 @@ async function stopMic(){
  if(gen!==r.gen)return;
  r.busy=false;r.ctrl=null;r.phase=r.url?'ready':'error';
  D.refreshTask();
+ D.correctAloud();
  const feedback=D.$('.speech-result, .record-message, .recorder-error');
  if(feedback&&feedback.getBoundingClientRect().bottom>innerHeight-100)feedback.scrollIntoView({block:'center'});
 }
