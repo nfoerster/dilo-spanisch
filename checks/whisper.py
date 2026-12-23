@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/"tutor"))
-import bridge,transcribe
+import bridge,transcribe,phones
 assert transcribe.available()
 voices=json.loads((root/"app"/"voices.js").read_text("utf-8").split("=",1)[1].split(";",1)[0])
 assert transcribe.transcribe(bytes(96000))==""
@@ -31,10 +31,10 @@ def sample(word,role="a"):
         return b"".join(bytes(r.planes[0])[:r.samples*2] for f in list(src.decode(audio=0))+[None] for r in res.resample(f))
 
 
-def request(audio):
+def request(audio,**options):
     secret=os.urandom(32)
     iv=os.urandom(12)
-    header=b'{"mode":"transcribe","language":"es"}'
+    header=json.dumps({"mode":"transcribe","language":"es",**options}).encode("utf-8")
     body=b"DILO1"+len(header).to_bytes(4,"little")+header+audio
     job=os.urandom(16).hex()
     wrapped=pc.keys.public_key().encrypt(secret,padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
@@ -55,6 +55,25 @@ for audio in (b"",bytes(480002),bytes(4511)):
         raise AssertionError("Invalid packet accepted")
     except ValueError:
         pass
+pc.caps=["whisper"]
+assert request(sample("¡Hola!"),phones=True,unit=True)=={"error":"phones_missing"}
+assert request(sample("¡Hola!"),phones=True).get("engine")=="whisper"
+if phones.available():
+    pc.caps.append("phones")
+    assert request(bytes(32000),phones=True,unit=True)=={"error":"no_speech"}
+    assert request(sample("¡Hola!"),phones=True,unit=True,language="de")=={"error":"phones_missing"}
+    report=request(sample("¡Hola!"),phones=True,unit=True)
+    assert set(report)=={"engine","sounds"} and report["engine"]=="phones"
+    assert report["sounds"]["es"] and report["sounds"]["ctc"]
+    version=request(sample("Un café con leche, por favor."),phones=True)
+    assert version["engine"]=="whisper" and "leche" in version["text"].lower()
+    assert version["sounds"]["es"] and version["sounds"]["ctc"]
+    pc.voice=bridge.Voice()
+    for invalid in ["", "buenos días", "ayuda!", "x"*29, 0, None]:
+        assert pc.chat({"mode":"pronounce","word":invalid})=={"error":"word_missing"}
+    word=pc.chat({"mode":"pronounce","word":"jirafa"})
+    assert word["es"]=="jirafa" and len(base64.b64decode(word["audio"]))>2000
+    print("PASS optional phonemes, recognized text and single-word playback")
 matched=0
 cases=["¡Hola!","Agua sin gas.","Agua con gas.","Un café con leche, por favor.",
        "Buenos días.","¡Adiós!","Bien, gracias.","De nada.","Por favor.","Me llamo Norman.",

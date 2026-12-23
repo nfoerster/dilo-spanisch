@@ -15,6 +15,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import access
 import codex_chat
 import transcribe
+import phones
+import re
 from unsloth_engine import Engine
 from spanish import Voice, answer
 
@@ -35,6 +37,7 @@ class Bridge:
         self.codex=codex_chat.CodexChat(None,self.stop)
         self.caps=[]
         self.voice=None
+        self.analyzer=None
         self.demo=demo
         self.session=secrets.token_hex(16)
         self.n=0
@@ -89,16 +92,41 @@ class Bridge:
         pcm=plain[9+size:]
         if data.get("mode")!="transcribe" or not 0<len(pcm)<=transcribe.MAX_BYTES or len(pcm)%2:
             raise ValueError("Audio")
+        language=data.get("language","es")
+        detailed=language=="es" and data.get("phones") is True and "phones" in self.caps
+        report=None
+        if detailed:
+            if not transcribe.has_signal(pcm):
+                return {"error":"no_speech"}
+            self.display("Prüfe Aussprache", "Zwei Lautmodelle analysieren die Aufnahme auf diesem PC.")
+            try:
+                if self.analyzer is None:
+                    self.analyzer=phones.Analyzer()
+                report=self.analyzer.read(pcm,unit=data.get("unit") is True)
+            except Exception:
+                # A missing model must never break ordinary Whisper transcription.
+                self.analyzer=None
+                self.caps.remove("phones")
+            self.check()
+        if data.get("unit") is True:
+            # One-word retries need no language model. Avoid bias from the target and Whisper's context.
+            return {"engine":"phones","sounds":report} if report else {"error":"phones_missing"}
         self.display("Whisper hört zu", "Die Aufnahme wird auf diesem PC in Text umgewandelt.")
         try:
-            heard=transcribe.transcribe(pcm,data.get("language","es"))
+            heard=transcribe.transcribe(pcm,language)
         except (OSError,RuntimeError,TimeoutError,subprocess.SubprocessError):
             return {"error":"whisper_failed"}
         if not heard:
             return {"error":"no_speech"}
-        return {"text":heard,"engine":"whisper"}
+        return {"text":heard,"engine":"whisper",**({"sounds":report} if report else {})}
 
     def chat(self,data):
+        if data.get("mode")=="pronounce":
+            word=data.get("word")
+            if not self.voice or not isinstance(word,str) or not re.fullmatch(r"[a-záéíóúüñ]{1,28}",word):
+                return {"error":"word_missing"}
+            self.display("Wort vorsprechen", "Dein PC liest ein spanisches Wort vor.")
+            return {"es":word,"audio":self.voice.speak(word+".","basic")}
         if data.get("model")=="codex":
             if data.get("codexOK") is not True or not self.codex.path:
                 return {"error":"codex_missing"}
@@ -139,6 +167,8 @@ class Bridge:
         self.codex.path=codex_chat.executable()
         if transcribe.available():
             self.caps.append("whisper")
+            if phones.available():
+                self.caps.append("phones")
         if self.codex.path:
             self.caps.append("codex")
         self.display("Starte Unsloth", self.engine.label+" wird auf diesem PC geladen.")
@@ -192,6 +222,8 @@ class Bridge:
             self.pending=(row["job"],pool.submit(self.solve,row["job"],row["envelope"]))
             return .15
         idle=time.monotonic()-self.last_active
+        if idle>=600:
+            self.analyzer=None
         if idle>=600 and self.engine.alive():
             self.engine.close()
             self.show_ready()

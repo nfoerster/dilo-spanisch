@@ -19,6 +19,7 @@ async function request(payload,signal,notify=()=>{},pcm=null){
  if(!status.online)throw Error('offline');
  if(payload.model==='codex'&&(!payload.codexOK||!status.caps?.includes('codex')))throw Error('codex_missing');
  if(pcm&&!status.caps?.includes('whisper'))throw Error('whisper_missing');
+ if((payload.unit||payload.mode==='pronounce')&&!status.caps?.includes('phones'))throw Error('phones_missing');
  if(signal.aborted)throw Error('cancelled');
  const pub=await cryptoApi.importKey('spki',unpack(status.pub),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
  const raw=crypto.getRandomValues(new Uint8Array(32)), iv=crypto.getRandomValues(new Uint8Array(12));
@@ -54,6 +55,7 @@ async function request(payload,signal,notify=()=>{},pcm=null){
        const row=JSON.parse(new TextDecoder().decode(result));
        if(row.error)throw Error(row.error);
        if(pcm){
+         if(payload.unit&&row.engine==='phones'&&row.sounds)return row;
          if(row.engine!=='whisper'||typeof row.text!=='string'||!row.text.trim())throw Error('no_speech');
          return row;
        }
@@ -69,8 +71,11 @@ async function request(payload,signal,notify=()=>{},pcm=null){
    try{await api('',{op:'clear',job},{keepalive:true,ms:3500})}catch{}
  }
 }
-function transcribe(pcm,signal,language='es'){
- return request({mode:'transcribe',language},signal,undefined,pcm);
+function transcribe(pcm,signal,language='es',phones=false){
+ return request({mode:'transcribe',language,phones:!!phones&&language==='es'},signal,undefined,pcm);
 }
-D.talk={request,transcribe};
+function sounds(pcm,signal){
+ return request({mode:'transcribe',language:'es',phones:true,unit:true},signal,undefined,pcm);
+}
+D.talk={request,transcribe,sounds};
 })(Dilo);

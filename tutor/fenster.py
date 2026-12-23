@@ -150,9 +150,9 @@ class Window:
                 self.combo.configure(state="disabled" if title in ("Antwort entsteht","Wechsle Modell","Lade Modell") else "readonly")
                 count=self.agent.n
                 label="Qwen3.5 9B" if self.agent.engine.choice=="schnell" else "Qwen4 35B"
-                asr="Whisper" if "whisper" in self.agent.caps else "Browser-Mikrofon"
+                asr="Whisper + Lautprüfung" if "phones" in self.agent.caps else "Whisper" if "whisper" in self.agent.caps else "Browser-Mikrofon"
                 cloud=" · Codex optional" if "codex" in self.agent.caps else ""
-                self.model.configure(text=f"{asr} · Unsloth {label}{cloud} · {count} Anfragen")
+                self.model.configure(text=f"{asr} · {label}{cloud} · {count} Anfragen")
         except queue.Empty:
             pass
         self.root.after(200,self.consume)
