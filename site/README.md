@@ -9,7 +9,7 @@ Die Website kombiniert kurze Reiselektionen mit einem persönlichen, optionalen 
 - `public/sw.js` verwaltet ausschließlich Kursdateien. Anmeldung, Lernstände und KI-Anfragen gehen immer ans Netz. Der Kurs prüft die Mediendateien vor dem Speichern.
 - `app/api/dilo/route.ts` hält Lernstände je angemeldeter Person in D1. Schreibvorgänge prüfen die letzte Revision und eine eindeutige Änderungs-ID.
 - Die zweite Tabelle ist ein einzelnes, zeitlich begrenztes Postfach für verschlüsselte KI-Anfragen und -Antworten. Aufträge sind 135 Sekunden gültig, Antworten 60 Sekunden. Nach dem Abruf wird das Postfach geleert. Bei Verbindungsabbruch werden abgelaufene Daten beim nächsten Kontakt oder Auftrag ersetzt. Es gibt keine Verlaufstabelle.
-- Der PC verwendet einen eigenen privaten Sites-Zugang und einen zweiten zufälligen Nachweis. Die Worker-Variable `DILO_BRIDGE_SHA256` enthält nur den Vergleichswert des Nachweises. Browser dürfen keine Tutoraufträge abholen, der PC darf damit keine Lernstände lesen oder schreiben. Der PC-Tutor und seine Zugangsdaten gehören nicht in dieses Repository.
+- Der PC verwendet einen eigenen privaten Sites-Zugang und einen zweiten zufälligen Nachweis. Die Worker-Variable `DILO_BRIDGE_SHA256` enthält nur den Vergleichswert des Nachweises. Browser dürfen keine Tutoraufträge abholen, der PC darf damit keine Lernstände lesen oder schreiben. Der PC-Tutor liegt separat in `../tutor/`. Zugangsdaten und Modelle bleiben im lokalen Windows-Profil.
 - Die Lizenzangaben für Stimmen, Schrift und Worterkennung stehen unter Einstellungen.
 
 ## Entwicklung
