@@ -7,12 +7,14 @@ function correctAloud(){
  const t=stage(),rec=device.recorder;
  if(!rec.text||!ui.s.prefs.autoplay||ui.s.prefs.quiet)return;
  const target=D.info(t).es,match=D.compare(rec.text,[target,...D.alternatives(t)]);
+ if(rec.coach?.kind){D.drill.play(rec.coach,rec.coach.first,null,true,true);return}
  if(!match.exact){
    const owner=Array.from(document.querySelectorAll('#work-card [data-act="audio"]')).find(el=>el.dataset.v==='a|'+match.example);
    device.say(match.example,'a',owner,Math.min(ui.s.prefs.speed,.88),true);
  }
 }
 function autoGrade(){
+ if(device.recorder.verified)return 'good';
  const t=stage(),result=D.compare(device.recorder.text,[D.info(t).es,...D.alternatives(t)]);
  return result.exact?'good':result.score>=.7?'hard':'again';
 }
@@ -54,12 +56,14 @@ function comparison(answers){
  if(!r.url)return '';
  if(!r.text)return r.message?'<p class="record-message">'+e(r.message)+'</p>':'';
  const result=D.compare(r.text,answers);
- const advice=D.speechHint(r.text,result);
- const label=result.exact?'¡Muy bien! Das passt.':r.text.includes('…')?'Nicht alles erkannt':'Versuch es noch einmal';
- return `<div class="speech-result ${result.exact?'positive':'adjust'}" role="status">
- <div class="transcript">${ic(result.exact?'CircleCheck':'AudioLines',18)}<div><b>${label}</b><p>${r.route==='whisper'?'Whisper':'Der Browser'} hat ${es('„'+r.text+'“')} erkannt.</p></div></div>
+ const sound=r.coach?.kind==='sound'&&!r.coach.done.has(r.coach.first);
+ const advice=sound?'':D.speechHint(r.text,result);
+ const label=sound?(result.exact?'Wortlaut richtig · Ein Laut fällt auf':'Hör dir das markierte Wort an'):result.exact?'¡Muy bien! Der Wortlaut stimmt.':r.text.includes('…')?'Nicht alles erkannt':'Versuch es noch einmal';
+ return `<div class="speech-result ${result.exact&&!sound?'positive':'adjust'}" role="status">
+ <div class="transcript">${ic(result.exact&&!sound?'CircleCheck':'AudioLines',18)}<div><b>${label}</b><p>${r.route==='whisper'?'Whisper':'Der Browser'} hat ${es('„'+r.text+'“')} erkannt.</p></div></div>
  ${result.exact?'':'<p class="model-words">Beispiel: <span lang="es">'+result.example.split(/\s+/).map((w,i)=>'<span class="'+(result.hit[i]?'hit':'miss')+'">'+e(w)+'</span>').join(' ')+'</span></p>'}
  ${advice?'<p class="speech-hint">'+ic('Lightbulb',17)+'<span>'+e(advice)+'</span></p>':''}
+ ${D.drill.summary(r.coach)}
  </div>`;
 }
 function scoreButtons(){

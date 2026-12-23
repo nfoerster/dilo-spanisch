@@ -174,6 +174,7 @@ function setAnswer(text){
 async function click(a,v,el){
  touch();
  if(a.startsWith('cloud-')&&D.cloud)return D.cloud.handle(a,v,el);
+ if(a.startsWith('drill-')){clearTimeout(autoTimer);return D.drill.handle(a,v,el)}
  if(a.startsWith('test-'))return D.mic.testMic(a,el);
  if(a.startsWith('live-')&&D.live)return D.live.handle(a,v,el);
  switch(a){
@@ -289,7 +290,7 @@ dialog.addEventListener('click',ev=>{
  if(ev.clientX<q.left||ev.clientX>q.right||ev.clientY<q.top||ev.clientY>q.bottom){cancelAuto();close()}
 });
 document.addEventListener('keydown',ev=>{
- if(!ui.run||dialog.open||ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+ if(!ui.run||dialog.open||D.drill.open||ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey)return;
  touch();
  const key=ev.key;
  if(key==='Escape'){ev.preventDefault();if(device.recorder.busy){device.clear();D.refreshTask()}else pause();return}

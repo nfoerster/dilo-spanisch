@@ -10,7 +10,8 @@ function path(){
  return D.speech.supported?'browser':'listen';
 }
 function label(route=path()){
- return route==='whisper'?'Whisper · verschlüsselt an deinen PC':route==='browser'?'Worterkennung auf diesem Gerät':'Aufnehmen und selbst vergleichen';
+ if(route==='whisper')return D.live?.phones?'Whisper + Lautprüfung · verschlüsselt an deinen PC':'Whisper · verschlüsselt an deinen PC';
+ return route==='browser'?'Worterkennung auf diesem Gerät':'Aufnehmen und selbst vergleichen';
 }
 function explanation(error){
  return ({
@@ -29,6 +30,8 @@ function explanation(error){
    whisper_failed:'Whisper konnte die Aufnahme nicht lesen. Prüfe den PC-Tutor oder wähle die Browser-Erkennung.',
    whisper_missing:'Whisper ist am PC nicht verfügbar. Starte den aktuellen Tutor neu.',
    recognition:'Die Worterkennung ist nicht bereit. Starte den PC-Tutor oder lade den Offlinekurs vollständig.',
+   phones_missing:'Die Lautprüfung ist gerade nicht erreichbar. Starte den aktuellen PC-Tutor und versuche es noch einmal.',
+   word_missing:'Für dieses Wort ist gerade kein Vorbild verfügbar.',
    language:'Für Deutsch brauchst du einen verbundenen PC mit Whisper.',
    offline:'Der Tutor ist offline. Starte ihn am PC oder lade den Offlinekurs für die Browser-Erkennung.',
    busy_or_offline:'Dein PC ist gerade belegt. Probiere es gleich noch einmal.',
@@ -167,10 +170,10 @@ function warm(route){
    (D.pack?D.pack.prepareSpeech():D.speech.warm()).catch(()=>{});
  }
 }
-async function recognize(pcm,route,signal,free=false,language='es'){
+async function recognize(pcm,route,signal,free=false,language='es',phones=false){
  if(signal.aborted)throw Error('cancelled');
  if(route==='whisper'){
-   try{return await D.talk.transcribe(pcm,signal,language)}
+   try{return await D.talk.transcribe(pcm,signal,language,phones)}
    catch(error){
      // Never silently send speech to a different service. The fallback runs in this tab.
      if(signal.aborted||language!=='es'||!D.speech.supported||!D.speech.ready&&!D.pack?.ready?.())throw error;
@@ -193,7 +196,7 @@ function panel(){
      '<option value="auto">Automatisch · PC bevorzugt</option>'+
      '<option value="browser"'+(pref('engine')==='browser'?' selected':'')+'>Nur in diesem Browser</option></select>':'')+
    '<p class="footnote" data-mic-route>'+e(label())+'</p>'+
-   '<p class="footnote">'+(D.talk?'Die Testaufnahme bleibt hier, bis du sie mit Whisper prüfen lässt. ':'')+'Dilo vergleicht Wörter und Reihenfolge. Die Erkennung kann sich verhören. '+
+   '<p class="footnote">'+(D.talk?'Die Testaufnahme bleibt hier, bis du sie mit Whisper prüfen lässt. ':'')+'Dilo vergleicht Wörter und Reihenfolge. Bei der Lautprüfung suchen zwei Modelle auf dem PC nach auffälligen Lauten. Eine Einschätzung kann unsicher sein. '+
    (D.talk?'Bei verbundenem Tutor verarbeitet Whisper deine kurzen Aufnahmen am PC. Sonst übernimmt der Browser. Mit „Nur in diesem Browser“ bleibt der Ton hier. ':'')+
    'Dein Lernstand enthält keine Aufnahmen.</p></div>';
 }
@@ -273,6 +276,7 @@ async function testMic(action,btn){
 function refresh(){
  for(const n of document.querySelectorAll('[data-mic-route]'))n.textContent=label();
  if(test?.url&&!test.checking)drawTest();
+ D.drill?.refresh();
 }
 document.addEventListener('change',ev=>{
  const field=ev.target;

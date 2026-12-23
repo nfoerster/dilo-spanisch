@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="pages.css">
   <link rel="stylesheet" href="practice.css">
+  <link rel="stylesheet" href="pronunciation.css">
   <script defer src="course.js"></script>
   <script defer src="basics.js"></script>
   <script defer src="ordering.js"></script>
@@ -28,6 +29,10 @@
   <script defer src="folder.js"></script>
   <script defer src="microphone.js"></script>
   <script defer src="device.js"></script>
+  <script defer src="word-index.js"></script>
+  <script defer src="slow-index.js"></script>
+  <script defer src="sounds.js"></script>
+  <script defer src="pronunciation.js"></script>
   <script defer src="pages.js"></script>
   <script defer src="preview.js"></script>
   <script defer src="practice.js"></script>
@@ -36,6 +41,7 @@
 <body>
   <div id="app"><div class="boot"><img src="assets/mark.svg" width="56" alt=""><b>Dilo</b><noscript>Bitte aktiviere JavaScript, um deinen Kurs zu öffnen.</noscript></div></div>
   <dialog id="dialog" aria-labelledby="modal-heading"></dialog>
+  <dialog id="word-drill" aria-labelledby="drill-heading"></dialog>
   <div id="notice" role="status" aria-live="polite"></div>
   <input id="import" type="file" accept=".json,application/json" hidden>
 </body>

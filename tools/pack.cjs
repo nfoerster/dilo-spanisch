@@ -4,14 +4,14 @@
 const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
 process.chdir(path.join(__dirname,'..'));
 const text=file=>fs.readFileSync(file,'utf8').replace(/\r\n?/g,'\n');
-const types={webp:'image/webp',woff2:'font/woff2',svg:'image/svg+xml',mp3:'audio/mpeg'};
+const types={bin:'application/octet-stream',webp:'image/webp',woff2:'font/woff2',svg:'image/svg+xml',mp3:'audio/mpeg'};
 function data(file){
  const type=types[file.split('.').at(-1)];
  if(!type)throw new Error('Unexpected type '+file);
  return 'data:'+type+';base64,'+fs.readFileSync('app/'+file).toString('base64');
 }
 let html=text('app/index.html');
-const media={};
+const media={'offline/palabras.bin':data('offline/palabras.bin'),'offline/despacio.bin':data('offline/despacio.bin')};
 for(const item of ['mark.svg','cards.webp','talk.webp','listen.webp','cafe.webp',...Array.from({length:17},(_,i)=>'viaje-'+(i+1)+'.webp')]){
  media['assets/'+item]=data('assets/'+item);
 }

@@ -11,7 +11,7 @@ function describe(){
  const notice=D.$('#live-notice');if(!notice)return;
  const pc=D.mic.path()==='whisper';
  const input=ui.s.prefs.quiet?'Du antwortest per Tastatur. ':D.mic.blocked()?D.mic.explanation(Error(D.mic.blocked()))+' ':automatic()?'Nach jeder Antwort öffnet sich das Mikrofon. Eine Sprechpause sendet deinen Satz. ':'Starte jede Aufnahme selbst. Du kannst den Text vor dem Senden ändern. ';
- const privacy=ui.s.prefs.quiet||D.mic.blocked()?'':pc?'Whisper erkennt deine Stimme am PC. ':'Der Ton bleibt auf diesem Gerät. ';
+ const privacy=ui.s.prefs.quiet||D.mic.blocked()?'':pc?(cap('phones')?'Whisper erkennt die Wörter. Dein PC prüft auch einzelne Laute. ':'Whisper erkennt deine Stimme am PC. '):'Der Ton bleibt auf diesem Gerät. ';
  const online=model==='codex';
  notice.textContent=input+privacy+(online?'Codex erhält den Gesprächstext und Lernwörter über dein ChatGPT-Konto. Das nutzt dein Codex-Kontingent.':'Dilo sendet die Daten verschlüsselt an deinen PC. Unsloth antwortet lokal.');
  const option=D.$('#live-model option[value="codex"]');
@@ -120,7 +120,11 @@ function onClose(){
  const t=active;
  active=null;t.controller?.abort();t.micVersion++;D.mic.cancel();silence();
  cancelAnimationFrame(refreshId);
- for(const row of t.items)for(const url of [row.url,row.correction])if(url)URL.revokeObjectURL(url);
+ D.drill.release(t.draftCoach);
+ for(const row of t.items){
+   D.drill.release(row.coach);
+   for(const url of [row.url,row.correction])if(url)URL.revokeObjectURL(url);
+ }
  if(t.answers>0)queueMicrotask(()=>{if(!active&&!ui.run&&!ui.last)D.render()});
  queueMicrotask(check);
 }
@@ -154,11 +158,19 @@ async function playTurn(t,row){
    if(active!==t||v!==t.micVersion||t.phase!=='playing'||document.hidden)return;
    try{if(!await read(row,null,false,true,ended))ended(false)}catch{ended(false)}
  }
- if(row.correction){
+ const correction=async()=>{
+   if(active!==t||v!==t.micVersion||t.phase!=='playing'||document.hidden)return;
+   if(!row.correction)return speak();
    let moved=false;
    const next=()=>{if(!moved){moved=true;speak()}};
    if(!await device.play(row.correction,null,ui.s.prefs.speed,true,next))next();
- }else speak();
+ };
+ const coach=t.items.at(-2)?.coach;
+ if(coach?.kind==='sound'){
+   let replayed=false;
+   const next=()=>{if(!replayed){replayed=true;correction()}};
+   if(!await D.drill.play(coach,coach.first,null,true,true,null,next))next();
+ }else correction();
 }
 function topicWords(){
  const words=selected==='profe'?lesson().cards:[
@@ -174,7 +186,8 @@ function launch(){
  request('');
 }
 function turn(row,i){
- if(row.mine)return '<div class="own-line"><div lang="es">'+(row.spoke?ic('Mic',14):'')+e(row.es)+'</div></div>';
+ if(row.mine)return '<div class="own-line"><div lang="es">'+(row.spoke?ic('Mic',14):'')+e(row.es)+'</div></div>'+
+   (row.coach?'<div class="live-drill">'+D.drill.summary(row.coach,'row-'+i)+'</div>':'');
  return '<article class="partner-line">'+
    (row.tip?'<div class="chat-tip">'+ic('Lightbulb',16)+'<div><b>'+(row.correction||row.why?'So kannst du es sagen':'Tipp')+'</b><p>'+e(row.tip)+'</p>'+
       (row.why?'<small>'+e(row.why)+'</small>':'')+(row.correction?btn('live-correction',i,ic('Volume2',15)+'Korrektur anhören','chat-help'):'')+'</div></div>':'')+
@@ -221,7 +234,7 @@ function drawFoot(){
  }else if(!t.items.length){
    content=btn('live-retry','',ic('RotateCw',15)+'Noch einmal versuchen','btn secondary small');
  }else{
-   if(txt)content=(t.dictated?'<p class="voice-check">Richtig verstanden? Du kannst den Text vor dem Senden ändern.</p>':'')+input;
+   if(txt)content=(t.draftCoach?D.drill.summary(t.draftCoach,'draft'):'')+(t.dictated?'<p class="voice-check">Richtig verstanden? Du kannst den Text vor dem Senden ändern.</p>':'')+input;
    else content='<div class="speech-primary">'+btn('live-mic','',ic('Mic',21)+(t.language==='de'?'Deutsch':'Spanisch')+' sprechen','btn primary')+
      btn('live-keyboard','',ic('Keyboard',18)+'Tippen','btn secondary')+'</div>';
    if(!ui.s.prefs.quiet&&!D.mic.blocked()){
@@ -291,7 +304,11 @@ async function request(sentence){
      row[name]=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));delete row[key];
    }
    if(sentence){
-     t.items.push({mine:true,es:sentence,spoke:t.dictated});
+     t.items.push({mine:true,es:sentence,spoke:t.dictated,coach:t.draftCoach});
+     t.draftCoach=null;
+     // Keep only the latest two recordings, in this modal's memory, for short word excerpts.
+     const previous=t.items.filter(r=>r.coach).at(-3);
+     if(previous){D.drill.release(previous.coach);previous.coach=null}
      award(t,t.dictated);
    }
    t.items.push(row);t.draft='';t.dictated=false;
@@ -345,9 +362,12 @@ async function stopMic(){
  const ctrl=t.controller=new AbortController();
  try{
    const pcm=D.mic.take();
-   const result=await D.mic.recognize(pcm,t.route,ctrl.signal,true,t.language);
+   const result=await D.mic.recognize(pcm,t.route,ctrl.signal,true,t.language,cap('phones'));
    if(active!==t||t.micVersion!==ver||ctrl.signal.aborted)return;
    t.dictated=true;t.draft=result.text.slice(0,275);t.mode='mic';t.route=result.engine;
+   D.drill.release(t.draftCoach);
+   t.draftCoach=t.language==='es'&&!t.draft.includes('…')&&result.text.length<=275?
+     D.drill.analyze(t.draft,result.sounds,pcm,null,true):null;
    if(t.language==='de')t.handsFree=false;
    if(t.draft.includes('…')||result.text.length>275){
      t.handsFree=false;t.error='Ich habe nicht alles verstanden. Bitte prüfe den Text vor dem Senden.';
@@ -360,6 +380,9 @@ async function stopMic(){
  t.phase='idle';t.controller=null;
  if(t.handsFree&&t.draft&&!document.hidden)return request(t.draft);
  drawFoot();D.$('#chat-feed').scrollTop=D.$('#chat-feed').scrollHeight;
+ if(!t.error&&t.draftCoach?.kind==='sound'&&ui.s.prefs.autoplay){
+   D.drill.play(t.draftCoach,t.draftCoach.first,null,true,true);
+ }
 }
 function done(){
  if(!active)return;
@@ -409,6 +432,10 @@ async function handle(a,v,el){
 }
 document.addEventListener('input',ev=>{
  if(!active||ev.target.id!=='live-input')return;
+ if(active.draftCoach){
+   D.drill.release(active.draftCoach);active.draftCoach=null;
+   D.$('#chat-foot .drill-link, #chat-foot .drill-brief')?.remove();
+ }
  active.draft=ev.target.value;
  if(!active.draft.trim())active.dictated=false;
  D.$('[data-act="live-send"]').disabled=!active.draft.trim();
@@ -417,5 +444,21 @@ document.addEventListener('keydown',ev=>{
  if(!active||ev.target.id!=='live-input'||ev.key!=='Enter'||ev.shiftKey||ev.isComposing)return;
  ev.preventDefault();D.$('[data-act="live-send"]')?.click();
 });
-D.live={card,sceneButton,next,start,handle,onClose,check,get whisper(){return cap('whisper')}};
+function pauseForDrill(v){
+ const t=active;if(!t)return null;
+ if(['busy','recognizing'].includes(t.phase)){toast('Warte kurz, bis die Antwort da ist.');return null}
+ const coach=v==='draft'?t.draftCoach:t.items[Number(v.slice(4))]?.coach;
+ if(!coach)return null;
+ if(t.phase!=='idle')cancelMic();else {t.handsFree=false;silence()}
+ return coach;
+}
+function returnFromDrill(action){
+ const t=active;if(!t)return;
+ drawFeed(false);drawFoot();
+ if(action==='resume'&&t.phase==='idle'&&!t.draft&&!document.hidden){
+   t.handsFree=true;t.language='es';mic();
+ }
+}
+D.live={card,sceneButton,next,start,handle,onClose,check,pauseForDrill,returnFromDrill,
+ get whisper(){return cap('whisper')},get phones(){return cap('phones')}};
 })(Dilo);

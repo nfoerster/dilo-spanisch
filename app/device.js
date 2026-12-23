@@ -133,6 +133,7 @@ function release(){
 }
 function clear(){
  const r=recorder;
+ D.drill?.release(r.coach);r.coach=null;r.verified=false;
  ++r.gen;release();silence();
  if(r.url){URL.revokeObjectURL(r.url);r.url=null}
  r.text=null;r.error='';r.message='';r.phase='idle';r.route='';
@@ -173,9 +174,11 @@ async function stopMic(){
    const pcm=D.mic.take();
    r.url=waveUrl(pcm);
    D.refreshTask();
-   const res=await D.mic.recognize(pcm,r.route,ctrl.signal);
+   const res=await D.mic.recognize(pcm,r.route,ctrl.signal,false,'es',D.live?.phones);
    if(gen!==r.gen)return;
    r.text=res.text;r.route=res.engine;
+   const t=D.stage(),match=D.compare(res.text,[D.info(t).es,...D.alternatives(t)]);
+   r.coach=D.drill.analyze(match.example,res.sounds,pcm,match);
    ui.run.recorded=true;
  }catch(error){
    if(gen!==r.gen)return;
@@ -190,7 +193,7 @@ async function stopMic(){
  if(feedback&&feedback.getBoundingClientRect().bottom>innerHeight-100)feedback.scrollIntoView({block:'center'});
 }
 function replay(btn){if(recorder.url)play(recorder.url,btn)}
-const device=D.device={get canRecognize(){return D.mic.path()!=='listen'},blocked:false,conflict:false,load,save,exportState,say,play,silence,recorder,startMic,stopMic,clear,replay,pack,waveUrl};
+const device=D.device={get playId(){return playId},get canRecognize(){return D.mic.path()!=='listen'},blocked:false,conflict:false,load,save,exportState,say,play,silence,recorder,startMic,stopMic,clear,replay,pack,waveUrl};
 window.addEventListener('storage',evt=>{
  if(evt.key!==KEY||!evt.newValue)return;
  const s=loaded(evt.newValue);

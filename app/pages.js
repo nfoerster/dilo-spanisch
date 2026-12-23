@@ -80,7 +80,7 @@ function cardModal(id){
  ui.card=id;
  modal('Lernkarte',`<div class="flash-preview"><div class="split"><div class="eyebrow">Kapitel ${c.chapter} <i></i> ${e(context.title)}</div>${mark(id)}</div>
  <h2 lang="es">${e(c.es)}</h2><p>${e(c.de)}</p>
- <div class="wrap-line">${play(c.es)}${btn('slow',c.es,ic('Turtle',18)+'Langsam','btn small secondary')}</div></div>
+ <div class="wrap-line">${play(c.es)}${btn('slow',c.es,ic('Turtle',18)+'Langsam','btn small secondary')}${s.prefs.quiet?'':btn('drill-card',id,ic('AudioLines',16)+'Wörter üben','btn small soft')}</div></div>
  <div class="tip">${ic('Lightbulb')}<span>${e(c.tip)}</span></div>
  <div class="spaced split"><small>${D.status(s,id)}${t?' · '+t.good+' von '+t.attempts+' sicher':''}</small><small>${t?'Wiederholung '+(t.due<=D.day()?'heute':dateFmt(t.due)):''}</small></div>
  <div class="wrap-line">${btn('one',id,ic('Mic',18)+(s.prefs.quiet?'Abfragen':'Selbst sprechen'),'btn primary flex1')}${btn('start','lesson:'+c.lesson,'Zur Lektion','btn secondary')}</div>`,'','card');

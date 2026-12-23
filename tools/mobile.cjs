@@ -18,8 +18,8 @@ function media(path,bytes){
 }
 async function run(){
  const scripts=['course','basics','ordering','travel','market','scenes','variations','extras','voices','icons','engine','view',
-    'speech','capture','microphone','device','pages','preview','practice','catalog','pack','merge','sync','talk','live','main'];
- const styles=['styles','pages','practice','mobile'];
+    'speech','capture','microphone','device','word-index','slow-index','sounds','pronunciation','pages','preview','practice','catalog','pack','merge','sync','talk','live','main'];
+ const styles=['styles','pages','practice','pronunciation','mobile'];
  for(const basename of scripts){
    if(basename==='catalog')continue;
    const name=basename+'.js',source=read(['pack','merge','sync','talk','live'].includes(basename)?web:app,name).toString('utf8');
@@ -58,6 +58,8 @@ async function run(){
  const raw=require('./speech-model.cjs').source();
  const step=3950000;
  for(let at=0;at<raw.length;at+=step)media('packs/es-'+(at/step)+'.bin',raw.subarray(at,at+step));
+ shell('offline/palabras.bin',read(app,'offline/palabras.bin'));
+ shell('offline/despacio.bin',read(app,'offline/despacio.bin'));
  shell('offline/phrases.js',read(app,'offline/phrases.js'));
  media('offline/vosk.js',read(app,'offline/vosk.js'));
  const mediaTag=hash(JSON.stringify(packs)).slice(0,14);
