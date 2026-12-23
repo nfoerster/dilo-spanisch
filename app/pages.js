@@ -134,13 +134,15 @@ function sceneModal(id,version=D.sceneVersion(ui.s,id)){
  const sc=D.sceneFor(id,version),key='scene:'+id;ui.sceneId=id;ui.alt=version;
  modal(sc.title,`<div class="modal-illustration">${art(sc.image)}</div>
  <div class="split spaced">${pill('Kapitel '+sc.chapter+' · '+sc.level)}<small>${sc.turns.length} Antworten · ca. ${Math.ceil(sc.turns.length/2)} Min.</small></div>
- ${ui.s.pending[key]?pill('Pausiert · Variante '+(version+1)):tabs('variant',[[0,'Variante 1'],[1,'Variante 2']],version,'tabs equal')}
+ ${ui.s.pending[key]?pill('Pausiert · Schritt '+(ui.s.pending[key].at+1)):''}
  <p class="scene-intro">${e(sc.intro)}</p>
- ${D.live?.sceneButton(id)||''}
- <div class="wrap-line">
- ${ui.s.prefs.quiet?'<span class="small-text">Lies die Frage und wähle deine Antwort aus.</span>':btn('preview','',ic('Headphones',17)+'Beide Rollen anhören','btn soft small')+btn('preview','echo',ic('AudioLines',17)+'Mitsprechen','btn secondary small','Mitsprechen · automatisch mit Antwortpausen und ohne Mikrofon')}
- </div>
- <div class="split section-space">${quietToggle(true)}${launch(key,'Los geht’s','btn primary')}</div>`,'','scene');
+ ${ui.s.prefs.quiet?'<p class="footnote">Lies die Frage und wähle deine Antwort aus.</p>':
+ '<div class="guided-note">'+ic('Mic',18)+'<div><b>Mit Rückmeldung zu jedem Satz</b><p>'+(ui.s.prefs.autoplay?'Nach dem Beispiel geht das Mikrofon an. Sprich nach und mach dann eine kurze Pause.':'Tippe auf „Antwort aufnehmen“ und sprich den Beispielsatz nach.')+'</p><small data-mic-route>'+e(D.mic.label())+'</small></div></div>'}
+ <div class="split section-space">${quietToggle(true)}${btn('start',key,ic(ui.s.prefs.quiet?'BookOpen':'Mic',17)+(ui.s.prefs.quiet?(ui.s.pending[key]?'Fortsetzen':'Los geht’s'):'Mitsprechen'),'btn primary')}</div>
+ <div class="wrap-line scene-extras">
+ ${ui.s.prefs.quiet?'':btn('preview','',ic('Headphones',17)+'Beide Rollen anhören','btn soft small')}
+ ${D.live?.sceneButton(id)||''}</div>`,'','scene');
+ D.live?.check();
 }
 function reviewModal(){
  const today=D.day(),plan=D.reviewPlan(ui.s,today);
@@ -196,13 +198,13 @@ function settings(){
  <div class="pref"><b>Sprechtempo</b>${tabs('set-speed',[.75,.85,1,1.1].map(n=>[n,String(n).replace('.',',')+'×']),p.speed,'tabs equal')}</div>
  <div class="pref split"><b>Leise üben</b>${btn('quiet','',`<i class="toggle"></i>`,'quiet-toggle'+(p.quiet?' on':''),'Leise üben','role="switch" aria-checked="'+p.quiet+'"')}</div>
  <div class="pref split"><b>Automatisch vorspielen</b>${btn('autoplay','',`<i class="toggle"></i>`,'quiet-toggle'+(p.autoplay?' on':''),'Automatisch vorspielen','role="switch" aria-checked="'+p.autoplay+'"')}</div>
+ ${D.mic.panel()}
  ${D.cloud?.settings()||''}
  <div class="pref"><b>Lernstand</b><p class="footnote">${D.cloud?'Die Sicherung enthält deinen Lernstand und die Statistik. Gesprächsinhalte und Aufnahmen bleiben draußen.':'Dilo speichert automatisch in diesem Browser. Sichere deinen Stand vor einem Browserwechsel oder dem Löschen der Browserdaten.'}</p>
  <div class="wrap-line section-space">${btn('backup','',ic('Download',16)+'Sichern','btn secondary small')}${btn('restore','',ic('Upload',16)+'Einlesen','btn secondary small')}${btn('report','',ic('FileText',16)+'Lernbericht','btn secondary small')}</div>${D.folder.controls()}</div>
- <div class="pref"><b>Mikrofon und Datenschutz</b>
- <p class="footnote">${D.device.canRecognize?'Der Wortvergleich läuft auf deinem Gerät und kann sich verhören. Wie sicher du sprichst, beurteilst du selbst.':'Hör dir deine Aufnahme zum Vergleichen an. Dein Browser unterstützt die Worterkennung hier nicht.'} Aufnahmen werden nach der Aufgabe verworfen. Du kannst immer ohne Mikrofon üben.</p></div>
  ${document.getElementById('dilo-credits')?'<details class="credits"><summary>Quellen und Lizenzen</summary><pre>'+e(document.getElementById('dilo-credits').textContent)+'</pre></details>':''}</div>
  ${btn('close','','Fertig','btn primary full section-space')}`,'wide','settings');
+ D.mic.initPanel();
 }
 Object.assign(D,{lead,tabs,launch,pathPage,wordsPage,wordList,wordPool,cardModal,numberModal,grammarPage,ruleModal,scenePage,sceneModal,progressPage,reviewModal,settings,goalModal});
 })(Dilo);

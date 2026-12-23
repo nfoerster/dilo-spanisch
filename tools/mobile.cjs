@@ -18,7 +18,7 @@ function media(path,bytes){
 }
 async function run(){
  const scripts=['course','basics','ordering','travel','market','scenes','variations','extras','voices','icons','engine','view',
-    'speech','capture','device','pages','preview','practice','catalog','pack','merge','sync','talk','live','main'];
+    'speech','capture','microphone','device','pages','preview','practice','catalog','pack','merge','sync','talk','live','main'];
  const styles=['styles','pages','practice','mobile'];
  for(const basename of scripts){
    if(basename==='catalog')continue;

@@ -244,3 +244,41 @@
  .key-number{display:none}
  .finish-stats small{font-size:11px}
 }
+/* Spoken responses */
+.guided-note{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#eff7f3;border-radius:15px;font-size:15px}
+.guided-note svg{flex-shrink:0;margin-top:3px;color:var(--green)}
+.modal-body .guided-note p{font-size:14px;line-height:1.45;margin:3px 0}
+.guided-note small{color:var(--deep);font-size:12px}
+.wrap-line.scene-extras{margin-top:16px;justify-content:center;align-items:stretch}
+.scene-extras .btn{flex:1 1 auto}
+.mic-prefs label{display:block;color:var(--muted);font-size:14px;font-weight:650;margin:10px 0 5px}
+.mic-prefs select{width:100%;min-height:44px;background:white;border-radius:12px;border:1px solid #ccd8d4;padding:8px 10px;text-overflow:ellipsis}
+.mic-sample{display:flex;flex-flow:row wrap;align-items:center;gap:9px;margin:12px 0 6px}
+.mic-sample meter{flex:1;min-width:50px;height:20px;accent-color:var(--deep)}
+.mic-prefs small{font-size:13px;overflow-wrap:anywhere;color:var(--muted);display:block}
+.mic-prefs .recorder-error{margin:12px 0 0;color:var(--danger)}
+.mic-prefs [data-mic-route]{color:var(--deep);font-weight:650}
+.speech-result.positive{background:#e8f6ee;color:#086854}
+.speech-result.adjust{background:#fff6e8}
+.speech-result .miss{font-weight:750;color:#993922;text-decoration:underline;text-underline-offset:3px}
+.speech-result .speech-hint{margin-bottom:0}
+.transcript .icon,.mic-privacy .icon,.recorder-error .icon{flex-shrink:0}
+.transcript>div,.guided-note>div{min-width:0;overflow-wrap:anywhere}
+.auto-result{margin:18px auto 0;text-align:center;max-width:460px}
+.grade-override summary{display:list-item;cursor:pointer;width:fit-content;margin:12px auto 0;color:var(--muted);font-size:14px}
+.speak-card:has(.guided) .hint-area{margin:10px 0 0}
+.reveal-answer.guided{margin:10px 0}
+.recording .iconbtn{width:30px;height:34px}
+.recorder-error,.record-message{line-height:1.45}
+@media(max-width:480px){
+ .mic-prefs select{font-size:16px}
+ .recording .pulse{gap:2px}
+ .recording .pulse i{width:2px}
+ .recording small{display:none}
+ .recording .btn{padding-inline:13px}
+ .speech-result .model-words{margin-left:0}
+ .speech-result{padding:12px}
+ .auto-result .btn.primary{font-size:14px}
+ .scene-extras .btn{width:100%}
+}
+@media(max-width:360px){.recording .pulse i:nth-child(even){display:none}}

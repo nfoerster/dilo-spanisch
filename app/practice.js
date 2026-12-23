@@ -2,6 +2,12 @@
 'use strict';
 const {ui,e,es,ic,act,btn,ib,art,mark,pill,progress,quietToggle,time,clock,byScene,byLesson,app,play,device,brand}=D;
 const stage=()=>ui.run.tasks[ui.run.at];
+const guided=()=>ui.guided&&ui.run?.mode==='scene'&&!ui.s.prefs.quiet;
+function autoGrade(){
+ const t=stage(),result=D.compare(device.recorder.text,[D.info(t).es,...D.alternatives(t)]);
+ return result.exact?'good':result.score>=.7?'hard':'again';
+}
+const privacy=()=>'<p class="mic-privacy">'+ic('ShieldCheck',14)+'<span data-mic-route>'+e(D.mic.label())+'</span></p>';
 const prompts={learn:'Hören & nachsprechen',hear:'Hörverstehen',rule:'Grammatik',gap:'Grammatik üben',read:'Lesen',say:'Selbst sprechen',flash:'Lernkarte',select:'Bedeutung wählen',turn:'Im Gespräch',number:'Zahlen hören'};
 function taskType(t){
  if(t.retry)return 'Noch einmal';
@@ -23,29 +29,29 @@ function doneLabel(){
 function voiceControls(){
  const r=device.recorder,rec=r.phase==='listening',wait=r.phase==='waiting';
  if(wait)return `<div class="recorder"><span class="wait-label">Mikrofon wird geöffnet …</span>${btn('mic-stop','','Abbrechen','btn small secondary')}</div>`;
- if(rec)return `<div class="recorder recording" aria-live="polite">
+ if(rec)return `<div class="voice-area"><div class="recorder recording" aria-live="polite">
  ${btn('mic-stop','',ic('Square',15,'filled')+'Stopp','btn stop')}
  <div class="pulse" id="voice-level" aria-hidden="true">${Array.from({length:16},(_,i)=>'<i style="--h:'+(7+Math.round(16*Math.abs(Math.sin(i*2.9))))+'px"></i>').join('')}</div>
- <span id="voice-timer">0:00</span><small> / 0:15</small></div>`;
- if(r.phase==='processing')return `<div class="recorder"><span class="wait-label">Wörter werden auf deinem Gerät erkannt …</span>${btn('mic-cancel','','Abbrechen','btn small secondary')}</div>`;
+ <span id="voice-timer">0:00</span><small> / 0:15</small>${ib('mic-cancel','','X','Aufnahme verwerfen','iconbtn',17)}</div><p class="mic-privacy" id="voice-state">Ich höre zu. Sprich jetzt auf Spanisch.</p></div>`;
+ if(r.phase==='processing')return `<div class="recorder"><span class="wait-label">${r.route==='whisper'?'Whisper prüft deinen Satz am PC …':'Wörter werden hier erkannt …'}</span>${btn('mic-cancel','','Abbrechen','btn small secondary')}</div>`;
  const recorded=r.phase==='ready';
  return `<div class="voice-area">${r.error?'<p role="status" class="recorder-error">'+ic('MicOff',17)+e(r.error)+'</p>':''}<div class="recorder">
  ${recorded?btn('replay','',ic('Play',15,'filled')+'Meine Aufnahme','btn soft small'):''}
  ${btn('mic','',ic('Mic',recorded?16:19)+(recorded?'Neu aufnehmen':'Antwort aufnehmen'),recorded?'btn small secondary':'btn primary record-go')}
- ${!recorded&&stage().k!=='learn'?btn('reveal','',ic('Eye',17)+'Ohne Mikrofon','btn secondary selfcheck'):''}</div></div>`;
+ ${!recorded&&stage().k!=='learn'?btn('reveal','',ic('Eye',17)+(stage().k==='flash'?'Antwort zeigen':'Ohne Mikrofon'),'btn secondary selfcheck'):''}</div></div>`;
 }
 function comparison(answers){
  const r=device.recorder;
  if(!r.url)return '';
- if(!device.canRecognize||!r.text)return r.message?'<p class="record-message">'+e(r.message)+'</p>':'';
+ if(!r.text)return r.message?'<p class="record-message">'+e(r.message)+'</p>':'';
  const result=D.compare(r.text,answers);
  const advice=D.speechHint(r.text,result);
- let label=result.exact?'Passende Antwort erkannt':advice?'Hör auf den Unterschied':result.score>.58?'Einige Wörter stimmen überein':'Vergleiche die Aufnahme';
- return `<div class="speech-result ${result.exact?'positive':''}">
- <div class="transcript">${ic(result.exact?'CircleCheck':'AudioLines',18)}<div><b>${label}</b><p>Gehört: ${es(r.text)}</p></div></div>
- ${result.exact?'':'<p class="model-words">Beispiel: <span lang="es">'+result.example.split(/\s+/).map(w=>'<span class="'+(result.want.some((x,i)=>x===D.norm(w)&&result.hit[i])?'hit':'')+'">'+e(w)+'</span>').join(' ')+'</span></p>'}
+ const label=result.exact?'¡Muy bien! Das passt.':r.text.includes('…')?'Nicht alles erkannt':'Versuch es noch einmal';
+ return `<div class="speech-result ${result.exact?'positive':'adjust'}" role="status">
+ <div class="transcript">${ic(result.exact?'CircleCheck':'AudioLines',18)}<div><b>${label}</b><p>${r.route==='whisper'?'Whisper':'Browser'} hat ${es('„'+r.text+'“')} erkannt.</p></div></div>
+ ${result.exact?'':'<p class="model-words">Beispiel: <span lang="es">'+result.example.split(/\s+/).map((w,i)=>'<span class="'+(result.hit[i]?'hit':'miss')+'">'+e(w)+'</span>').join(' ')+'</span></p>'}
  ${advice?'<p class="speech-hint">'+ic('Lightbulb',17)+'<span>'+e(advice)+'</span></p>':''}
- <small>Die Erkennung kann sich verhören. Entscheide selbst, wie sicher du warst.</small></div>`;
+ </div>`;
 }
 function scoreButtons(){
  return `<div class="ratings">
@@ -59,9 +65,9 @@ function learnCard(t,c,quiet){
  return `<div class="learn-body">
  <div class="focus-word"><h2 lang="es">${e(c.es)}</h2><p>${e(c.de)}</p></div>
  ${!quiet?hearTools(c.es):''}${tip(c.tip)}
- ${!quiet?`<div class="try-it"><p>${recorded?'Hör dir deine Aussprache an.':'Sprich es einmal laut nach.'}</p>
+ ${!quiet?`<div class="try-it"><p>${recorded?'Deine Aufnahme':'Sprich es einmal laut nach.'}</p>
  ${device.recorder.phase==='idle'?btn('mic','',ic('Mic',17)+'Aufnehmen','btn secondary small') :voiceControls()}</div>
- ${comparison([c.es])}`:''}
+ ${comparison([c.es])}${!recorded?privacy():''}`:''}
  </div>
  <div class="work-foot"><small>${num?'Zählen':'Karte '+(byLesson[c.lesson].cards.indexOf(c)+1)+' von 6'}</small>
  ${device.recorder.busy?'<small>Mikrofon aktiv</small>':nextButton(doneLabel())}</div>`;
@@ -89,27 +95,34 @@ function question(t,quiet,hideAudio=false){
  </div>`;
 }
 function speaking(t,quiet){
- const {c,turn,es:text}=D.info(t),r=ui.run,rec=device.recorder;
- const also=D.alternatives(t);
- const flash=t.k==='flash',show=ui.revealed||rec.phase==='ready',busy=rec.busy;
- const answer=show&&!busy?`<div class="reveal-answer">
- <div class="split"><div><small>Beispielantwort</small><h3 lang="es">${e(text)}</h3></div>${!quiet?hearTools(text,'a',true):''}</div>
- ${also.length?`<details class="also"><summary>Auch möglich · ${also.length===1?'eine weitere Antwort':also.length+' weitere Antworten'}</summary>
+ const {turn,es:text}=D.info(t),r=ui.run,rec=device.recorder;
+ const also=D.alternatives(t),flash=t.k==='flash',show=ui.revealed||rec.phase==='ready',busy=rec.busy;
+ const checked=show&&rec.text&&!busy,guide=guided()&&!ui.hideModel;
+ const example=show||guide;
+ const answer=example?`<div class="reveal-answer ${guide?'guided':''}">
+ <div class="split"><div><small>${guide?'Sprich nach':'Beispielantwort'}</small><h3 lang="es">${e(text)}</h3></div>${!quiet&&!busy?hearTools(text,'a',true):''}</div>
+ ${also.length&&show?`<details class="also"><summary>Auch möglich · ${also.length===1?'eine weitere Antwort':also.length+' weitere Antworten'}</summary>
     ${also.map(line=>'<div class="split">'+es(line)+(quiet?'':play(line,'a','audio-btn','Alternative anhören',17))+'</div>').join('')}</details>`:''}
  </div>`:'';
  let actions='';
- if(flash)actions=!show?btn('reveal','',ic('Eye',18)+'Antwort zeigen','btn primary'):''; 
+ if(quiet)actions=!show?btn('reveal','',ic('Eye',18)+'Antwort zeigen','btn primary'):'';
  else if(!show||rec.url||busy)actions=voiceControls();
  else actions=btn('mic','',ic('Mic',17)+'Mit Mikrofon probieren','btn secondary small');
  const hint=turn?.hint||text.replace(/^[¡¿]/,'').split(' ')[0].slice(0,3)+'…';
- return `<div class="speak-card ${turn?'scenario-turn':''}">${question(t,quiet)}
-  ${!show&&!busy&&!flash?'<div class="hint-area">'+(r.helped?'<span class="hint-label">'+ic('Lightbulb',16)+es(hint)+'</span>':btn('hint','',ic('Lightbulb',16)+'Anfang zeigen','link'))+'</div>':''}
-  ${show?answer:''}<div class="speak-actions">${actions}</div>
+ const grading=checked?`<div class="auto-result">
+ ${btn('grade-auto','',autoGrade()==='good'?doneLabel()+ic('ArrowRight',17):'Zum Wiederholen vormerken'+ic('Repeat',16),'btn primary full')}
+ <details class="grade-override"><summary>Selbst bewerten</summary>${scoreButtons()}</details></div>`:
+ `<div class="rate-yourself"><div class="rate-intro"><b>Wie sicher warst du?</b>
+ ${!quiet&&!r.recorded?'<label class="spoken-check"><input id="spoke" type="checkbox" '+(ui.spoke?'checked':'')+'> Laut gesagt</label>':''}</div>
+ ${scoreButtons()}</div>`;
+ return `<div class="speak-card ${turn?'scenario-turn':''}">${question(t,quiet,busy)}
+  ${!show&&!busy&&guided()?'<div class="hint-area">'+btn('model-toggle','',ic('Eye',16)+(guide?'Ohne Vorlage sprechen':'Vorlage zeigen'),'link')+'</div>':''}
+  ${!show&&!busy&&!flash&&!guided()?'<div class="hint-area">'+(r.helped?'<span class="hint-label">'+ic('Lightbulb',16)+es(hint)+'</span>':btn('hint','',ic('Lightbulb',16)+'Anfang zeigen','link'))+'</div>':''}
+  ${answer}
   ${rec.phase==='ready'?comparison([text,...also]):''}
-  ${show&&!busy?`<div class="rate-yourself"><div class="rate-intro"><b>Wie sicher warst du?</b>
-    ${!flash&&!r.recorded?'<label class="spoken-check"><input id="spoke" type="checkbox" '+(ui.spoke?'checked':'')+'> Laut gesagt</label>':''}</div>
-    ${scoreButtons()}</div>`:''}
-  ${!show&&!busy&&!flash?'<p class="mic-privacy">'+ic('ShieldCheck',14)+(device.canRecognize?'Lokaler Wortvergleich · Aufnahme nur für diese Aufgabe':'Eigene Aufnahme zum Vergleichen · nur für diese Aufgabe')+'</p>':''}
+  <div class="speak-actions">${actions}</div>
+  ${show&&!busy?grading:''}
+  ${!show&&!busy&&!quiet?privacy():''}
  </div>`;
 }
 function quiz(t,quiet){
@@ -160,7 +173,7 @@ function refreshTask(){
 function screen(){
  const r=ui.run,t=stage(),{scene}=D.info(t);
  const done=(r.at+(r.feedback?1:0));
- const title=D.nameFor(r.key),chapter=D.routeChip(r.key)+(r.mode==='scene'&&scene?.alt?' <i></i> Variante 2':'');
+ const title=D.nameFor(r.key),chapter=D.routeChip(r.key);
  app.innerHTML=`<main class="work">
  <header class="work-top">
  ${ib('pause','','X','Pausieren und zurück','iconbtn bordered',21)}
@@ -181,7 +194,18 @@ function automatic(){
  if(!['learn','hear','number','turn'].includes(t.k))return;
  const clip=turn?.say||text,role=turn?'b':'a';
  const owner=Array.from(document.querySelectorAll('#work-card [data-act="audio"]')).find(el=>el.dataset.v===role+'|'+clip);
- device.say(clip,role,owner,ui.s.prefs.speed,true);
+ if(!guided()||!turn){device.say(clip,role,owner,ui.s.prefs.speed,true);return}
+ // Playback and recording never overlap. Any interruption cancels the automatic hand-off.
+ const generation=device.recorder.gen;
+ const valid=()=>ui.run===r&&stage()===t&&generation===device.recorder.gen&&guided()&&
+   !document.hidden&&!D.dialog.open&&!ui.revealed&&!ui.hideModel&&!device.recorder.busy;
+ const answer=Array.from(document.querySelectorAll('#work-card [data-act="audio"]')).find(el=>el.dataset.v==='a|'+text);
+ device.say(clip,role,owner,ui.s.prefs.speed,true,ok=>{
+   if(!ok||!valid())return;
+   device.say(text,'a',answer,ui.s.prefs.speed,true,ok=>{
+     if(ok&&valid())device.startMic();
+   });
+ });
 }
 function finish(r){
  const s=ui.s,scene=r.mode==='scene'?D.sceneFor(r.ref,r.tasks[0].version):null,goal=s.prefs.goal;
@@ -213,5 +237,5 @@ function finish(r){
  </section></main>`;
  if(ended)device.say(ended[0],'b',app.querySelector('.farewell .audio-btn'),s.prefs.speed,true);
 }
-Object.assign(D,{stage,refreshTask,screen,automatic,finish});
+Object.assign(D,{stage,refreshTask,screen,automatic,finish,autoGrade});
 })(Dilo);

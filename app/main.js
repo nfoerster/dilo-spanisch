@@ -31,7 +31,7 @@ function paint(newPage=false){
 }
 function cancelAuto(){clearTimeout(autoTimer);device.silence()}
 function clearStep(){
- cancelAuto();device.clear();ui.revealed=false;ui.translated=false;ui.showText=false;ui.spoke=false;
+ cancelAuto();device.clear();ui.revealed=false;ui.translated=false;ui.showText=false;ui.spoke=false;ui.hideModel=false;
 }
 function navigate(page){
  if(!Object.hasOwn(views,page))return;
@@ -53,14 +53,15 @@ function present(){
 function begin(key,options={}){
  if(device.blocked||device.conflict){close();toast(ui.banner,7000);return}
  const [mode,ref]=key.split(':');
- if(mode==='scene'&&['scene','preview'].includes(ui.modal)&&ui.sceneId===ref)options.version=ui.alt;
+ const guided=mode==='scene'&&['scene','preview'].includes(ui.modal)&&ui.sceneId===ref&&!ui.s.prefs.quiet;
+ if(guided)options.version=ui.alt;
  if(ui.last?.key===key&&ui.last.selection)options={...ui.last.selection,...options};
  const existing=ui.s.pending[key];
  const r=existing||D.build(ui.s,mode,ref,options);
  if(!r){close();toast('Aktuell gibt es für diese Auswahl keine Karten.');return}
  close();clearStep();ui.last=null;
  ui.s.pending[key]=r;r.updated=Date.now();
- ui.run=r;
+ ui.run=r;ui.guided=guided;
  // A previous save may have been interrupted between grading and advancing.
  if(r.feedback&&r.feedback.choice===null){goForward();return}
  save();present();
@@ -171,11 +172,12 @@ function setAnswer(text){
 async function click(a,v,el){
  touch();
  if(a.startsWith('cloud-')&&D.cloud)return D.cloud.handle(a,v,el);
+ if(a.startsWith('test-'))return D.mic.testMic(a,el);
  if(a.startsWith('live-')&&D.live)return D.live.handle(a,v,el);
  switch(a){
    case 'close':cancelAuto();close();break;
-   case 'variant':D.sceneModal(ui.sceneId,+v);break;
-   case 'preview':D.startPreview(v==='echo');break;
+   case 'preview':D.startPreview();break;
+   case 'model-toggle':cancelAuto();ui.hideModel=!ui.hideModel;D.refreshTask();break;
    case 'preview-nav':D.controlPreview(v);break;
    case 'nav':navigate(v);break;
    case 'goal':D.goalModal();break;
@@ -237,13 +239,14 @@ async function click(a,v,el){
    }
    case 'reveal':setAnswer();break;
    case 'grade':record(v);break;
+   case 'grade-auto':if(device.recorder.text)record(D.autoGrade());break;
    case 'translate':ui.translated=true;D.refreshTask();break;
    case 'unhide':ui.showText=true;D.refreshTask();break;
    case 'hint':ui.run.helped=true;D.refreshTask();break;
    case 'audio':clearTimeout(autoTimer);device.say(v.slice(2),v[0],el);break;
    case 'slow':clearTimeout(autoTimer);device.say(v,el.dataset.role||'a',el,.72);break;
    case 'mic':cancelAuto();await device.startMic();break;
-   case 'mic-stop':await device.stopMic();revealBottom('.ratings');break;
+   case 'mic-stop':await device.stopMic();break;
    case 'mic-cancel':device.clear();D.refreshTask();break;
    case 'replay':clearTimeout(autoTimer);device.replay(el);break;
    case 'inspect-date':if(ui.page==='home'){ui.range=7;ui.metric='ms'}ui.showDay=v;ui.page='progress';paint();revealBottom('.day-detail');break;
@@ -291,7 +294,7 @@ document.addEventListener('keydown',ev=>{
  if(ev.target.matches('input,select,textarea'))return;
  let el;
  if(['1','2','3'].includes(key))el=document.querySelectorAll('.answer:not(:disabled), .ratings button')[+key-1];
- else if(key==='Enter'&&!ev.target.closest('button'))el=$('#work-card .next, #work-card [data-act="reveal"]');
+ else if(key==='Enter'&&!ev.target.closest('button'))el=$('#work-card .next, #work-card [data-act="grade-auto"], #work-card [data-act="reveal"]');
  else if(key===' '&&!ev.target.closest('button'))el=$('#work-card [data-act="mic-stop"],#work-card [data-act="audio"]');
  if(el){ev.preventDefault();el.click()}
 });

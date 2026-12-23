@@ -142,7 +142,7 @@ function parallels(c){
 function alternatives(t){
  const {c,turn}=info(t);
  if(turn)return turn.also;
- if(t.k!=='say'||!c)return [];
+ if(!['say','flash'].includes(t.k)||!c)return [];
  return ['bien-1','bien-2'].includes(c.id)?parallels(c).map(p=>p.es):[];
 }
 function labels(t,quiet,seed){
@@ -173,18 +173,30 @@ function labels(t,quiet,seed){
  return list?shuffled(list.map((v,i)=>({text:v,right:i===0})),(seed^0xcf904)>>>0):[];
 }
 function norm(s){return String(s||'').toLowerCase().replace(/ñ/g,'~').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/~/g,'ñ').replace(/[^a-zñ0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+// Compare spoken words (including Whisper's written digits), not punctuation or typing.
+function spokenForm(text){
+ return norm(String(text).replace(/(\d+)\s*€/g,(_,n)=>n+(n==='1'?' euro':' euros')))
+   .replace(/\b\d{1,3}\b/g,n=>norm(numbers.find(x=>x.num===Number(n))?.es||n));
+}
 function compare(spoken,answers){
- const input=norm(spoken),words=input?input.split(' '):[];
+ const input=spokenForm(spoken),words=input?input.split(' '):[];
  let best=null;
  for(const a of answers){
-   const want=norm(a).split(' ');
-   const hit=want.map(()=>false); let n=0,last=0;
-   for(let i=0;i<want.length;i++){
-     const idx=words.indexOf(want[i],last);
-     if(idx!==-1){hit[i]=true;last=idx+1;n++}
+   const want=spokenForm(a).split(' ');
+   // Longest ordered match. Preserve positions so repeated words get independent feedback.
+   const rows=Array.from({length:want.length+1},()=>new Uint16Array(words.length+1));
+   for(let i=1;i<=want.length;i++)for(let j=1;j<=words.length;j++){
+     rows[i][j]=want[i-1]===words[j-1]?rows[i-1][j-1]+1:Math.max(rows[i-1][j],rows[i][j-1]);
    }
-   const score=2*n/(want.length+words.length);
-   if(!best||score>best.score)best={score,hit,want,example:a,exact:norm(a)===input&&!String(spoken).includes('…')};
+   const hit=want.map(()=>false),heard=words.map(()=>false);
+   for(let i=want.length,j=words.length;i&&j;){
+     if(want[i-1]===words[j-1]){hit[--i]=true;heard[--j]=true}
+     else if(rows[i-1][j]>=rows[i][j-1])i--;else j--;
+   }
+   const score=2*rows[want.length][words.length]/(want.length+words.length);
+   const exact=Boolean(input)&&spokenForm(a)===input&&!String(spoken).includes('…');
+   if(!best||score>best.score||exact)best={score,hit,want,example:a,exact,extra:words.filter((_,i)=>!heard[i])};
+   if(exact)break;
  }
  return best;
 }
@@ -201,12 +213,14 @@ const contrasts=[
  ['soy','estoy','„Soy“ passt zur Herkunft. Für dein Befinden sagst du „estoy“.'],
  ['llamo','llamas','„Me llamo“ heißt ich heiße, „te llamas“ heißt du heißt.'],
  ['estoy','estás','„Estoy“ bezieht sich auf dich selbst. Mit „estás“ sprichst du dein Gegenüber an.'],
+ ['un','una','„Un“ gehört zu männlichen Wörtern wie „café“, „una“ zu weiblichen wie „reserva“.'],
+ ['el','la','Achte auf den Artikel. „El“ ist männlich, „la“ ist weiblich.'],
  ['uno','un','Beim Zählen sagst du „uno“. Vor einem männlichen Hauptwort wie „café“ brauchst du „un“.'],
  ['lo','la','Bei „me lo llevo“ ist der Gegenstand männlich, bei „me la llevo“ weiblich.']
 ];
 function speechHint(spoken,result){
  if(!result||result.exact||!spoken||String(spoken).includes('…'))return '';
- const words=norm(spoken).split(' '), expected=result.want;
+ const words=spokenForm(spoken).split(' '), expected=result.want;
  const number=text=>numbers.find(n=>norm(n.es)===text);
  const said=number(words.join(' ')),target=number(expected.join(' '));
  if(said&&target&&said!==target)return '„'+said.es+'“ ist '+said.num+'. Für '+target.num+' sagst du „'+target.es+'“.';
@@ -217,7 +231,17 @@ function speechHint(spoken,result){
       expected.includes(y)&&!expected.includes(x)&&words.includes(x)&&!words.includes(y))return tip;
  }
  if(expected.includes('no')!==words.includes('no')&&result.score>=.6)return 'Ein „no“ vor dem Verb verneint die Aussage. Hör noch einmal genau hin.';
- return '';
+ const original=result.example.replace(/[¿¡.,!?]/g,'').trim().split(/\s+/);
+ const missing=expected.map((x,i)=>result.hit[i]?null:original[i]||x).filter(Boolean);
+ const extra=result.extra;
+ if(missing.length===1&&extra.length===1&&result.score>=.4){
+   if(norm(missing[0])===extra[0])return 'Achte auf die Reihenfolge der Wörter im Beispiel.';
+   return 'Hier passt „'+missing[0]+'“. Ich habe „'+extra[0]+'“ gehört.';
+ }
+ if(missing.length===1&&!extra.length)return 'Im erkannten Satz fehlt „'+missing[0]+'“. Sprich den ganzen Satz noch einmal.';
+ if(extra.length===1&&!missing.length)return 'Ich habe zusätzlich „'+extra[0]+'“ gehört. Vergleiche deinen Satz mit dem Beispiel.';
+ if(result.score>.3)return 'Übe die markierten Wörter noch einmal. Du kannst dir das Beispiel langsam anhören.';
+ return 'Hör dir das Beispiel in Ruhe an und sprich es noch einmal nach.';
 }
 function schedule(s,id,grade,date=day()){
  if(!cardFor(id))return;
@@ -277,19 +301,6 @@ function advance(s,r,date=day()){
  s.recent.unshift({key:r.key,date,ms:r.ms,good:r.good,total:r.total,spoken:r.spoken});
  s.recent=s.recent.slice(0,40);
  delete s.pending[r.key];return true;
-}
-// A confirmed hands-free round counts towards speaking and active time only.
-// The scored conversation and the word review schedule remain independent.
-function confirmEcho(s,id,elapsed,date=day()){
- const scene=byScene[id];
- if(!scene||!Number.isFinite(elapsed)||elapsed<0)return false;
- const key='echo:'+id,ms=Math.round(Math.min(elapsed,scene.turns.length*50000)),spoken=scene.turns.length;
- const d=dayRecord(s,date);
- d.ms+=ms;d.steps+=spoken;d.spoken+=spoken;d.rounds++;
- s.done[key]={date,count:(s.done[key]?.count||0)+1,score:null,best:null};
- s.recent.unshift({key,date,ms,good:0,total:0,spoken});
- s.recent=s.recent.slice(0,40);
- return true;
 }
 function status(s,id,date=day()){
  const t=s.terms[id];
@@ -383,5 +394,5 @@ function restore(raw){
  });
  return s;
 }
-Object.assign(D,{intervals,path,day,dateOf,shift,dates,fresh,dayRecord,daily,seenBy,tick,stats,cardFor,next,newest,due,shuffled,nextLesson,practicePool,numberPool,nameFor,build,info,alternatives,labels,norm,compare,speechHint,schedule,record,advance,confirmEcho,status,sceneDue,reviewPlan,summary,restore});
+Object.assign(D,{intervals,path,day,dateOf,shift,dates,fresh,dayRecord,daily,seenBy,tick,stats,cardFor,next,newest,due,shuffled,nextLesson,practicePool,numberPool,nameFor,build,info,alternatives,labels,norm,compare,speechHint,schedule,record,advance,status,sceneDue,reviewPlan,summary,restore});
 })(Dilo);

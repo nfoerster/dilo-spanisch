@@ -148,12 +148,14 @@ function toast(text,ms=3200){
  clearTimeout(ui.toastTimer);ui.toastTimer=setTimeout(()=>el.classList.remove('visible'),ms);
 }
 function modal(title,body,cls='',mode='normal'){
+ D.mic?.discardTest();
  if(!dialog.open){ui.focusBefore=document.activeElement;dialog.showModal()}
  dialog.className=cls;ui.modal=mode;
  dialog.innerHTML=`<div class="modal-head"><h2 id="modal-heading">${e(title)}</h2>${ib('close','','X','Schließen')}</div><div class="modal-body">${body}</div>`;
  dialog.scrollTop=0;dialog.querySelector('button')?.focus({preventScroll:true});
 }
 function close(){
+ D.mic?.discardTest();
  D.live?.onClose();
  D.stopPreview?.();
  if(!dialog.open)return;

@@ -15,18 +15,18 @@ const fs=require('node:fs');
  await go('settings');await dlg('set-goal',10);await dlg('set-size',3);await dlg('set-speed','.85'.replace(/^\./,'0.'));
  await screen('settings');await dlg('close');await p.reload();await p.waitForSelector('html[data-ready]');
  assert.equal(await p.evaluate(()=>Dilo.ui.s.prefs.size),3);
- await go('short');await dlg('variant',1);await screen('scene-variation');await dlg('preview');await dlg('preview-nav','translation');
+ await go('short');assert.equal(await p.locator('[data-act=variant]').count(),0);await screen('scene-guided');await dlg('preview');await dlg('preview-nav','translation');
  await p.waitForFunction(()=>document.querySelector('#audition .split small')?.textContent.startsWith('2 /'),null,{timeout:7500});
  await dlg('preview-nav','play');await screen('audio-preview');
  await dlg('preview-nav','prev');await dlg('preview-nav','tempo');
  await dlg('start','scene:plaza');
- assert.equal(await p.evaluate(()=>Dilo.stage().version),1);
- await go('hint');await go('translate');await screen('first-turn');assert(await p.locator('.hint-label').isVisible());
+ assert.equal(await p.evaluate(()=>Dilo.stage().version),0);
+ await go('model-toggle');await go('translate');await screen('first-turn');assert(!await p.locator('.reveal-answer').count());
  // Fail closed on purpose, the browser test never requests the machine's microphone.
  await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')}});
  await go('mic');await p.waitForSelector('.recorder-error');await go('reveal');await p.check('#spoke');await go('grade','good');
  await go('pause');await p.reload();await p.waitForSelector('html[data-ready]');await go('start','scene:plaza');
- assert.deepEqual(await p.evaluate(()=>[Dilo.ui.run.at,Dilo.stage().version,Dilo.ui.run.spoken]),[1,1,1]);
+ assert.deepEqual(await p.evaluate(()=>[Dilo.ui.run.at,Dilo.stage().version,Dilo.ui.run.spoken]),[1,0,1]);
  await go('quiet');await p.waitForSelector('.answers');
  assert.equal(await p.locator('.other-bubble [lang=es]').count(),1);
  await go('pause');await go('nav','words');
@@ -52,7 +52,7 @@ const fs=require('node:fs');
  await p.locator('#import').setInputFiles('.build/roundtrip.json');
  await dlg('confirm-import');assert.equal(await p.evaluate(()=>Dilo.ui.s.prefs.goal),10);
  assert.deepEqual(await p.evaluate(()=>Dilo.ui.s.pending),old.pending);
- console.log('PASS settings, preview, variation, mic denial, self-check, quiet, search, favourites, grammar, numbers, export + import + invalid input');
+ console.log('PASS settings, listening preview, guided speaking, mic denial, self-check, quiet, search, favourites, grammar, numbers, export + import + invalid input');
  await p.evaluate(()=>{
     const D=Dilo,s=D.ui.s=D.fresh();D.schedule(s,'hola-1','again');
     const r=s.pending['cards:today']=D.build(s,'cards','today',{seed:78});
@@ -96,7 +96,7 @@ const fs=require('node:fs');
  await screen('graph-thirty');await p.selectOption('#range','14');assert.equal(await p.locator('.column').count(),14);
  await go('nav','home');await screen('graph-home');
  console.log('PASS 7, 14 and 30-day charts, five metrics and day details.');
- // Press the controls of every lesson and both variants of each scenario in both modes.
+ // Press the controls of every lesson and each scenario twice in both modes.
  const result=await p.evaluate(async()=>{
     const D=Dilo, counts={runs:0,tasks:0,cues:0,forms:0,defects:[]};
     function hit(selector,key,t){
@@ -110,7 +110,7 @@ const fs=require('node:fs');
        D.begin(key);
        if(!D.ui.run)throw new Error('run not started '+key);
        const r=D.ui.run;
-       if(key.startsWith('scene:')&&(r.tasks[0].version||0)!==(state.done[key]?1:0))throw new Error('variation '+key);
+       if(key.startsWith('scene:')&&(r.tasks[0].version||0)!==0)throw new Error('variation '+key);
        while(D.ui.run){
          const t=D.stage(),at=r.at;
          if(++counts.tasks>2000)throw new Error('loop '+key);

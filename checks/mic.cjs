@@ -38,7 +38,7 @@ const assert=require('node:assert/strict');
  await click('replay');await p.waitForSelector('[data-act=replay].playing');
  await p.locator('.also summary').click();await p.locator('.also [data-act=audio]').first().click();
  await p.waitForSelector('.also button.playing');
- await click('grade','good');
+ await click('grade-auto');
  assert.deepEqual(await p.evaluate(()=>[Dilo.device.recorder.url,Dilo.device.recorder.stream,Dilo.device.recorder.text,Dilo.ui.run.spoken]),[null,null,null,1]);
  assert.equal(await p.evaluate(()=>/café con leche|audio\/wav|blob:|transcript|pcm/.test(JSON.stringify(localStorage))),false);
  await p.evaluate(async()=>{
@@ -51,7 +51,7 @@ const assert=require('node:assert/strict');
  await p.waitForSelector('.speech-hint');
  assert((await p.locator('.speech-hint').innerText()).includes('ohne'));
  await p.screenshot({path:'.build/speech-contrast.png'});
- await click('grade','again');await p.evaluate(()=>gen.close());
+ await click('grade-auto');await p.evaluate(()=>gen.close());
  assert.equal(errors.length,0);assert.equal(requests.length,0);
  console.log('PASS simulated recording to local browser recognition, alternatives, replay, contrast and release. No external requests.');
  }finally{await b.close()}

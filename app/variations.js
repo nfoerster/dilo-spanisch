@@ -127,9 +127,6 @@ alternative('final','Die letzte Runde mit neuen Details. Heute suchst du den Bah
 9|¿En efectivo o con tarjeta?|In bar oder mit Karte?|Bezahle in bar.|En efectivo.|En efectivo, por favor.~Pago en efectivo.|En…`);
 D.variants=variants;
 D.sceneFor=(id,change)=>change&&Object.hasOwn(variants,id)?variants[id]:D.byScene[id];
-D.sceneVersion=(state,id)=>{
- const key='scene:'+id,run=state.pending[key],done=state.done[key];
- if(run)return run.tasks[0].version||0;
- return done?(done.score>=70?1-(done.variant||0):done.variant||0):0;
-};
+// Finish any older dialogue already in progress. New sessions use one consistent script.
+D.sceneVersion=(state,id)=>state.pending['scene:'+id]?.tasks[0]?.version||0;
 })(Dilo);

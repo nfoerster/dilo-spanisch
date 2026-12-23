@@ -64,26 +64,26 @@ function silence(){
  }
  activeAudio=null;owner?.classList.remove('playing');owner=null;
 }
-async function play(url,button,speed=1,automatic=false){
- if(!url||recorder.busy)return false;
+async function play(url,button,speed=1,automatic=false,onEnd=null){
+ if(!url||recorder.busy||D.mic.active)return false;
  const toggle=button&&owner===button;
  silence();
  if(toggle)return true;
  const player=new Audio();activeAudio=player;
  owner=button;button?.classList.add('playing');
  player.preload='auto';player.playbackRate=speed;player.preservesPitch=true;
- const finish=()=>{if(activeAudio===player)silence()};
- player.onended=finish;
+ const finish=ok=>{if(activeAudio===player){silence();onEnd?.(ok)}};
+ player.onended=()=>finish(true);player.onerror=()=>finish(false);
  try{player.src=url;player.playbackRate=speed;await player.play();return true}
  catch(err){
    if(activeAudio===player){
-     finish();
+     finish(false);
      if(!automatic||err.name!=='NotAllowedError')D.toast('Der Ton konnte nicht abgespielt werden. Öffne Dilo im Browser und versuche es noch einmal.');
    }
    return false;
  }
 }
-function say(text,role='a',button=null,speed=ui.s.prefs.speed,auto=false){
+function say(text,role='a',button=null,speed=ui.s.prefs.speed,auto=false,onEnd=null){
  if(!text||(auto&&(ui.s.prefs.quiet||!ui.s.prefs.autoplay||document.hidden||D.dialog.open)))return;
  const stem=D.voiceMap[role]?.[text]||D.voiceMap.a[text]||D.voiceMap.b[text];
  if(!stem){D.toast('Für diesen Satz ist kein Hörbeispiel verfügbar.');return}
@@ -92,11 +92,11 @@ function say(text,role='a',button=null,speed=ui.s.prefs.speed,auto=false){
    silence();
    if(toggle)return;
    const id=playId;
-   return D.pack.clip(stem).then(url=>id===playId&&play(url,button,speed,auto)).catch(()=>{
+   return D.pack.clip(stem).then(url=>id===playId&&play(url,button,speed,auto,onEnd)).catch(()=>{
      if(id===playId)D.toast('Dieses Hörbeispiel fehlt noch. Lade den Offlinekurs mit Internetverbindung.');
    });
  }
- return play(D.asset('voices/'+stem+'.mp3'),button,speed,auto);
+ return play(D.asset('voices/'+stem+'.mp3'),button,speed,auto,onEnd);
 }
 function pack(parts,sampleRate){
  const total=parts.reduce((sum,p)=>sum+p.length,0);
@@ -107,7 +107,7 @@ function pack(parts,sampleRate){
  const out=new Int16Array(Math.floor(total/ratio));
  let squares=0;
  for(let i=0;i<out.length;i++){
-   const a=Math.round(i*ratio), b=Math.round((i+1)*ratio);
+   const a=Math.min(total-1,Math.round(i*ratio)), b=Math.min(total,Math.max(a+1,Math.round((i+1)*ratio)));
    let sum=0;for(let j=a;j<b;j++)sum+=src[j];
    const v=Math.max(-1,Math.min(1,sum/(b-a||1)));
    out[i]=Math.round(v*32767);squares+=v*v;
@@ -123,96 +123,73 @@ function waveUrl(samples){
  head.setUint16(34,16,true);tag(36,'data');head.setUint32(40,bytes,true);
  return URL.createObjectURL(new Blob([head,samples],{type:'audio/wav'}));
 }
-const recorder={busy:false,gen:0,phase:'idle',url:null,text:null,error:'',message:'',context:null,stream:null,processor:null,parts:[],started:0};
+const recorder={busy:false,gen:0,phase:'idle',url:null,text:null,error:'',message:'',stream:null,processor:null,route:'',ctrl:null};
 function release(){
  const r=recorder;
- clearTimeout(r.timeout);cancelAnimationFrame(r.raf);
- r.stream?.getTracks().forEach(t=>t.stop());r.stream=null;
- if(r.processor){r.processor.disconnect();r.processor=null}
- if(r.context){r.context.close().catch(()=>{});r.context=null}
- r.busy=false;
+ cancelAnimationFrame(r.raf);
+ if(r.phase==='waiting'||r.phase==='listening')D.mic.cancel();
+ r.stream=null;r.processor=null;
+ r.ctrl?.abort();r.ctrl=null;r.busy=false;
 }
 function clear(){
  const r=recorder;
  ++r.gen;release();silence();
  if(r.url){URL.revokeObjectURL(r.url);r.url=null}
- r.parts=[];r.text=null;r.error='';r.message='';r.phase='idle';r.started=0;
+ r.text=null;r.error='';r.message='';r.phase='idle';r.route='';
 }
 async function startMic(){
- if(recorder.busy||!ui.run||ui.s.prefs.quiet)return;
+ if(recorder.busy||!ui.run||ui.s.prefs.quiet||document.hidden)return;
  clear();const r=recorder,gen=r.gen;
- r.busy=true;r.phase='waiting';D.refreshTask();
- try{
-   if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext)throw new Error('unsupported');
-   const ctx=r.context=new AudioContext({sampleRate:16000});
-   await ctx.resume();
+ r.busy=true;r.phase='waiting';r.route=D.mic.path();D.refreshTask();
+ const failed=err=>{
    if(gen!==r.gen)return;
-   const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true,echoCancellation:true,autoGainControl:true},video:false});
-   if(gen!==r.gen){stream.getTracks().forEach(t=>t.stop());return}
-   r.stream=stream;
-   const source=ctx.createMediaStreamSource(stream),gain=ctx.createGain();gain.gain.value=0;
-   let processor;
-   try{
-     if(!ctx.audioWorklet)throw new Error('compatibility');
-     const script=URL.createObjectURL(new Blob(['('+D.capture.toString()+')()'],{type:'text/javascript'}));
-     try{await ctx.audioWorklet.addModule(script)}finally{URL.revokeObjectURL(script)}
-     if(gen!==r.gen)return;
-     processor=new AudioWorkletNode(ctx,'dilo-capture');
-     processor.port.onmessage=event=>{if(gen===r.gen&&r.phase==='listening')r.parts.push(event.data)};
-   }catch{
-     if(gen!==r.gen)return;
-     processor=ctx.createScriptProcessor(1024,1,1);
-     processor.onaudioprocess=event=>{if(gen===r.gen&&r.phase==='listening')r.parts.push(new Float32Array(event.inputBuffer.getChannelData(0)))};
-   }
-   r.processor=processor;r.rate=ctx.sampleRate;
-   source.connect(processor);processor.connect(gain);gain.connect(ctx.destination);
-   r.phase='listening';r.started=performance.now();
-   r.timeout=setTimeout(stopMic,15000);
-   if(device.canRecognize)D.speech.warm();
-   D.refreshTask();
+   release();r.phase='error';r.error=D.mic.explanation(err);D.refreshTask();
+ };
+ try{
+   const capture=await D.mic.open(stopMic,failed);
+   if(!capture||gen!==r.gen)return;
+   r.stream=capture.stream;r.processor=capture.processor;
+   r.phase='listening';D.refreshTask();D.mic.warm(r.route);
    const pulse=()=>{
      if(gen!==r.gen||r.phase!=='listening')return;
-     const bar=document.getElementById('voice-level'),timer=document.getElementById('voice-timer');
-     if(bar){
-       const sample=r.parts.at(-1),v=sample?Math.max(...sample.map(Math.abs)):0;
-       bar.style.setProperty('--level',Math.min(1,v*6));
-     }
-     if(timer)timer.textContent=D.clock(performance.now()-r.started);
+     const m=D.mic.meter(),bar=D.$('#voice-level'),timer=D.$('#voice-timer');
+     if(m&&bar)bar.style.setProperty('--level',m.level);
+     if(m&&timer)timer.textContent=D.clock(m.ms);
+     const state=D.$('#voice-state');
+     if(state&&m?.speech)state.textContent='Sprich weiter oder mach eine Pause, um zu prüfen.';
      r.raf=requestAnimationFrame(pulse);
    };
    pulse();
- }catch(err){
-   if(gen!==r.gen)return;
-   release();r.phase='error';
-   r.error=err.name==='NotAllowedError'?'Kein Zugriff aufs Mikrofon. Erlaube es in den Geräteeinstellungen oder sprich ohne Aufnahme.':
-   err.name==='NotFoundError'?'Kein Mikrofon gefunden. Du kannst laut antworten und selbst vergleichen.':'Das Mikrofon ist gerade nicht verfügbar. Du kannst auch ohne Aufnahme üben.';
-   D.refreshTask();
- }
+ }catch(err){failed(err)}
 }
 async function stopMic(){
  const r=recorder,gen=r.gen;
  if(r.phase==='waiting'){clear();D.refreshTask();return}
  if(r.phase!=='listening')return;
- r.phase='processing';
- release();
- const {pcm,rms}=pack(r.parts,r.rate);r.parts=[];
- if(pcm.length<5400||rms<.0022){
-   r.phase='error';r.error='Ich habe kaum etwas gehört. Sprich etwas näher am Mikrofon oder vergleiche ohne Aufnahme.';D.refreshTask();return;
- }
- r.url=waveUrl(pcm);
- ui.run.recorded=true;
- if(device.canRecognize){
-   r.busy=true;D.refreshTask();
-   const res=await D.speech.recognize(pcm);
+ r.phase='processing';cancelAnimationFrame(r.raf);
+ r.stream=null;r.processor=null;
+ const ctrl=r.ctrl=new AbortController();
+ try{
+   const pcm=D.mic.take();
+   r.url=waveUrl(pcm);
+   D.refreshTask();
+   const res=await D.mic.recognize(pcm,r.route,ctrl.signal);
    if(gen!==r.gen)return;
-   r.text=res.ok?String(res.text||'').trim():'';
-   r.message=res.ok?'Ich konnte die Wörter nicht sicher erkennen. Vergleiche die Aufnahme selbst.':'Die lokale Erkennung ist gerade nicht verfügbar. Hör dir die Aufnahme selbst an.';
+   r.text=res.text;r.route=res.engine;
+   ui.run.recorded=true;
+ }catch(error){
+   if(gen!==r.gen)return;
+   if(r.url)r.message=D.mic.explanation(error);
+   else r.error=D.mic.explanation(error);
  }
  if(gen!==r.gen)return;
- r.busy=false;r.phase='ready';D.refreshTask();
+ r.busy=false;r.ctrl=null;r.phase=r.url?'ready':'error';
+ D.refreshTask();
+ const feedback=D.$('.speech-result, .record-message, .recorder-error');
+ if(feedback&&feedback.getBoundingClientRect().bottom>innerHeight-100)feedback.scrollIntoView({block:'center'});
 }
 function replay(btn){if(recorder.url)play(recorder.url,btn)}
-const device=D.device={canRecognize:D.speech.supported,blocked:false,conflict:false,load,save,exportState,say,play,silence,recorder,startMic,stopMic,clear,replay,pack,waveUrl};
+const device=D.device={get canRecognize(){return D.mic.path()!=='listen'},blocked:false,conflict:false,load,save,exportState,say,play,silence,recorder,startMic,stopMic,clear,replay,pack,waveUrl};
 window.addEventListener('storage',evt=>{
  if(evt.key!==KEY||!evt.newValue)return;
  const s=loaded(evt.newValue);

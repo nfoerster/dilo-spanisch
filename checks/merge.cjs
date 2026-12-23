@@ -38,8 +38,11 @@ const both=D.merge(pending,a,c);
 assert.equal(both.pending[key].at,1);
 assert(both.pending['lesson:agua']);
 const f=D.fresh(),p=clone(f),q=clone(f);
-D.confirmEcho(p,'plaza',15000,date);
-D.confirmEcho(q,'plaza',25000,date);
+for(const [state,ms] of [[p,15000],[q,25000]]){
+ Object.assign(D.dayRecord(state,date),{ms,steps:5,spoken:5,rounds:1});
+ state.done['echo:plaza']={date,count:1,score:null,best:null};
+ state.recent.push({key:'echo:plaza',date,ms,good:0,total:0,spoken:5});
+}
 const concurrent=D.merge(f,p,q);
 assert.equal(concurrent.done['echo:plaza'].count,2);
 assert.equal(concurrent.recent.length,2);
