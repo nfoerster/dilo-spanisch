@@ -1,0 +1,48 @@
+"""Verify the private production relay without sending a conversation or writing learner data."""
+import argparse
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tutor"))
+import access
+from bridge import Bridge
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--production",action="store_true",required=True,
+    help="Opt into a brief poll/stop on the real private site. Close the Windows tutor first.")
+parser.parse_args()
+t=Bridge(lambda *args:None)
+t.auth=access.read_from()
+def check(path,authorized):
+    headers={"OAI-Sites-Authorization":"Bearer "+t.auth["site"]} if authorized else {}
+    req=urllib.request.Request(access.SITE+path,headers=headers)
+    try:
+        with t.loop.open(req,timeout=22) as r:
+            data=r.read(80000)
+            print("service" if authorized else "visitor",path,r.status,r.headers.get("Content-Type"),len(data),
+              'course' if b'id="dilo-credits"' in data else '',
+              'worker' if b'dilo-shell-' in data else '')
+            if authorized and path in ["/lernen/","/sw.js"]:
+                print("cache inspection", {k:r.headers.get(k) for k in ["Vary","Content-Encoding","Cache-Control","Service-Worker-Allowed"]})
+            if path=="/api/dilo" and authorized and r.status==200:
+                raise SystemExit("Unexpected learner identity, check roles before use")
+            return r.status
+    except urllib.error.HTTPError as ex:
+        print("service" if authorized else "visitor",path,ex.code,ex.headers.get("Content-Type"))
+        return ex.code
+for path in ["/","/lernen/","/api/dilo","/sw.js"]:
+    if check(path,False) not in (301,302,303,307,308,401,403):
+        raise SystemExit("Private page did not request sign-in")
+for path in ["/lernen/","/sw.js","/api/dilo","/lernen/app.webmanifest","/lernen/packs/es-0.bin","/lernen/offline/vosk.js"]:
+    if check(path,True)!=(401 if path=="/api/dilo" else 200):
+        raise SystemExit("Unexpected site response")
+try:
+    result=t.request("poll",phase="start",pub=t.pub)
+    print("PC poll",result.get("ok",False))
+    if not result.get("ok") or not t.request("stop").get("ok"):
+        raise SystemExit("Tutor check failed")
+    print("PC stop",True)
+except urllib.error.HTTPError as exc:
+    print("PC dispatch HTTP",exc.code,exc.headers.get("Content-Type"))
+    raise SystemExit(1)

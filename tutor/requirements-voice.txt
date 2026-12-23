@@ -1,0 +1,10 @@
+# Known working Windows x64 environment, loaded from %LOCALAPPDATA%\Dilo\stimme\lib.
+piper-tts==1.9.2
+lameenc==1.9.0
+segno==1.6.6
+numpy==2.5.5
+onnxruntime==1.32.0
+flatbuffers==26.12.11
+pathvalidate==3.3.1
+protobuf==7.37.1
+packaging==26.4
