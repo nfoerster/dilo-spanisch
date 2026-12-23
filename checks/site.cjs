@@ -55,7 +55,11 @@ if(require.main===module)(async()=>{
      await ctx.close();return {duration:clip.duration,model,answer};
    }));
    await shot(m.p,'handy-offline');
-   await m.p.locator('.mark').first().click();await m.p.locator('.next').first().click();
+   await m.p.locator('.mark').first().click();
+   // A previous run may have left due cards. A warm-up then precedes the first learn card.
+   if(await m.p.evaluate(()=>Dilo.stage().warmup)){
+     await click(m.p,'reveal');await click(m.p,'grade','good');
+   }else await m.p.locator('.next').first().click();
    await click(m.p,'pause');
    console.log('Offline actions',JSON.stringify(await state(m.p)));
    await a.p.evaluate(()=>{Dilo.ui.s.prefs.goal=Dilo.ui.s.prefs.goal===10?5:10;Dilo.device.save()});

@@ -14,13 +14,16 @@ parser.add_argument("--production",action="store_true",required=True,
 parser.parse_args()
 t=Bridge(lambda *args:None)
 t.auth=access.read_from()
-t.caps=["whisper","codex"]
+t.caps=["whisper","phones","codex"]
 expected_assets={
     "/lernen/":b'microphone.js',
     "/lernen/microphone.js":b'Mikrofon testen',
     "/lernen/live.js":b'Freisprechen',
     "/lernen/talk.js":b'DILO1',
     "/lernen/practice.js":b'grade-auto',
+    "/lernen/pronunciation.js":b'Wort sprechen',
+    "/lernen/sounds.js":b'function inspect',
+    "/lernen/word-index.js":b'"leche":',
     "/lernen/preview.js":b'Mitsprechen',
 }
 def check(path,authorized):
@@ -45,7 +48,7 @@ def check(path,authorized):
 for path in ["/","/lernen/","/api/dilo","/sw.js"]:
     if check(path,False) not in (301,302,303,307,308,401,403):
         raise SystemExit("Private page did not request sign-in")
-for path in [*expected_assets,"/sw.js","/api/dilo","/lernen/app.webmanifest","/lernen/packs/es-0.bin","/lernen/offline/vosk.js"]:
+for path in [*expected_assets,"/sw.js","/api/dilo","/lernen/app.webmanifest","/lernen/packs/es-0.bin","/lernen/offline/vosk.js","/lernen/offline/palabras.bin","/lernen/offline/despacio.bin"]:
     if check(path,True)!=(401 if path=="/api/dilo" else 200):
         raise SystemExit("Unexpected site response")
 try:

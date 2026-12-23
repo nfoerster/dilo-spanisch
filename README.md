@@ -22,6 +22,23 @@ Falls die App noch die bisherige Ansicht zeigt, öffne den Synchronisierungsstat
 3. **Mit Whisper am PC prüfen** zeigt den erkannten Wortlaut. Dafür muss der aktuelle Tutor geöffnet sein. **Im Browser prüfen** nutzt das spanische Offline-Modell. Der Test zählt weder als Übung noch zum Fortschritt. Die Testaufnahme wird beim Verlassen der Einstellungen verworfen.
 4. Bei **Worterkennung → Automatisch** nutzt Dilo den erreichbaren PC-Tutor mit Whisper. Fehlt die Verbindung, erkennt der Browser Spanisch mit Vosk. **Nur in diesem Browser** hält den Ton auf dem aktuellen Gerät. Diese Wahl und die Mikrofon-Auswahl gelten je Browser. Für den Flugmodus den Offlinekurs vorab laden.
 
+## Aussprache üben
+
+Starte den **Dilo Tutor** am PC und warte auf **Bereit**. In der privaten Web-App muss in den Mikrofoneinstellungen **Automatisch** ausgewählt sein. Sobald **Whisper + Lautprüfung** angezeigt wird, kannst du auch auf dem Handy einzelne Laute prüfen lassen.
+
+1. Sprich in einer Lektion, im Vokabeltraining oder beim Mitsprechen einen Satz. Probier „Un café con leche, por favor“. Wenn Dilo bei *leche* eher ein s hört, markiert es **ch** und erklärt dir, wie du das „tsch“ in „Tschüss“ bildest. Mit **Automatisch vorspielen** hörst du das Wort auch einzeln.
+2. Tippe auf **Wort nachsprechen**. Du kannst zwischen **Vorbild**, **Langsam** und, wenn die Wortgrenzen erkennbar sind, **Mein Ausschnitt** wechseln. Der Ausschnitt kann etwas vom Nachbarwort enthalten. Bei **Wörter einzeln üben** kannst du dir auch selbst eine Stelle aussuchen. Für 46 Wörter gibt es ein eigens langsam eingesprochenes Vorbild. Steht unten **Zwei Stimmen**, hörst du bei **Vorbild** und **Langsam** unterschiedliche Stimmen.
+3. Tippe auf **Wort sprechen** und sag nur das ausgewählte Wort. Nach einer kurzen Pause siehst du die Rückmeldung. **Meine Aufnahme** spielt deinen Versuch ab. Mit **Noch einmal sprechen** kannst du ihn beliebig wiederholen.
+4. Über **Satz neu sprechen** kehrst du zur selben Aufgabe zurück. Du kannst auch direkt in **Vokabeln** eine Karte öffnen und **Wörter üben** wählen. Einzelne Wiederholungen zählen nicht als zusätzliche beantwortete Aufgaben. Bei einer Aufgabe mit einem einzigen Wort kannst du einen gelungenen Versuch mit **Versuch übernehmen** bestätigen.
+
+<p><img src="tools/Aussprache.png" width="245" alt="Dilo markiert das ch in leche und bietet ein Hörbeispiel an."> <img src="tools/Wiederholung.png" width="245" alt="Nach dem zweiten Versuch klingt das ch gut. Der ganze Satz kann noch einmal gesprochen werden."></p>
+
+Im **KI-Livechat** kannst du eine erkannte spanische Antwort auf dieselbe Weise üben. Die Wortübung pausiert das Gespräch. **Zurück zum Gespräch** lässt das Mikrofon aus. **Freisprechen fortsetzen** startet es wieder. Ein Wortversuch wird nie als neue Antwort an die KI geschickt. Mit **Vor Senden prüfen** kannst du deinen gesprochenen Entwurf vor dem Absenden üben. Nach einer Textänderung verwirft Dilo den ursprünglichen Aussprachehinweis.
+
+Der PC prüft, welche Laute in der Aufnahme zu hören sind. Zwei Modelle müssen für einen konkreten Hinweis dieselbe Stelle finden. Ein Hinweis ist eine Lernhilfe und ändert deine Punkte nicht. Bei sehr kurzen Wörtern, Eigennamen, regionaler Aussprache oder Hintergrundgeräuschen kann die Einschätzung fehlen oder falsch sein. Im freien Gespräch kennt Dilo den beabsichtigten Satz nicht. Es prüft dort den erkannten spanischen Wortlaut und markiert automatisch nur bekannte Kurswörter.
+
+Ohne PC, in der Einzeldatei oder mit **Nur in diesem Browser** kannst du die 379 Einzelwörter weiterhin anhören und nachsprechen. Die Offline-Erkennung vergleicht dabei den Wortlaut. Die genaue Lautprüfung erfordert den PC-Tutor.
+
 ## Der KI-Tutor am PC
 
 1. Starte [Dilo Tutor starten.cmd](Dilo%20Tutor%20starten.cmd) im Spanisch-Ordner auf deinem Windows-PC per Doppelklick. Warte, bis das kleine Fenster **Bereit** meldet. Lass es geöffnet. Du brauchst kein Browserfenster am PC.
@@ -43,7 +60,7 @@ Der Livechat braucht Internet und einen eingeschalteten PC. Das Handy kann unter
 
 Die Lektionen und die geführten Dialoge haben vorbereitete Beispiele. Die KI erzeugt die Antworten im Livechat. Standardmäßig läuft dafür eines der beiden Unsloth-Modelle auf deinem Windows-PC. Dilo braucht dafür keinen OpenAI-API-Schlüssel. Der optionale Codex-Modus sendet Text über deine ChatGPT-Anmeldung. Deine Audiodaten gehen bei keiner Modellauswahl an Codex.
 
-Die Web-App schickt bei **Whisper** pro Aufnahme höchstens 15 Sekunden Ton verschlüsselt über die private Website zum PC. Die Erkennung erfolgt dort mit Whisper Small. Bei der Browser-Erkennung wird der Ton direkt im Browser verarbeitet. Im Livechat gehen die erkannten oder eingegebenen Sätze mit dem Gesprächskontext anschließend verschlüsselt zum PC. Piper erzeugt dort die spanische Stimme.
+Die Web-App schickt bei **Whisper** pro Aufnahme höchstens 15 Sekunden Ton verschlüsselt über die private Website zum PC. Whisper Small erkennt dort Sätze. Die zusätzlichen Lautmodelle arbeiten auf demselben PC. Bei der Wiederholung eines Einzelworts prüfen sie direkt die Aufnahme. Bei der Browser-Erkennung wird der Ton direkt im Browser verarbeitet. Im Livechat gehen die erkannten oder eingegebenen Sätze mit dem Gesprächskontext anschließend verschlüsselt zum PC. Piper erzeugt dort die spanische Stimme.
 
 Die Website vermittelt die verschlüsselten Aufträge. Sie werden bei Abholung aus dem Postfach entfernt. Nach einem Verbindungsabbruch kann ein abgelaufener verschlüsselter Auftrag bis zum nächsten Kontakt im Postfach bleiben. Dilo speichert in der Lerndatenbank nur Übungsdaten, offene Aufgaben und Statistik. Beim Schließen verwirft die App den Dialog.
 
@@ -99,8 +116,8 @@ Wenn der Lernstand im Projekt liegt, reicht bei der nächsten Unterhaltung eine 
 
 ## Ton und Datenschutz
 
-Die Hörbeispiele sind synthetische Stimmen aus Spanien. Dilo prüft Wortlaut und Reihenfolge. Das ist keine phonetische Bewertung einzelner Laute oder deines Akzents. Schau bei Zweifeln auf den erkannten Satz, höre deine Aufnahme an und vergleiche sie mit dem langsamen Beispiel.
+Die Hörbeispiele verwenden synthetische Stimmen für Spanisch aus Spanien. Dilo prüft Wortlaut und Reihenfolge und gibt mit dem PC-Tutor zusätzlich Hinweise zu einzelnen Lauten. Eine Bewertung deines Akzents oder der Satzmelodie gibt es nicht. Vergleiche bei Zweifeln die Aufnahme mit dem langsamen Hörbeispiel.
 
-Beim Freisprechen und beim geführten Mitsprechen geht nach der Wiedergabe das Mikrofon an. Andere Aufnahmen startest du selbst. Beim Wechsel in den Hintergrund stoppt die Aufnahme. Aufnahmen und Transkripte gehören nicht zum Lernstand. Bei der optionalen Ordnerkopie können die Fortschrittsdateien durch OneDrive synchronisiert werden.
+Beim Freisprechen und beim geführten Mitsprechen geht nach der Wiedergabe das Mikrofon an. Andere Aufnahmen startest du selbst. Beim Wechsel in den Hintergrund stoppt die Aufnahme. Dilo hält zur Wiedergabe die Aufnahme der aktuellen Aufgabe oder im Livechat die beiden jüngsten gesprochenen spanischen Antworten und den aktuellen Entwurf im Arbeitsspeicher. Beim Beenden verwirft Dilo diese Daten. Aufnahmen, Lautanalysen und Transkripte gehören nicht zum Lernstand. Bei der optionalen Ordnerkopie können die Fortschrittsdateien durch OneDrive synchronisiert werden.
 
 [Quellen und Lizenzen](licenses/QUELLEN.md) · [Illustrationen und Prompts](tools/illustrations.md) · [Aufbau und Tests](tools/ENTWICKLUNG.md)

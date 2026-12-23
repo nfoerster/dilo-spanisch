@@ -23,7 +23,10 @@ if __name__=="__main__":
         assert "whisper" in tutor.caps
         if codex:
             assert "codex" in tutor.caps
-        proc=subprocess.run(["node","checks/hands-free.cjs","codex" if codex else "schnell"],
+        test="checks/pronunciation.cjs" if "--words" in sys.argv else "checks/hands-free.cjs"
+        if "--words" in sys.argv:
+            assert "phones" in tutor.caps
+        proc=subprocess.run(["node",test,"codex" if codex else "schnell"],
                        cwd=root,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=320,creationflags=subprocess.CREATE_NO_WINDOW)
         print(proc.stdout.decode("utf-8","replace"), flush=True)
         proc.check_returncode()

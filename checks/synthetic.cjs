@@ -29,7 +29,7 @@ async function install(page){
        if(sim.source==='hum')return target.stream;
      }
      const stem=Dilo.voiceMap.a[sim.source==='hum-speech'?'Agua sin gas.':sim.source];
-     const url=Dilo.pack?await Dilo.pack.clip(stem):Dilo.asset('voices/'+stem+'.mp3');
+     const url=sim.source.startsWith('data:audio/mpeg;base64,')?sim.source:Dilo.pack?await Dilo.pack.clip(stem):Dilo.asset('voices/'+stem+'.mp3');
      const file=await fetch(url);
      const buffer=await ctx.decodeAudioData(await file.arrayBuffer());
      const input=ctx.createBufferSource(),gain=ctx.createGain();

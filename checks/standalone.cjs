@@ -34,15 +34,26 @@ const {pathToFileURL}=require('node:url');
       }
     }
     await Promise.all([checkVoice(),checkVoice(),checkVoice(),checkVoice()]);
+    let isolated=0;
+    for(const [file,index] of [['palabras',D.wordIndex],['despacio',D.slowIndex]]){
+     const bank=await (await fetch(D.asset('offline/'+file+'.bin'))).arrayBuffer();
+     for(const [w,[offset,len]] of Object.entries(index)){
+       try{
+         const clip=await ctx.decodeAudioData(bank.slice(offset,offset+len));
+         if(clip.duration<.14||!clip.getChannelData(0).some(x=>Math.abs(x)>.02))throw Error('blank word');
+         isolated++;
+       }catch(e){fail.push([w,e.message])}
+     }
+    }
     for(const name of ['mark.svg',...['cards','cafe','talk','listen'].map(i=>i+'.webp'),...D.scenarios.map(s=>'viaje-'+s.image+'.webp')]){
        const pic=new Image();pic.src=D.asset('assets/'+name);await pic.decode();
        if(pic.naturalWidth)images++;
     }
     await D.speech.warm();
-    return {decoded,images,fail,model:D.speech.ready,fonts:document.fonts.check('16px "DM Sans"'),total:files.length};
+    return {decoded,images,isolated,fail,model:D.speech.ready,fonts:document.fonts.check('16px "DM Sans"'),total:files.length};
  });
  console.log('Isolated offline copy',media,'other requests',other);
- assert.deepEqual(media.fail,[]);assert.equal(media.decoded,media.total);assert.equal(media.images,22);
+ assert.deepEqual(media.fail,[]);assert(media.isolated>=425);assert.equal(media.decoded,media.total);assert.equal(media.images,22);
  assert(media.fonts&&media.model);assert.deepEqual(other,[]);assert.deepEqual(errors,[]);
  await p.locator('.hero-go').click();
  await p.waitForSelector('.playing');await p.locator('.next').click();
