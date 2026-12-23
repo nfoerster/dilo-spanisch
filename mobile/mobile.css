@@ -164,3 +164,34 @@ select,.large-stats select{appearance:none;padding-right:37px;background-color:w
 @media(max-width:370px){
  .mobile-top .cloud-chip,.pack-link{font-size:13px}
 }
+/* A clear hand-off between listening, thinking and playing. */
+.live-actions,.hearing-label,.chat-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.live-actions{justify-content:center;gap:12px}
+.live-actions .btn{min-height:44px}
+.hearing-label{font-size:13px;color:var(--muted)}
+.hearing-label b{color:var(--deep);font-weight:690}
+.hearing-label+.mic-in-progress{min-height:58px}
+.chat-bottom [data-act="live-done"]{margin-left:auto}
+.listening-state .btn{flex-shrink:0}
+.scene-extras .live-scene-button{margin:0}
+#live-notice{margin:0;font-size:14px}
+#codex-warning:not([hidden]){margin:10px 0}
+#live-style,#live-model{min-height:43px;max-width:100%}
+@media(max-width:500px){
+ .live-pick .model-select{display:grid;grid-template-columns: minmax(0, .9fr) minmax(0, 1.65fr);gap:8px;margin-top:12px}
+ .live-pick .model-select select{width:100%;font-size:14px;padding-left:9px}
+ .chat-bottom{gap:4px}
+ .chat-bottom .chat-help{padding-inline:6px}
+ .listening-state{font-size:14px}
+}
+@media(max-width:365px){
+ .listening-state{flex-wrap:wrap;padding:6px 0}
+ .hearing-label,.chat-bottom .chat-help{font-size:12px}
+ .mic-in-progress{gap:6px}
+ .mic-in-progress .btn{padding-inline:10px}
+ .live-pick .model-select{display:flex;align-items:flex-start;gap:4px}
+}
+.chat-tip p{font-size:17px;font-weight:620;line-height:1.35;margin-top:3px}
+.chat-tip small{display:block;font-size:14px;color:#764d16;margin-top:4px}
+.chat-tip .chat-help{margin:4px 0 -4px -6px;font-size:14px;color:#734814;padding:6px;min-height:36px}
+.chat-tip .chat-help:hover{background:#ffdfaa}

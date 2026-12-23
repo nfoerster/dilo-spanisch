@@ -4,6 +4,20 @@
 'use strict';
 const {ui,btn,ic,ib,e,art,modal,toast,device,dialog}=D;
 let status=null,checking=false,selected='libre',level='basic',model='pc',active=null,refreshId=0;
+let style='auto';
+const cap=name=>Boolean(available()&&status?.caps?.includes(name));
+const automatic=()=>!ui.s.prefs.quiet&&ui.s.prefs.autoplay&&style==='auto';
+function describe(){
+ const notice=D.$('#live-notice');if(!notice)return;
+ const pc=D.mic.path()==='whisper';
+ const input=ui.s.prefs.quiet?'Du antwortest per Tastatur. ':automatic()?'Nach jeder Antwort öffnet sich das Mikrofon. Eine Sprechpause sendet deinen Satz. ':'Starte jede Aufnahme selbst. Du kannst den Text vor dem Senden ändern. ';
+ const privacy=ui.s.prefs.quiet?'':pc?'Whisper erkennt deine Stimme am PC. ':'Der Ton bleibt auf diesem Gerät. ';
+ const online=model==='codex';
+ notice.textContent=input+privacy+(online?'Codex erhält den Gesprächstext und Lernwörter über dein ChatGPT-Konto. Das nutzt dein Codex-Kontingent.':'Dilo sendet die Daten verschlüsselt an deinen PC. Unsloth antwortet lokal.');
+ const option=D.$('#live-model option[value="codex"]');
+ if(option)option.disabled=!cap('codex');
+ const msg=D.$('#codex-warning');if(msg)msg.hidden=!online||cap('codex');
+}
 const choices=[['libre','Freies Gespräch'],['profe','Meine Lektion'],...D.scenarios.map(sc=>[sc.id,sc.title])];
 const title=id=>choices.find(pair=>pair[0]===id)?.[1]||'Livechat';
 function lesson(){
@@ -30,7 +44,8 @@ function updateStatus(){
  const box=D.$('#pc-hint');
  if(box)box.hidden=available();
  const begin=D.$('[data-act="live-start"]');
- if(begin){begin.disabled=!available()||!!status.busy;begin.hidden=!available()}
+ if(begin){begin.disabled=!available()||!!status?.busy||model==='codex'&&!cap('codex');begin.hidden=!available()}
+ D.mic.refresh();describe();
  const test=D.$('[data-act="live-check"]');
  if(test){test.disabled=checking;test.textContent=checking?'Prüfe Verbindung …':'Erneut prüfen'}
 }
@@ -44,20 +59,21 @@ async function check(){
 function start(){
  if(!D.cloud.state.account)return;
  check();
- setInterval(()=>{if(!document.hidden&&!active&&(!ui.run||ui.modal==='live-choice'))check()},20000);
+ setInterval(()=>{if(!document.hidden&&!active)check()},20000);
  window.addEventListener('offline',()=>{status={online:false};updateStatus()});
  window.addEventListener('online',()=>check());
  document.addEventListener('visibilitychange',()=>{
    if(!document.hidden&&!active)check();
    if(document.hidden&&active){
-     if(['recording','askingMic','recognizing'].includes(active.phase))cancelMic();
+     active.handsFree=false;
+     if(['recording','askingMic','recognizing','playing'].includes(active.phase))cancelMic();
      silence();active.began=0;
-   }else if(active)active.began=performance.now();
+   }else if(active){active.began=performance.now();drawFoot()}
  });
 }
 function card(){
  return '<div class="modes-bar">'+
-   btn('live-open','',ic('AudioWaveform',21)+'<strong>KI-Livechat</strong>'+badge(),'open-chat','KI-Livechat · am PC mit Unsloth sprechen')+
+   btn('live-open','',ic('AudioWaveform',21)+'<strong>KI-Livechat</strong>'+badge(),'open-chat','KI-Livechat · mit Unsloth oder Codex sprechen')+
    btn('cloud-open','',ic('Download',16)+'<span data-pack-link>'+D.pack.brief()+'</span>','pack-link')+'</div>';
 }
 function sceneButton(id){
@@ -84,14 +100,17 @@ function pick(id){
   '<label class="live-label" for="scene-choice">Gespräch</label><select class="live-select" id="scene-choice">'+
   choices.map(([key,name])=>'<option value="'+key+'"'+(key===selected?' selected':'')+'>'+e(name)+'</option>').join('')+'</select>'+
   '<div class="live-label">Schwierigkeit</div><div class="tabs equal levels">'+buttons.map(([k,label])=>btn('live-level',k,label,'tab'+(level===k?' active':''),'','aria-pressed="'+(level===k)+'"')).join('')+'</div>'+
-  '<div class="model-select"><label for="live-model">KI-Modell</label><select id="live-model">'+[['pc','Wie am PC'],['schnell','Schnell · Qwen3.5 9B'],['gross','Groß · Qwen4 35B']].map(([key,name])=>'<option value="'+key+'"'+(key===model?' selected':'')+'>'+name+'</option>').join('')+'</select></div>'+
-  '<div class="live-privacy">'+ic('ShieldCheck',19)+'<p>Deine Aufnahme bleibt hier. Dilo sendet Gespräch und Lernwörter verschlüsselt an deinen PC. Die KI kann sich irren. Der Chat endet, wenn du ihn schließt.</p></div>'+
+  '<div class="model-select"><label for="live-model">KI-Modell</label><select id="live-model">'+[['pc','Wie am PC'],['schnell','Schnell · Qwen3.5 9B'],['gross','Groß · Qwen4 35B'],['codex','Codex · ChatGPT']].map(([key,name])=>'<option value="'+key+'"'+(key===model?' selected':'')+'>'+name+'</option>').join('')+'</select></div>'+
+  '<p id="codex-warning" class="chat-error" hidden>Starte den aktuellen Tutor auf dem PC mit angemeldetem Codex.</p>'+
+  (!ui.s.prefs.quiet&&ui.s.prefs.autoplay?'<div class="model-select"><label for="live-style">Sprachmodus</label><select id="live-style"><option value="auto"'+(style==='auto'?' selected':'')+'>Freisprechen</option><option value="manual"'+(style==='manual'?' selected':'')+'>Vor Senden prüfen</option></select></div>':'')+
+  '<div class="live-privacy">'+ic('ShieldCheck',19)+'<p id="live-notice"></p></div>'+
   btn('live-start','',ic(ui.s.prefs.quiet?'MessageCircle':'Mic',18)+'Gespräch starten','btn primary full','',available()?(status.busy?'disabled':''):'disabled hidden')+'</div>','wide','live-choice');
- if(!checking)check();
+ updateStatus();if(!checking)check();
 }
 document.addEventListener('change',ev=>{
  if(ev.target.id==='scene-choice')pick(ev.target.value);
- if(ev.target.id==='live-model')model=ev.target.value;
+ if(ev.target.id==='live-model'){model=ev.target.value;updateStatus()}
+ if(ev.target.id==='live-style'){style=ev.target.value;describe()}
 });
 function silence(){
  device.silence();if(window.speechSynthesis)window.speechSynthesis.cancel();
@@ -99,20 +118,47 @@ function silence(){
 function onClose(){
  if(!active)return;
  const t=active;
- active=null;t.controller?.abort();t.micVersion++;D.talk.reset();silence();
+ active=null;t.controller?.abort();t.micVersion++;D.mic.cancel();silence();
  cancelAnimationFrame(refreshId);
- for(const row of t.items)if(row.url)URL.revokeObjectURL(row.url);
+ for(const row of t.items)for(const url of [row.url,row.correction])if(url)URL.revokeObjectURL(url);
  if(t.answers>0)queueMicrotask(()=>{if(!active&&!ui.run&&!ui.last)D.render()});
  queueMicrotask(check);
 }
-function read(row,el=null,slow=false,auto=false){
- if(!row||row.mine||!active||document.hidden||auto&&(ui.s.prefs.quiet||!ui.s.prefs.autoplay))return;
+function read(row,el=null,slow=false,auto=false,onEnd=null){
+ if(!row||row.mine||!active||document.hidden||auto&&(ui.s.prefs.quiet||!ui.s.prefs.autoplay))return false;
  silence();
- if(row.url)return device.play(row.url,el,slow?.72:ui.s.prefs.speed,auto);
+ if(row.url)return device.play(row.url,el,slow?.72:ui.s.prefs.speed,auto,onEnd);
  const voice=window.speechSynthesis?.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith('es')).sort((a,b)=>Number(b.lang==='es-ES')-Number(a.lang==='es-ES'))[0];
- if(!voice){if(!auto)toast('Für diesen Satz ist gerade keine spanische Stimme verfügbar.');return}
+ if(!voice){if(!auto)toast('Für diesen Satz ist gerade keine spanische Stimme verfügbar.');return false}
  const speech=new SpeechSynthesisUtterance(row.es);speech.voice=voice;speech.lang=voice.lang;speech.rate=slow?.68:.88*ui.s.prefs.speed;
- speechSynthesis.speak(speech);
+ speech.onend=()=>onEnd?.(true);speech.onerror=()=>onEnd?.(false);
+ speechSynthesis.speak(speech);return true;
+}
+async function playTurn(t,row){
+ if(active!==t||document.hidden||ui.s.prefs.quiet||!ui.s.prefs.autoplay)return;
+ if(!t.handsFree){read(row,null,false,true);return}
+ // The automatic microphone opens only after this exact reply finished playing.
+ const v=++t.micVersion;
+ t.phase='playing';drawFoot();
+ const ended=ok=>{
+   if(active!==t||v!==t.micVersion||t.phase!=='playing')return;
+   t.phase='idle';
+   if(!ok||document.hidden||!t.handsFree){
+     t.handsFree=false;
+     if(!ok)t.error='Die Wiedergabe konnte nicht starten. Tippe auf den Lautsprecher oder antworte direkt.';
+     drawFoot();return;
+   }
+   mic();
+ };
+ async function speak(){
+   if(active!==t||v!==t.micVersion||t.phase!=='playing'||document.hidden)return;
+   try{if(!await read(row,null,false,true,ended))ended(false)}catch{ended(false)}
+ }
+ if(row.correction){
+   let moved=false;
+   const next=()=>{if(!moved){moved=true;speak()}};
+   if(!await device.play(row.correction,null,ui.s.prefs.speed,true,next))next();
+ }else speak();
 }
 function topicWords(){
  const words=selected==='profe'?lesson().cards:[
@@ -122,15 +168,16 @@ function topicWords(){
 function launch(){
  const known=D.byScene[selected];
  active={scene:selected,level,model,role:known?.role&&selected!=='final'?known.role:selected==='libre'?'Alba':'Lucía',
-   words:topicWords(),answers:0,items:[],spoken:0,ms:0,began:0,phase:'idle',draft:'',dictated:false,micVersion:0,error:'',mode:ui.s.prefs.quiet?'text':'mic'};
- modal(title(selected),'<div class="chat-info"><span id="live-model-info">'+ic('AudioWaveform',17)+'Unsloth · '+e(active.role)+'</span><span id="live-count">0 Antworten</span></div>'+
+   handsFree:automatic(),language:'es',words:topicWords(),answers:0,items:[],spoken:0,ms:0,began:0,phase:'idle',draft:'',dictated:false,micVersion:0,error:'',mode:ui.s.prefs.quiet?'text':'mic'};
+ modal(title(selected),'<div class="chat-info"><span id="live-model-info">'+ic('AudioWaveform',17)+(model==='codex'?'Codex':'Unsloth')+' · '+e(active.role)+'</span><span id="live-count">0 Antworten</span></div>'+
    '<div id="chat-feed" role="log" aria-live="polite"></div><div id="chat-foot"></div>','chat-box','live');
  request('');
 }
 function turn(row,i){
  if(row.mine)return '<div class="own-line"><div lang="es">'+(row.spoke?ic('Mic',14):'')+e(row.es)+'</div></div>';
  return '<article class="partner-line">'+
-   (row.tip?'<div class="chat-tip">'+ic('Lightbulb',16)+'<p><b>'+(/[\u00c4\u00e4\u00f6\u00fc\u00df]|\b(du|auf|ist|heißt|ein|eine|dem|das|der|den|mit|man|sagt|spanisch)\b/i.test(row.tip)?'Tipp':'So kannst du es sagen')+'</b> '+e(row.tip)+'</p></div>':'')+
+   (row.tip?'<div class="chat-tip">'+ic('Lightbulb',16)+'<div><b>'+(row.correction||row.why?'So kannst du es sagen':'Tipp')+'</b><p>'+e(row.tip)+'</p>'+
+      (row.why?'<small>'+e(row.why)+'</small>':'')+(row.correction?btn('live-correction',i,ic('Volume2',15)+'Korrektur anhören','chat-help'):'')+'</div></div>':'')+
    '<div class="speech-bubble"><div class="speaker-name">'+e(active.role)+'</div><p lang="es">'+e(row.es)+'</p>'+
     '<div class="chat-tools">'+ib('live-read',i,'Volume2','Anhören','iconbtn',19)+ib('live-slow',i,'Turtle','Langsam anhören','iconbtn',20)+
     (row.de?btn('live-reveal',i+'-de',ic('Languages',15)+'Deutsch','chat-help','','aria-expanded="'+!!row.translation+'"'):'')+
@@ -153,22 +200,40 @@ function drawFeed(down=true){
 function drawFoot(){
  const t=active,foot=D.$('#chat-foot');if(!foot||!t)return;
  const txt=t.mode==='text'||t.draft||ui.s.prefs.quiet;
- const input='<div class="composer"><textarea id="live-input" rows="2" lang="es" maxlength="275" autocomplete="off" spellcheck="false" aria-label="Deine Antwort" placeholder="Tu respuesta …">'+e(t.draft)+'</textarea>'+
+ const input='<div class="composer"><textarea id="live-input" rows="2" lang="'+t.language+'" maxlength="275" autocomplete="off" spellcheck="false" aria-label="Deine Antwort" placeholder="Tu respuesta …">'+e(t.draft)+'</textarea>'+
    btn('live-send','',ic('Send',19),'btn primary send-btn','Antwort senden',t.draft.trim()?'':'disabled')+'</div>';
- let content='';
- if(t.phase==='busy')content=btn('live-cancel','','Abbrechen','btn secondary small');
- else if(t.phase==='recording')content='<div class="mic-in-progress"><span class="mic-time">0:00</span><meter min="0" max="1" value="0" aria-label="Lautstärke"></meter>'+
-   btn('live-stop','',ic('Square',15,'filled')+'Stopp','btn primary small')+ib('live-cancelmic','','X','Verwerfen')+'</div>';
- else if(t.phase!=='idle')content='<div class="listening-state">'+ic('AudioLines',19)+'<span>'+(t.phase==='recognizing'?'Wörter werden erkannt …':t.phase==='askingMic'?'Mikrofon wird geöffnet …':'Spanische Worterkennung wird geladen …')+'</span>'+ib('live-cancelmic','','X','Abbrechen')+'</div>';
- else if(!t.items.length)content=btn('live-retry','',ic('RotateCw',15)+'Noch einmal versuchen','btn secondary small');
- else{
+ const route=t.phase==='recording'||t.phase==='recognizing'?t.route:D.mic.path();
+ const lang=route==='whisper'?' · '+(t.language==='de'?'Deutsch':'Spanisch'):'';
+ const engine=route==='whisper'?'Whisper am PC':'Browser';
+ let content='',extras='';
+ if(t.phase==='busy'){
+   content='<div class="live-actions">'+btn('live-cancel','','Abbrechen','btn secondary small')+
+     (t.handsFree?btn('live-pause','',ic('Pause',16)+'Mikro pausieren','btn soft small'):'')+'</div>';
+ }else if(t.phase==='playing'){
+   content='<div class="listening-state">'+ic('Volume2',21)+'<span>'+e(t.role)+' spricht …</span>'+
+     btn('live-skip','',ic('Mic',17)+'Jetzt sprechen','btn soft small')+'</div>';
+ }else if(t.phase==='recording'){
+   content='<div class="hearing-label"><b id="mic-message">Ich höre zu …</b><span>'+engine+lang+'</span></div>'+
+     '<div class="mic-in-progress"><span class="mic-time">0:00</span><meter min="0" max="1" value="0" aria-label="Lautstärke"></meter>'+
+     btn('live-stop','',ic('Square',15,'filled')+'Stopp','btn primary small')+ib('live-cancelmic','','X','Verwerfen')+'</div>';
+ }else if(t.phase!=='idle'){
+   content='<div class="listening-state">'+ic('AudioLines',19)+'<span>'+(t.phase==='recognizing'?engine+' erkennt deine Wörter …':'Mikrofon wird geöffnet …')+'</span>'+ib('live-cancelmic','','X','Abbrechen')+'</div>';
+ }else if(!t.items.length){
+   content=btn('live-retry','',ic('RotateCw',15)+'Noch einmal versuchen','btn secondary small');
+ }else{
    if(txt)content=(t.dictated?'<p class="voice-check">Richtig verstanden? Du kannst den Text vor dem Senden ändern.</p>':'')+input;
-   else content='<div class="speech-primary">'+btn('live-mic','',ic('Mic',21)+'Spanisch sprechen','btn primary')+
+   else content='<div class="speech-primary">'+btn('live-mic','',ic('Mic',21)+(t.language==='de'?'Deutsch':'Spanisch')+' sprechen','btn primary')+
      btn('live-keyboard','',ic('Keyboard',18)+'Tippen','btn secondary')+'</div>';
-   const extras=txt&&!ui.s.prefs.quiet?btn('live-mic','',ic('Mic',16)+(t.dictated?'Neu aufnehmen':'Sprechen'),'chat-help'):'';
-   content+='<div class="chat-bottom">'+(extras||'<span class="chat-counter">'+(t.spoken?t.spoken+' gesprochen':'')+'</span>')+
-    btn('live-done','',ic('CircleCheck',16)+'Beenden','chat-help')+'</div>';
+   if(!ui.s.prefs.quiet){
+     if(txt)extras+=btn('live-mic','',ic('Mic',16)+(t.dictated?'Neu aufnehmen':'Sprechen'),'chat-help');
+     if(!t.draft&&ui.s.prefs.autoplay)extras+=btn('live-auto','',ic('AudioWaveform',16)+'Freisprechen','chat-help');
+     if(!t.draft&&route==='whisper')extras+=btn('live-lang','',ic('Languages',16)+(t.language==='de'?'ES':'DE'),'chat-help',t.language==='de'?'Auf Spanisch antworten':'Eine Frage auf Deutsch stellen');
+   }
  }
+ if(t.handsFree&&['playing','recording','askingMic','recognizing'].includes(t.phase))extras=btn('live-pause','',ic('Pause',16)+'Pause','chat-help');
+ if(t.phase==='recording'&&!t.handsFree)extras='<span class="chat-counter">Pause zum Prüfen</span>';
+ if(t.items.length)content+='<div class="chat-bottom">'+(extras||'<span class="chat-counter">'+(t.spoken?t.spoken+' gesprochen':'')+'</span>')+
+   btn('live-done','',ic('CircleCheck',16)+'Beenden','chat-help')+'</div>';
  foot.innerHTML=(t.error?'<p class="chat-error" role="alert">'+e(t.error)+'</p>':'')+content;
 }
 function award(t,spoken){
@@ -192,10 +257,14 @@ function errorText(err){
  const map={offline:'Der PC ist gerade nicht erreichbar. Starte den Dilo-Tutor und prüfe das Internet.',
     busy_or_offline:'Der PC ist gerade belegt oder offline. Probiere es gleich noch einmal.',
     expired:'Die Sitzung ist abgelaufen. Prüfe, ob dein PC noch läuft.',
-    failed:'Unsloth konnte keine Antwort erzeugen. Versuche es mit einem kürzeren Satz.',
+    codex_login:'Öffne Codex am PC und melde dich mit ChatGPT an.',
+    codex_missing:'Codex wurde am PC nicht gefunden. Starte den Tutor nach der Anmeldung in Codex neu.',
+    codex_limit:'Dein Codex-Kontingent ist aufgebraucht. Du kannst im KI-Livechat ein lokales Modell auswählen.',
+    codex_timeout:'Die Antwort von Codex dauert zu lange. Versuche es erneut oder wähle ein lokales Modell.',
+    failed:'Die KI konnte keine Antwort erzeugen. Versuche es mit einem kürzeren Satz.',
     timeout:'Der PC braucht länger als erwartet. Du kannst es erneut versuchen.',
     sign_in:'Bitte melde dich erneut in Dilo an.'};
- return map[err.message]||'Die Verbindung zum PC wurde unterbrochen. Versuche es noch einmal.';
+ return map[err.message]||(err.message.startsWith('codex_')?'Codex konnte nicht antworten. Prüfe die Anmeldung am PC oder wähle ein lokales Modell.':'Die Verbindung zum PC wurde unterbrochen. Versuche es noch einmal.');
 }
 async function request(sentence){
  const t=active;if(!t||t.phase!=='idle')return;
@@ -204,81 +273,89 @@ async function request(sentence){
  const ctrl=t.controller=new AbortController();
  const messages=sentence?[...t.items.map(r=>r.es),sentence].slice(-14):[];
  drawFoot();drawFeed();
+ let reply=null;
  const notify=phase=>{
-   if(active===t&&D.$('#live-wait'))D.$('#live-wait').textContent=phase==='thinking'?(t.model!=='pc'&&!t.items.length?'Unsloth bereitet das Gespräch vor …':'Unsloth antwortet …'):phase==='waiting'?'Dein PC übernimmt …':'Verbinde erneut …';
+   if(active===t&&D.$('#live-wait'))D.$('#live-wait').textContent=phase==='thinking'?(t.model==='codex'?'Codex antwortet …':'Unsloth antwortet …'):phase==='waiting'?'Dein PC übernimmt …':'Verbinde erneut …';
  };
  try{
-   const row=await D.talk.request({scene:t.scene,level:t.level,model:t.model,messages,words:t.words,voice:true},ctrl.signal,notify);
+   const row=await D.talk.request({scene:t.scene,level:t.level,model:t.model,codexOK:t.model==='codex',messages,words:t.words,voice:!ui.s.prefs.quiet},ctrl.signal,notify);
    if(active!==t||ctrl.signal.aborted)return;
+   if(row.model==='codex')D.$('#live-model-info').innerHTML=ic('AudioWaveform',17)+'Codex · ChatGPT';
    if(['schnell','gross'].includes(row.model))D.$('#live-model-info').innerHTML=ic('AudioWaveform',17)+'Unsloth · '+(row.model==='schnell'?'Qwen3.5 9B':'Qwen4 35B');
-   if(row.audio){
-     const bytes=Uint8Array.from(atob(row.audio),x=>x.charCodeAt(0));
-     row.url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));delete row.audio;
+   for(const [key,name] of [['audio','url'],['tipAudio','correction']]){
+     if(!row[key])continue;
+     const bytes=Uint8Array.from(atob(row[key]),x=>x.charCodeAt(0));
+     row[name]=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));delete row[key];
    }
    if(sentence){
      t.items.push({mine:true,es:sentence,spoke:t.dictated});
      award(t,t.dictated);
    }
    t.items.push(row);t.draft='';t.dictated=false;
-   read(row,null,false,true);
+   reply=row;t.language='es';
  }catch(err){
    if(active!==t)return;
+   t.handsFree=false;
    if(!ctrl.signal.aborted)t.error=errorText(err);
  }finally{
    if(active===t){
      t.pending='';t.controller=null;t.phase='idle';t.began=performance.now();
-     drawFoot();drawFeed();
+     drawFoot();drawFeed();if(reply)playTurn(t,reply);
    }
  }
 }
 function cancelMic(){
- if(!active)return;
- active.micVersion++;D.talk.reset();cancelAnimationFrame(refreshId);
- active.phase='idle';drawFoot();
+ const t=active;if(!t)return;
+ t.handsFree=false;t.micVersion++;t.controller?.abort();t.controller=null;
+ D.mic.cancel();cancelAnimationFrame(refreshId);silence();t.phase='idle';drawFoot();
 }
 async function mic(){
- const t=active;if(!t||t.phase!=='idle')return;
+ const t=active;if(!t||t.phase!=='idle'||document.hidden||ui.s.prefs.quiet)return;
  silence();const v=++t.micVersion;
- t.error='';
+ t.error='';t.route=D.mic.path();
+ function failed(err){
+   if(active!==t||t.micVersion!==v)return;
+   cancelMic();t.error=D.mic.explanation(err);drawFoot();
+ }
  try{
-   if(!D.speech.ready){
-     t.phase='loading';drawFoot();
-     const ready=await D.pack.prepareSpeech();
-     if(active!==t||t.micVersion!==v)return;
-     if(!ready)throw Error('load');
-   }
+   if(t.language==='de'&&t.route!=='whisper')throw Error('language');
    t.phase='askingMic';drawFoot();
-   if(!await D.talk.begin(stopMic)||active!==t||t.micVersion!==v)return;
-   t.phase='recording';drawFoot();
+   if(!await D.mic.open(stopMic,failed,{pause:1.55})||active!==t||t.micVersion!==v)return;
+   t.phase='recording';drawFoot();D.mic.warm(t.route);
    function step(){
      if(active!==t||t.phase!=='recording')return;
-     const m=D.talk.meter();
-     if(m){D.$('.mic-in-progress meter').value=m.level;D.$('.mic-time').textContent=D.clock(m.ms)}
+     const m=D.mic.meter();
+     if(m){
+       D.$('.mic-in-progress meter').value=m.level;
+       D.$('.mic-time').textContent=D.clock(m.ms);
+       if(m.speech)D.$('#mic-message').textContent=t.handsFree?'Sprechpause sendet':'Sprich in Ruhe';
+     }
      refreshId=requestAnimationFrame(step);
    }
    step();
- }catch(err){
-   if(active!==t||t.micVersion!==v)return;
-   t.phase='idle';t.mode='text';
-   t.error=err.name==='NotAllowedError'?'Das Mikrofon ist gesperrt. Erlaube in den Website-Einstellungen den Zugriff oder tippe deine Antwort.':'Das Mikrofon oder die lokale Erkennung ist noch nicht verfügbar. Lade den Offlinekurs oder tippe deine Antwort.';
-   drawFoot();
- }
+ }catch(err){failed(err)}
 }
 async function stopMic(){
  const t=active;if(!t||t.phase!=='recording')return;
  const ver=t.micVersion;cancelAnimationFrame(refreshId);
  t.phase='recognizing';drawFoot();
+ const ctrl=t.controller=new AbortController();
  try{
-   const result=await D.talk.end();
+   const pcm=D.mic.take();
+   const result=await D.mic.recognize(pcm,t.route,ctrl.signal,true,t.language);
+   if(active!==t||t.micVersion!==ver||ctrl.signal.aborted)return;
+   t.dictated=true;t.draft=result.text.slice(0,275);t.mode='mic';t.route=result.engine;
+   if(t.draft.includes('…')||result.text.length>275){
+     t.handsFree=false;t.error='Ich habe nicht alles verstanden. Bitte prüfe den Text vor dem Senden.';
+   }
+ }catch(err){
    if(active!==t||t.micVersion!==ver)return;
-   if(!result)throw Error('quiet');
-   t.dictated=true;t.draft=result.slice(0,275);t.mode='mic';
- }catch{
-   if(active!==t||t.micVersion!==ver)return;
-   t.error='Ich habe dich nicht sicher verstanden. Sprich etwas näher am Mikrofon oder nutze die Tastatur.';
- }finally{
-   if(active===t&&t.micVersion===ver){t.phase='idle';drawFoot();D.$('#chat-feed').scrollTop=D.$('#chat-feed').scrollHeight}
+   t.handsFree=false;t.error=D.mic.explanation(err);
  }
+ if(active!==t||t.micVersion!==ver)return;
+ t.phase='idle';t.controller=null;
+ if(t.handsFree&&t.draft&&!document.hidden)return request(t.draft);
+ drawFoot();D.$('#chat-feed').scrollTop=D.$('#chat-feed').scrollHeight;
 }
 function done(){
  if(!active)return;
@@ -296,18 +373,27 @@ async function handle(a,v,el){
  if(a==='live-level'){level=v;pick(selected);return}
  if(a==='live-check'){await check();return}
  if(a==='live-script'){D.sceneModal(v);return}
- if(a==='live-start'){if(available())launch();return}
+ if(a==='live-start'){if(available()&&!status.busy&&(model!=='codex'||cap('codex')))launch();return}
  if(!active)return;
  const t=active;
  if(a==='live-send'&&t.draft.trim())return request(t.draft.trim().slice(0,275));
  if(a==='live-retry')return request('');
  if(a==='live-keyboard'){t.mode='text';drawFoot();D.$('#live-input')?.focus();return}
- if(a==='live-mic')return mic();
+ if(a==='live-lang'){t.language=t.language==='es'?'de':'es';drawFoot();return}
+ if(a==='live-mic'){t.handsFree=false;return mic()}
+ if(a==='live-auto'){t.handsFree=true;return mic()}
+ if(a==='live-skip'){cancelMic();t.handsFree=true;return mic()}
+ if(a==='live-pause'){t.handsFree=false;if(t.phase==='busy')drawFoot();else cancelMic();return}
  if(a==='live-stop')return stopMic();
  if(a==='live-cancelmic')return cancelMic();
  if(a==='live-cancel'){t.controller?.abort();return}
  if(a==='live-done')return done();
- if(a==='live-read'||a==='live-slow'){if(t.phase==='idle')read(t.items[+v],el,a==='live-slow');return}
+ if(a==='live-correction'){
+   if(['playing','recording','askingMic'].includes(t.phase))cancelMic();
+   if(t.phase==='idle'&&t.items[+v]?.correction){silence();device.play(t.items[+v].correction,el,ui.s.prefs.speed)}
+   return;
+ }
+ if(a==='live-read'||a==='live-slow'){if(['playing','recording','askingMic'].includes(t.phase))cancelMic();if(t.phase==='idle')read(t.items[+v],el,a==='live-slow');return}
  if(a==='live-reveal'){
    const [id,which]=v.split('-'),key=which==='de'?'translation':'hint';
    const row=t.items[+id];if(!row)return;
@@ -324,5 +410,5 @@ document.addEventListener('keydown',ev=>{
  if(!active||ev.target.id!=='live-input'||ev.key!=='Enter'||ev.shiftKey||ev.isComposing)return;
  ev.preventDefault();D.$('[data-act="live-send"]')?.click();
 });
-D.live={card,sceneButton,next,start,handle,onClose};
+D.live={card,sceneButton,next,start,handle,onClose,check,get whisper(){return cap('whisper')}};
 })(Dilo);
