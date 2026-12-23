@@ -8,7 +8,7 @@
     "build": "node tools/pack.cjs && node tools/mobile.cjs",
     "offline": "node tools/pack.cjs",
     "web": "node tools/mobile.cjs && npm --prefix site run build",
-    "test": "node checks/engine.cjs && node checks/merge.cjs && node tools/tutor-course.cjs --check",
+    "test": "node checks/engine.cjs && node checks/sounds.cjs && node checks/merge.cjs && node tools/tutor-course.cjs --check",
     "test:offline": "node checks/standalone.cjs && node checks/full.cjs && node checks/persistence.cjs && node checks/mic.cjs && node checks/echo.cjs && node checks/speech-web.cjs",
     "test:site": "node checks/site.cjs && node checks/site-sync.cjs && node checks/site-install.cjs && node checks/site-layout.cjs"
   },

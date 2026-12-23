@@ -8,6 +8,7 @@ licenses/DM-Sans-OFL.txt text eol=crlf
 *.webp binary
 *.woff2 binary
 *.mp3 binary
+*.bin binary
 *.png binary
 app/offline/vosk.js binary
 app/voices.js -diff
