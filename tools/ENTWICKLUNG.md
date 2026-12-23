@@ -27,8 +27,11 @@ Wenn Norman den Ordner verbunden hat, liegen die Dateien unter `Lernstand/`. Fü
 | `tools/mobile.cjs` | Packt die Web-App aus `app/` und `mobile/` in `site/public/` |
 | [`site/`](../site/README.md) | Anmeldung, D1-Datenbank, Revisionskontrolle und verschlüsselte Vermittlung der Gespräche |
 | `tutor/` | Windows-Fenster, ausgehende Verbindung zur Site, lokales Unsloth Studio, Rollenspiele und Piper |
+| `tools/tutor-course.cjs` | Erstellt `tutor/course.json` aus den festen Kursdaten. Das Windows-Fenster braucht dadurch keine Node.js-Installation. |
 
 Für vorhandene Lektionen und Szenen stabile Kennungen und die Reihenfolge der Karten innerhalb einer Lektion beibehalten. Offene Runden verwenden diese Kennungen und gespeicherte Aufgabentypen. Jede Lektion hat sechs Karten und zwei Gesprächsantworten. Beim Anlegen neuer Kapitel die Kapitelgrenzen in der Validierung und in den Ansichten mitprüfen. Varianten einer Szene haben gleich viele Antworten.
+
+Nach Änderungen an den Lektionen `node tools/tutor-course.cjs` ausführen und die aktualisierte Kursreferenz zusammen mit den Quellen einchecken. `npm test` erkennt Abweichungen. Die Referenz enthält die 192 Redewendungen und ihre Übersetzungen, die Grammatikregeln, die Rollen sowie die Grundpreise der ersten Szenenvariante. Der Tutor formuliert die Dialoge frei. Für bekannte Wendungen zieht er zum Übersetzen den Kurs heran. In den Szenen mit Eintrittskarten und Gruppenmenü multipliziert der PC die angegebene Anzahl mit dem jeweiligen Einzelpreis. Bei mehrdeutigen Angaben kann eine Rückfrage nötig sein.
 
 ## Erstellen und prüfen
 
@@ -83,7 +86,10 @@ Die Produktionsanmeldung ist an das Windows-Profil und die private Website gebun
 
 ```powershell
 $py = "$env:USERPROFILE\.unsloth\studio\unsloth_studio\Scripts\python.exe"
+& $py -B checks/tutor-course.py
 ```
+
+Diese Prüfung läuft ohne Modell und Netzwerk. Sie deckt unter anderem Mengenangaben von 1 bis 100 als Ziffern und Wörter, geänderte Buchungen, Einzel- und Gesamtpreise sowie die Zuordnung der Kursrollen ab.
 
 Für den isolierten Test `& $py -B tutor/access.py --probe` mit einem frei erfundenen Testwert von mindestens 17 Zeichen verwenden. Nur den ausgegebenen Vergleichswert für diesen Test in `site/.dev.vars` als `DILO_BRIDGE_SHA256=…` speichern und den lokalen Testserver neu starten. `& $py -B checks/tutor-window.py` testet die gesamte Strecke mit synthetischer Sprache, beiden echten Modellen, dem Wechsel vom Handy und dem Schließen des Tutors. `checks/live-site.py --production` ist ein separater Verbindungstest für die tatsächliche private Website bei geschlossenem Tutor. Er sendet keine Gesprächsdaten.
 
