@@ -42,11 +42,29 @@ Ohne PC, in der Einzeldatei oder mit **Nur in diesem Browser** kannst du die 379
 ## Der KI-Tutor am PC
 
 1. Starte [Dilo Tutor starten.cmd](Dilo%20Tutor%20starten.cmd) im Spanisch-Ordner auf deinem Windows-PC per Doppelklick. Warte, bis das kleine Fenster **Bereit** meldet. Lass es geöffnet. Du brauchst kein Browserfenster am PC.
-2. Öffne auf dem Handy oder PC **KI-Livechat**. Wähle **Meine Lektion**, **Freies Gespräch** oder eine der 17 Reisesituationen. **Ganz einfach** ist für den Einstieg gedacht. Du kannst nach einer Lektion direkt auf **Lektion mit KI vertiefen** tippen.
-3. Wähle **Freisprechen** und tippe auf **Gespräch starten**. Hör dir die erste Frage an. Nach der Wiedergabe öffnet sich das Mikrofon. Antworte auf Spanisch, sobald **Ich höre zu** erscheint. Eine Sprechpause von etwa anderthalb Sekunden beendet die Aufnahme und sendet den erkannten Satz. Die nächste Antwort wird vorgelesen. **Pause** unterbricht das Freisprechen. **Beenden** schließt den Dialog. Dilo braucht dafür die Einstellungen **Automatisch vorspielen** an und **Leise üben** aus.
-4. Für mehr Kontrolle wähle **Vor Senden prüfen**. **Spanisch sprechen** startet eine Aufnahme. Prüfe den erkannten Satz und sende ihn ab oder nimm ihn erneut auf. Mit **DE** stellst du bei verbundenem Whisper eine Frage auf Deutsch. Prüfe sie vor dem Senden. Danach ist Spanisch wieder eingestellt. Über **Tippen** geht es auch ohne Ton.
-5. Mit **Deutsch** siehst du die Übersetzung. **Beispiel** hilft beim Antworten, die Schildkröte spielt langsamer ab. Bei erkannten Fehlern bekommst du eine bessere Formulierung. Kurze Korrekturen kannst du noch einmal anhören. Beim Freisprechen spielt Dilo verfügbare gesprochene Korrekturen vor der Antwort ab.
-6. Unter **Fortschritt** zeigt **KI-Livechat** die Zahl deiner Antworten. Gesprochene Beiträge zählen zusätzlich unter **Gesprochen**. Freie Antworten bekommen keine automatischen Fehlerpunkte. Die KI kann sich beim Hören, bei der Grammatik oder beim Übersetzen irren.
+2. Öffne am Handy oder PC **KI-Livechat**. Wähle für den Anfang **Meine Minirunde**, **Ganz einfach**, **Erst nachsprechen** und **Freisprechen**. Fürs Freisprechen brauchst du **Automatisch vorspielen** an und **Leise üben** aus. Stell die Worterkennung auf **Automatisch**.
+3. Tippe auf **Gespräch starten**. Wenn **Ich höre zu** erscheint, antworte auf Spanisch. Nach einer kurzen Sprechpause geht der Satz an den PC. Bei **Whisper am PC · ES + DE** kannst du zwischendurch ganz normal auf Deutsch fragen. Eine Aufnahme dauert höchstens 15 Sekunden.
+4. Eine Korrektur hörst du zuerst auf Deutsch und dann als spanisches Vorbild. Bei *Tengo una reserva en nombre de Ana* hörst du zunächst *a nombre de Ana*. Sag den Teil nach, dann den ganzen Satz *Tengo una reserva a nombre de Ana*. Du darfst auch direkt den ganzen Satz sagen. Die Kellnerin setzt anschließend das Gespräch fort.
+5. Hört Dilo ein Wort auffällig, kannst du es beim Freisprechen direkt nachsprechen. Die nächste Antwort wartet auf dich. Mit **Weiter** überspringst du die Wiederholung. **Aufnahmen vergleichen** öffnet die Detailansicht. Mit **Falsch verstanden?** lässt sich der letzte erkannte Satz berichtigen.
+6. Nach fünf Gesprächsschritten endet die Minirunde mit einem Rückblick. Hör dir die korrigierten Stellen noch einmal an. Mit **Ohne Hilfe wiederholen** probierst du die Situation erneut. **Weiterreden** lässt das Gespräch offen.
+
+<p><img src="tools/Sprachcoach.png" width="270" alt="Beim Reservieren markiert Dilo das a und lässt zuerst nur die Wendung nachsprechen."> <img src="tools/Wortpause.png" width="270" alt="Im Café unterbricht Dilo kurz, spricht leche vor und öffnet das Mikrofon für einen neuen Versuch."></p>
+
+### Was du zwischendurch sagen kannst
+
+| Deine Frage oder Bitte | Was passiert |
+| --- | --- |
+| „Was heißt das?“ oder „Noch mal langsam.“ | Du hörst die Übersetzung oder das spanische Beispiel in geringerem Tempo. |
+| „Wie sage ich, ich hätte gern eine Flasche Wasser?“ | Dilo gibt dir eine spanische Formulierung, die du direkt benutzen kannst. |
+| „Warum a und nicht en nombre de?“ | Du bekommst eine kurze Erklärung und kannst an der Stelle weitermachen. |
+| „Den ganzen Satz bitte.“ oder „Weiter.“ | Du hörst beim Nachsprechen den ganzen Satz oder überspringst die Stelle. |
+| „Wie war ich?“ | Dilo greift eine Korrektur auf, falls es eine gab, und bleibt bei deiner Situation. |
+| „Etwas einfacher.“ oder „Lass uns ins Café gehen.“ | Du passt die Stufe an oder wechselst im Gespräch die Situation. |
+| „Pause.“ oder „Stopp.“ | Das Mikrofon bleibt zu oder die Runde endet. Du kannst jederzeit auch auf **Pause** oder **Beenden** tippen. |
+
+Bei **Im Gespräch weiter** hörst du die Korrektur direkt vor der Antwort. Mit **Vor Senden prüfen** entscheidest du bei jeder Aufnahme, ob du den erkannten Satz ändern, neu aufnehmen oder senden möchtest. Über **Tippen** geht es ohne Mikrofon. Zum gezielten Üben gibt es **Zahlen von 1 bis 10**, **Meine Lektion**, **Freies Gespräch** und 17 Reisesituationen.
+
+Unter **Fortschritt** zählen auch deine spanischen Sprechversuche. Eine Rückfrage auf Deutsch, das Berichtigen eines falsch erkannten Satzes oder das gezielte Wiederholen eines einzelnen Lauts geben keine zusätzliche Antwort. Die Minirunde zählt jeden abgeschlossenen Gesprächsschritt einmal. In der nächsten Runde kann Dilo ein zuletzt offenes Thema wiederholen. Die [Hinweise zum Sprachcoach](tools/LIVECHAT.md) erklären die Grenzen und die Beispiele.
 
 Im Tutorfenster wählst du **Schnell · Qwen3.5 9B** oder **Groß · Qwen4 35B**. Dilo merkt sich die letzte erfolgreiche Auswahl am PC. Auf dem Handy kannst du unter **KI-Modell** für dein Gespräch ein anderes Modell auswählen. Mit **Wie am PC** verwendest du wieder die PC-Voreinstellung. Das Laden beim Wechsel kann einen Moment dauern.
 
@@ -60,9 +78,9 @@ Der Livechat braucht Internet und einen eingeschalteten PC. Das Handy kann unter
 
 Die Lektionen und die geführten Dialoge haben vorbereitete Beispiele. Die KI erzeugt die Antworten im Livechat. Standardmäßig läuft dafür eines der beiden Unsloth-Modelle auf deinem Windows-PC. Dilo braucht dafür keinen OpenAI-API-Schlüssel. Der optionale Codex-Modus sendet Text über deine ChatGPT-Anmeldung. Deine Audiodaten gehen bei keiner Modellauswahl an Codex.
 
-Die Web-App schickt bei **Whisper** pro Aufnahme höchstens 15 Sekunden Ton verschlüsselt über die private Website zum PC. Whisper Small erkennt dort Sätze. Die zusätzlichen Lautmodelle arbeiten auf demselben PC. Bei der Wiederholung eines Einzelworts prüfen sie direkt die Aufnahme. Bei der Browser-Erkennung wird der Ton direkt im Browser verarbeitet. Im Livechat gehen die erkannten oder eingegebenen Sätze mit dem Gesprächskontext anschließend verschlüsselt zum PC. Piper erzeugt dort die spanische Stimme.
+Die Web-App schickt bei **Whisper** pro Aufnahme höchstens 15 Sekunden Ton verschlüsselt über die private Website zum PC. Whisper Small erkennt dort Sätze. Die zusätzlichen Lautmodelle arbeiten auf demselben PC. Bei der Wiederholung eines Einzelworts prüfen sie direkt die Aufnahme. Bei der Browser-Erkennung wird der Ton direkt im Browser verarbeitet. Im Livechat gehen die erkannten oder eingegebenen Sätze mit dem Gesprächskontext anschließend verschlüsselt zum PC. Piper erzeugt dort die spanische Stimme und die deutschen Erklärungen.
 
-Die Website vermittelt die verschlüsselten Aufträge. Sie werden bei Abholung aus dem Postfach entfernt. Nach einem Verbindungsabbruch kann ein abgelaufener verschlüsselter Auftrag bis zum nächsten Kontakt im Postfach bleiben. Dilo speichert in der Lerndatenbank nur Übungsdaten, offene Aufgaben und Statistik. Beim Schließen verwirft die App den Dialog.
+Die Website vermittelt die verschlüsselten Aufträge. Sie werden bei Abholung aus dem Postfach entfernt. Nach einem Verbindungsabbruch kann ein abgelaufener verschlüsselter Auftrag bis zum nächsten Kontakt im Postfach bleiben. Dilo speichert in der Lerndatenbank nur Übungsdaten, offene Aufgaben und Statistik. Zum Rückblick speichert Dilo im Lernstand nur die Art der Aufgabe und ob du die Stelle verbessert hast. Beim Schließen verwirft die App den Dialog.
 
 ## Wenn du schon mit Dilo.html geübt hast
 

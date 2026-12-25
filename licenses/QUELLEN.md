@@ -13,6 +13,12 @@ Die 379 isolierten Hörbeispiele im MP3-Paket `app/offline/palabras.bin` wurden 
 
 Die 46 zusätzlichen, langsam gesprochenen Beispiele in `app/offline/despacio.bin` wurden mit einer für Dilo erstellten synthetischen Stimme in OpenAI Sound (AudioGen) auf Spanisch erzeugt. Die Beispiele wurden aus der Aufnahme geschnitten, in der Lautstärke angeglichen und mit FFmpeg über PyAV als MP3 kodiert. Das Stimmenprofil und die Originalaufnahme sind privat und gehören nicht zum Kursdownload.
 
+## Deutscher Sprachcoach und lokale Erkennung
+
+Für kurze deutsche Hinweise und fünf feste Ansagen in `mobile/prompts/` wird die Stimme **Thorsten medium** verwendet. Laut [Modellkarte](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD) steht der zugrunde liegende deutsche Sprachdatensatz unter [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Die Ansagen sind mit Piper erzeugte neue Texte. Die Stimme selbst wird separat auf dem PC installiert.
+
+Die lokale Erkennung nutzt [Whisper](https://github.com/openai/whisper) und [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Die optionale GPU-Version stammt aus der [Windows-Freigabe b5907](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907). Dilo lädt die Laufzeit bei der Einrichtung separat. Das Repository und der Kurs enthalten weder die PC-Modelle noch die CUDA-Bibliotheken.
+
 ## Optionale Lautprüfung am PC
 
 Die folgenden Modelle und Bibliotheken werden getrennt für das Windows-Profil eingerichtet. Sie sind weder in der HTML-Datei noch in der Web-App enthalten.

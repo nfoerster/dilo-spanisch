@@ -47,6 +47,11 @@ const path=require('node:path');
   await installAudio(p);
   assert.equal(await p.evaluate(()=>Dilo.mic.path()),'browser');
   await p.evaluate(()=>Dilo.begin('cards:offlinecheck',{ids:['agua-1'],format:'flash'}));
+  // The preceding mobile session may have synced quiet mode to this new offline profile.
+  if(await p.evaluate(()=>Dilo.ui.s.prefs.quiet)){
+    assert.equal(await p.locator('[data-act=mic]').count(),0);
+    await click(p,'quiet');
+  }
   await set(p,'Agua sin gas.');await click(p,'mic');
   await p.waitForSelector('.speech-result.positive');
   assert.match(await p.locator('.speech-result').innerText(),/Browser/);

@@ -14,18 +14,23 @@ parser.add_argument("--production",action="store_true",required=True,
 parser.parse_args()
 t=Bridge(lambda *args:None)
 t.auth=access.read_from()
-t.caps=["whisper","phones","codex"]
+t.caps=["whisper","phones","codex","coach"]
 expected_assets={
     "/lernen/":b'microphone.js',
     "/lernen/microphone.js":b'Mikrofon testen',
-    "/lernen/live.js":b'Freisprechen',
-    "/lernen/talk.js":b'DILO1',
+    "/lernen/live.js":b'Erst nachsprechen',
+    "/lernen/coach.js":b'word-interlude',
+    "/lernen/talk.js":b'DILO2',
+    "/lernen/merge.js":b'updatedRounds',
     "/lernen/practice.js":b'grade-auto',
     "/lernen/pronunciation.js":b'Wort sprechen',
     "/lernen/sounds.js":b'function inspect',
     "/lernen/word-index.js":b'"leche":',
     "/lernen/preview.js":b'Mitsprechen',
 }
+cue_root=Path(__file__).resolve().parents[1]/"mobile"/"prompts"
+for cue in ("listen","again","uncertain","ok","later"):
+    expected_assets["/lernen/prompts/"+cue+".mp3"]=(cue_root/(cue+".mp3")).read_bytes()
 def check(path,authorized):
     headers={"OAI-Sites-Authorization":"Bearer "+t.auth["site"]} if authorized else {}
     req=urllib.request.Request(access.SITE+path,headers=headers)

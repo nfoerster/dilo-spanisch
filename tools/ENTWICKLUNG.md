@@ -30,6 +30,9 @@ Wenn Norman den Ordner verbunden hat, liegen die Dateien unter `Lernstand/`. Fü
 | `tools/mobile.cjs` | Packt die Web-App aus `app/` und `mobile/` in `site/public/` |
 | [`site/`](../site/README.md) | Anmeldung, D1-Datenbank, Revisionskontrolle und verschlüsselte Vermittlung der Gespräche |
 | `tutor/` | Windows-Fenster, ausgehende Verbindung zur Site, lokales Unsloth Studio, Whisper, Lautmodelle, optionaler Codex-Chat und Piper |
+| `mobile/live.js`, `mobile/coach.js`, `mobile/talk.js` | Gesprächsfenster, flüchtige Übungen, Rückblick und Transport einzelner Beiträge |
+| `tutor/coaching.py`, `conversation.py`, `intent.py`, `roleplay.py` | Sprachbefehle, Gesprächsrollen, Zwischenfragen und Wiederholung der letzten Äußerung |
+| `tutor/repairs.py`, `hearing.py`, `transcribe.py` | Prüfung der Wortwahl, Lautvergleich bei leicht verwechselbaren Ausdrücken und Whisper auf GPU oder CPU |
 | `tools/tutor-course.cjs` | Erstellt `tutor/course.json` aus den festen Kursdaten. Das Windows-Fenster braucht dadurch keine Node.js-Installation. |
 
 Für vorhandene Lektionen und Szenen stabile Kennungen und die Reihenfolge der Karten innerhalb einer Lektion beibehalten. Offene Runden verwenden diese Kennungen und gespeicherte Aufgabentypen. Jede Lektion hat sechs Karten und zwei Gesprächsantworten. Beim Anlegen neuer Kapitel die Kapitelgrenzen in der Validierung und in den Ansichten mitprüfen. Neue Dialoge verwenden immer die erste Fassung. Die anderen Texte bleiben erhalten, bis auch ältere gespeicherte Runden beendet sind.
@@ -82,17 +85,20 @@ In einer zweiten Konsole `npm run test:site` ausführen. Das prüft zwei getrenn
 Auf dem eingerichteten PC genügt der Doppelklick auf `Dilo Tutor starten.cmd`. Die folgenden Schritte sind für die Wiederherstellung gedacht. Benötigt werden Unsloth Studio für Windows mit seiner Python-Umgebung, der zugehörige CUDA-Build von llama.cpp sowie für eine neue Installation `uv` und `curl.exe`. Die Sprachpakete und die Stimme liegen unter `%LOCALAPPDATA%\Dilo\stimme`. Sie werden separat geladen.
 
 - `.\tutor\setup.ps1 -Schnell` prüft die Stimme und die Prüfsumme des kleinen Modells, ohne etwas zu installieren. Es prüft außerdem, ob Studio beide Dateien des großen Modells kennt.
-- `.\tutor\setup.ps1 -Install` richtet die Stimme ein. Mit zusätzlichem `-Schnell` lädt es bei Bedarf den Unsloth-Download Qwen3.5 9B (6,74 GB). Vorhandene abweichende Dateien bleiben unangetastet.
+- `.\tutor\setup.ps1 -Install` richtet die spanische und die deutsche Stimme ein. Auf einem vorhandenen PC ergänzt `.\tutor\setup.ps1 -Deutsch` nur die deutsche Stimme. Mit zusätzlichem `-Schnell` lädt es bei Bedarf den Unsloth-Download Qwen3.5 9B (6,74 GB). Vorhandene abweichende Dateien bleiben unangetastet.
 - Für Qwen4 35B müssen `Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf` und der zweite Teil im selben von Studio registrierten Ordner liegen. Optional lässt sich der Ordner mit `DILO_MODELLORDNER` angeben. Die Inferenz lauscht nur auf der Loopback-Adresse. Nach zehn ungenutzten Minuten wird das Modell entladen.
 
 - Für Whisper Small die bereits vorhandenen Laufzeitdateien von whisper.cpp, das mehrsprachige Modell `ggml-small-q5_1.bin` und beide Lizenzdateien in einem Ordner bereitstellen. `.\tutor\install-whisper.ps1 -Quelle 'Pfad zum Whisper-Ordner'` prüft die Dateinamen und SHA-256-Werte und kopiert nur die benötigten Dateien nach `%LOCALAPPDATA%\Dilo\whisper`. Der Browser verarbeitet weiter offline Spanisch, wenn Whisper fehlt.
+- Für einen Windows-PC mit kompatibler NVIDIA-Karte ist `.\tutor\install-whisper-gpu.ps1 -Install` optional. Der Download umfasst rund 736 MB. Der Aufruf ohne Parameter prüft die installierten Dateien. Whisper verwendet weiter dasselbe mehrsprachige Modell. Meldet die GPU-Laufzeit einen Fehler, wechselt Dilo für das laufende Tutorfenster auf die CPU.
 - Für den optionalen Codex-Chat Codex für Windows installieren und über das ChatGPT-Konto anmelden. `tutor/codex_chat.py` startet den App Server per Standardeingabe und -ausgabe mit erzwungener ChatGPT-Anmeldung. Jede Anfrage verwendet einen temporären Thread ohne Tools. Bei fehlender Funktion bricht der Modus ab. Es gibt keinen Wechsel zu einem API-Schlüssel. Die PC-Vorgabe bleibt ein lokales Modell.
 
 ### Ablauf einer Sprachübung
 
 `app/microphone.js` nimmt mit der vom Gerät gewählten Abtastrate auf und prüft in 20-ms-Fenstern, ob der Nutzer spricht. Ein AudioWorklet oder als Ersatz ein ScriptProcessor liefert die Samples. Die Aufnahme endet nach einer Sprechpause, spätestens nach 15 Sekunden. Die Audiodaten für die Erkennung sind mono, 16 kHz, vorzeichenbehaftet mit 16 Bit. Bei einem Abbruch werden die Tonspur und der Audiokontext geschlossen. Bevor die Aufnahme beginnt, muss die Wiedergabe beendet sein.
 
-Der PC meldet zusätzlich zum öffentlichen Sitzungsschlüssel die verfügbaren Funktionen. Das optionale Suffix in der bestehenden Spalte `pub` wird vor der Auslieferung wieder abgetrennt. So bleiben alte Clients und die bisherige Datenbank gültig. Ein verschlüsselter Sprachauftrag enthält das Kennzeichen `DILO1`, die Länge der JSON-Metadaten als 32-Bit-Zahl in Little-Endian, die Metadaten und maximal 480.000 PCM-Bytes. Der Desktop prüft vor der Übergabe an Whisper die Datenlänge und das Signal. Er verwendet nur Standardeingabe und -ausgabe. Der erkannte Text wird als eigene verschlüsselte Antwort zurückgeschickt. Erst das Browserfenster entscheidet über Wortvergleich, erneutes Aufnehmen oder Versenden an das gewählte Chatmodell. Codex erhält reine Textdaten.
+Der PC meldet zusätzlich zum öffentlichen Sitzungsschlüssel die verfügbaren Funktionen. Das optionale Suffix in der bestehenden Spalte `pub` wird vor der Auslieferung wieder abgetrennt. So bleiben alte Clients und die bisherige Datenbank gültig. Ein verschlüsselter Sprachauftrag enthält das Kennzeichen `DILO1` für die Erkennung oder `DILO2` für eine gesprochene Antwort mit Gesprächskontext, die Länge der JSON-Metadaten als 32-Bit-Zahl in Little-Endian, die Metadaten und maximal 480.000 PCM-Bytes. Der Desktop prüft vor der Übergabe an Whisper die Datenlänge und das Signal. Er verwendet nur Standardeingabe und -ausgabe. Bei `DILO1` kommt die Erkennung zur Prüfung zurück. Bei `DILO2` und gemeldeter Funktion `coach` erfolgen Erkennung und Antwort im selben Auftrag. Der Client kann den erkannten Satz nachträglich ersetzen. Einzelwortversuche aktualisieren die Szene nicht. Codex erhält reine Textdaten.
+
+Die Gesprächshistorie, ausstehende Bestätigung, Lautvergleiche und Audio-URLs existieren nur im geöffneten Fenster. Felder in `recent` enthalten neben den Zählern eine zufällige Rundenkennung `roundId`, die optionale Themenkennung `focus` und die Markierungen `mini` und `repaired`. Die Kennung ordnet spätere Änderungen derselben Runde zu, wenn ein zweites Gerät ebenfalls übt. Ältere Sicherungen bleiben lesbar.
 
 ### Optionale Lautprüfung
 
@@ -126,6 +132,23 @@ Diese Prüfung läuft ohne Modell und Netzwerk. Sie deckt unter anderem Mengenan
 Für den isolierten Test `& $py -B tutor/access.py --probe` mit einem frei erfundenen Testwert von mindestens 17 Zeichen verwenden. Nur den ausgegebenen Vergleichswert für diesen Test in `site/.dev.vars` als `DILO_BRIDGE_SHA256=…` speichern und den lokalen Testserver neu starten. `& $py -B checks/tutor-window.py` testet die gesamte Strecke mit synthetischer Sprache, beiden echten Modellen, dem Wechsel vom Handy und dem Schließen des Tutors. `checks/live-site.py --production` ist ein separater Verbindungstest für die tatsächliche private Website bei geschlossenem Tutor. Er sendet keine Gesprächsdaten.
 
 Mit installiertem Whisper und PyAV prüft `& $py -B -X utf8 checks/whisper.py` die PC-Erkennung mit kurzen spanischen Kursbeispielen, stillen Signalen und unterschiedlichen Nachrichtengrößen. Für den kompletten Test mit aktiver lokaler Vorschau `& $py -B -X utf8 checks/hands-free.py` starten. Das Skript nutzt die getrennte lokale Testdatenbank und simulierte Mikrofonaufnahmen. Nur mit `--codex` sendet der Test die erfundene Hotelunterhaltung als Text an Codex und nutzt das angemeldete Kontingent. Die Installation und alle Windows-Tests benötigen das Windows-Profil, unter dem die Modelle eingerichtet wurden.
+
+### Den [Sprachcoach](LIVECHAT.md) prüfen
+
+```powershell
+& $py -B -X utf8 checks/coach.py
+& $py -B -X utf8 checks/whisper-dialogue.py
+& $py -B -X utf8 checks/hearing.py --full
+
+# Mit isoliertem Vorschau-Server und Testzugang, nacheinander
+& $py -B -X utf8 checks/hands-free.py --coach
+& $py -B -X utf8 checks/hands-free.py --oral
+& $py -B -X utf8 checks/hands-free.py --oral --gross
+& $py -B -X utf8 checks/hands-free.py --mini
+& $py -B -X utf8 checks/hands-free.py --phonetic-loop
+```
+
+Der erste Test nutzt ein Testmodell. Die zwei folgenden prüfen lokale Erkennung und akustische Kontraste mit synthetischen Stimmen. Der Browserdurchlauf mit `--oral` speist nach dem Start sechs Äußerungen in Folge ein. Er prüft die Wiedergabe in beiden Sprachen, einen Korrekturversuch, den ganzen Satz, die Rückfrage zum Lernstand und eine gesprochene Pause. `--mini` deckt die Wiederaufnahme eines Themas, die Synchronisierung der Übungsdaten, Zahlen, Gesprächswechsel und das Prüfen vor dem Senden ab. `--phonetic-loop` prüft ein abweichend gesprochenes Wort, zwei Versuche und die Rückkehr zur Bestellung. Ein echtes Android-Gerät und spontane Lernersprache sind durch diese Tests nicht abgedeckt.
 
 ### Aussprache testen
 
@@ -167,6 +190,8 @@ node checks/folder.cjs
 - Die Audiotests verwenden synthetische Eingaben. Sie prüfen auch einen leisen Eingang, stationäres Brummen, Unterbrechungen, verzögerte Mikrofonfreigabe, hörbare Korrekturen und das Umschalten zwischen Wiedergabe und Aufnahme. Die 41 Testphrasen prüfen die technische Funktion. Die Leistung bei echter Sprache, Akzenten und Hintergrundgeräuschen kann abweichen.
 
 ## Nur bei neuen Medien nötig
+
+- `& $py -B -X utf8 tools/coach_prompts.py` erzeugt die fünf deutschen Ansagen für Wortwiederholungen mit der installierten Piper-Stimme. Die fertigen MP3-Dateien in `mobile/prompts/` gehören zum Web-Build.
 
 - `node tools/voices.cjs` exportiert die Sprechaufträge nach `.build/voice-jobs.json` und schreibt `app/voices.js`. Die Namen der MP3-Dateien hängen vom Text und der Rolle ab.
 - Für neue Hörbeispiele benötigt `tools/voices.py` Python, NumPy, Piper TTS 1.9.2 und imageio-ffmpeg. Die in den [Quellen](../licenses/QUELLEN.md) genannten spanischen Medium-Modelle und ihre Konfigurationen werden als `.build/davefx.onnx`, `.build/davefx.onnx.json`, `.build/sharvard.onnx` und `.build/sharvard.onnx.json` erwartet. Das Skript ergänzt fehlende Clips. Nach Änderungen nicht mehr zugeordnete eigene Clips prüfen und aus dem Auslieferungsordner nehmen. Danach `node tools/grammar.cjs` und die regulären Tests ausführen.
