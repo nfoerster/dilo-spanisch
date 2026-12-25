@@ -173,7 +173,7 @@ function warm(route){
 async function recognize(pcm,route,signal,free=false,language='es',phones=false){
  if(signal.aborted)throw Error('cancelled');
  if(route==='whisper'){
-   try{return await D.talk.transcribe(pcm,signal,language,phones)}
+   try{return await D.talk.transcribe(pcm,signal,language,phones,free)}
    catch(error){
      // Never silently send speech to a different service. The fallback runs in this tab.
      if(signal.aborted||language!=='es'||!D.speech.supported||!D.speech.ready&&!D.pack?.ready?.())throw error;

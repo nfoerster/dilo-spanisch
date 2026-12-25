@@ -15,7 +15,7 @@ const actions = z.discriminatedUnion("op", [
   z.object({op: z.literal("save"), rev: z.number().int().nonnegative(), change: id, snapshot: isProgress}),
   z.object({op: z.literal("ask"), job: id, session: id, envelope: base64}),
   z.object({op: z.literal("clear"), job: id}),
-  z.object({op: z.literal("poll"), session: id, pub: base64.refine(s => s.length < 950), caps: z.array(z.enum(["whisper","codex","phones"])).max(3).optional(), phase: z.enum(["start","ready","busy"])}),
+  z.object({op: z.literal("poll"), session: id, pub: base64.refine(s => s.length < 950), caps: z.array(z.enum(["whisper","codex","phones","coach"])).max(4).optional(), phase: z.enum(["start","ready","busy"])}),
   z.object({op: z.literal("finish"), session: id, job: id, envelope: z.string().min(24).max(240000).regex(/^[A-Za-z0-9+/]+={0,2}$/).nullable()}),
   z.object({op: z.literal("stop"), session: id})
 ]);

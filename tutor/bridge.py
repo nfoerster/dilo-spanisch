@@ -15,10 +15,13 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import access
 import codex_chat
 import transcribe
+from hearing import reconcile
+from intent import command
 import phones
 import re
 from unsloth_engine import Engine
 from spanish import Voice, answer
+from coaching import coach
 
 b64 = lambda data: base64.b64encode(data).decode("ascii")
 
@@ -72,7 +75,7 @@ class Bridge:
         box=AESGCM(secret)
         plain=box.decrypt(packet[256:268],packet[268:],(job+".ask").encode())
         self.check()
-        if plain.startswith(b"DILO1"):
+        if plain.startswith((b"DILO1",b"DILO2")):
             result=self.recognize(plain)
         else:
             if len(plain)>24000:
@@ -81,19 +84,40 @@ class Bridge:
         self.check()
         iv=os.urandom(12)
         response=json.dumps(result,ensure_ascii=False,separators=(",",":")).encode()
+        # At most 240 kB of base64 on the relay. Keep feedback and transcript even on long utterances.
+        for key in ("exampleAudio","tipAudio","leadAudio","audio"):
+            if len(response)<179900:break
+            result.pop(key,None)
+            response=json.dumps(result,ensure_ascii=False,separators=(",",":")).encode()
+        if len(response)>=179900:raise ValueError("Antwort zu groß")
         return b64(iv+box.encrypt(iv,response,(job+".answer").encode()))
 
     def recognize(self, plain):
         # One short, authenticated 16 kHz, signed 16-bit mono utterance.
         size=int.from_bytes(plain[5:9],"little")
-        if not 1<=size<=256:
+        live=plain.startswith(b"DILO2")
+        if not 1<=size<=(21000 if live else 256):
             raise ValueError("Kopf")
         data=json.loads(plain[9:9+size])
         pcm=plain[9+size:]
-        if data.get("mode")!="transcribe" or not 0<len(pcm)<=transcribe.MAX_BYTES or len(pcm)%2:
+        if data.get("mode")!=("live" if live else "transcribe") or not 0<len(pcm)<=transcribe.MAX_BYTES or len(pcm)%2:
             raise ValueError("Audio")
         language=data.get("language","es")
-        detailed=language=="es" and data.get("phones") is True and "phones" in self.caps
+        unit=data.get("unit") is True and not live
+        if live and (not isinstance(data.get("messages"),list) or not isinstance(data.get("coaching"),dict)
+                     or not 1<=len(data["messages"])<=13 or not len(data["messages"])%2):
+            raise ValueError("Gespräch")
+        rehearse=data.get("rehearse") is True and not unit and not live
+        if not unit:
+            self.display("Whisper hört zu", "Die Aufnahme wird auf diesem PC in Text umgewandelt.")
+            try:
+                heard,language=transcribe.recognize(pcm,language,live=live or data.get("dialogue") is True)
+            except (OSError,RuntimeError,TimeoutError,subprocess.SubprocessError):
+                return {"error":"whisper_failed"}
+            if not heard and not rehearse:
+                return {"error":"no_speech"}
+            self.check()
+        detailed=(language=="es" or rehearse) and data.get("phones") is True and "phones" in self.caps
         report=None
         if detailed:
             if not transcribe.has_signal(pcm):
@@ -102,25 +126,41 @@ class Bridge:
             try:
                 if self.analyzer is None:
                     self.analyzer=phones.Analyzer()
-                report=self.analyzer.read(pcm,unit=data.get("unit") is True)
+                report=self.analyzer.read(pcm,unit=unit or rehearse)
             except Exception:
                 # A missing model must never break ordinary Whisper transcription.
                 self.analyzer=None
                 self.caps.remove("phones")
             self.check()
-        if data.get("unit") is True:
+        if unit:
             # One-word retries need no language model. Avoid bias from the target and Whisper's context.
             return {"engine":"phones","sounds":report} if report else {"error":"phones_missing"}
-        self.display("Whisper hört zu", "Die Aufnahme wird auf diesem PC in Text umgewandelt.")
+        if live or data.get("dialogue") is True:
+            heard=reconcile(heard,report)
+        transcript={"text":heard,"language":language,"engine":"whisper",**({"sounds":report} if report else {})}
+        if rehearse:
+            # Individual word retries never enter conversation history or a text model.
+            cmd=command(heard,language,True)
+            if cmd in ("pause","end","skip","slow","repeat"):
+                transcript["control"]=cmd
+        if not live:
+            return transcript
+        if len(heard)>275 or "…" in heard:
+            return {"input":transcript,"review":True}
+        data["messages"].append(heard)
+        data["heardLanguage"]=language
+        # The model sees only the bounded dialogue fields, never PCM or phoneme features.
         try:
-            heard=transcribe.transcribe(pcm,language)
-        except (OSError,RuntimeError,TimeoutError,subprocess.SubprocessError):
-            return {"error":"whisper_failed"}
-        if not heard:
-            return {"error":"no_speech"}
-        return {"text":heard,"engine":"whisper",**({"sounds":report} if report else {})}
+            row=self.chat(data)
+        except (RuntimeError,ValueError,OSError,TimeoutError):
+            return {"input":transcript,"review":True,"failure":"failed"}
+        if row.get("error"):
+            return {"input":transcript,"review":True,"failure":row["error"]}
+        row["input"]=transcript
+        return row
 
     def chat(self,data):
+        respond=coach if isinstance(data.get("coaching"),dict) else answer
         if data.get("mode")=="pronounce":
             word=data.get("word")
             if not self.voice or not isinstance(word,str) or not re.fullmatch(r"[a-záéíóúüñ]{1,28}",word):
@@ -132,7 +172,7 @@ class Bridge:
                 return {"error":"codex_missing"}
             self.display("Codex antwortet", "Codex verarbeitet den Gesprächstext über dein ChatGPT-Konto.")
             try:
-                result=answer(self.codex,self.voice,data)
+                result=respond(self.codex,self.voice,data)
                 result["model"]="codex"
                 return result
             except codex_chat.CodexError as exc:
@@ -152,7 +192,7 @@ class Bridge:
             self.engine.start(self.check)
         self.check()
         self.display("Antwort entsteht", "Unsloth formuliert die Antwort auf deinem PC.")
-        result=answer(self.engine,self.voice,data)
+        result=respond(self.engine,self.voice,data)
         result["model"]=self.engine.choice
         return result
 
@@ -184,6 +224,7 @@ class Bridge:
         except Exception:
             self.voice=None
         self.check()
+        self.caps.append("coach")
         self.display("Verbinde mit Dilo", "Dein PC meldet sich bei deiner privaten App an.")
 
     def show_ready(self):
@@ -208,11 +249,11 @@ class Bridge:
                 self.pending=None
                 self.last_active=time.monotonic()
                 self.show_ready()
-                return 0.3
+                return 0.18
             if time.monotonic()-self.last_ping>12:
                 self.request("poll",pub=self.pub,phase="busy")
                 self.last_ping=time.monotonic()
-            return .12
+            return .08
         row=self.request("poll",pub=self.pub,phase="ready")
         self.last_ping=time.monotonic()
         if not self.online:
@@ -227,7 +268,7 @@ class Bridge:
         if idle>=600 and self.engine.alive():
             self.engine.close()
             self.show_ready()
-        return .38 if idle<65 else 2.5
+        return .29 if idle<65 else 2.5
 
     def run(self):
         fatal=""
