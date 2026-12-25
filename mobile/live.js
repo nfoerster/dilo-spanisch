@@ -129,7 +129,7 @@ function silence(){
 }
 function release(row){
  D.drill.release(row.coach);
- for(const url of [row.url,row.correction,row.german,row.sample])if(url)URL.revokeObjectURL(url);
+ for(const url of [row.url,row.correction,row.german,row.sample,row.outro])if(url)URL.revokeObjectURL(url);
 }
 function onClose(){
  if(!active)return;
@@ -167,10 +167,20 @@ async function playTurn(t,row){
    queue.push({play:next=>D.drill.play(w.coach,w.index,null,true,true,null,next),required:true});
  }else{
    const coach=t.items.at(-2)?.coach;
-   if(coach?.kind==='sound'&&!row.teacher&&!row.wordReviewed&&!row.practice)queue.push({play:next=>D.drill.play(coach,coach.first,null,true,true,null,next)});
+   if(coach?.kind==='sound'&&!row.teacher&&!row.wordReviewed&&!row.practice&&!row.summary)queue.push({play:next=>D.drill.play(coach,coach.first,null,true,true,null,next)});
    if(row.lead)clip({es:row.lead,url:row.german},'de',!!row.hideAnswer);
+   const point=row.summary&&!row.practice?C.reviewPoint(t.guide):null;
+   if(point?.es){
+     const example=t.items[point.index];
+     clip({es:point.es,url:example?.correction||(example?.es===point.es?example.url:null)});
+   }else if(point?.word&&D.drill.known(point.word)){
+     D.drill.release(t.reviewAudio);
+     const coach=t.reviewAudio=D.drill.analyze(point.word,null,null,null,true);
+     queue.push({play:next=>D.drill.play(coach,0,null,true,true,null,next)});
+   }
    if(!row.practice&&row.tip&&(row.correction||row.why))clip({es:row.tip,url:row.correction});
    if(!row.hideAnswer)clip(row,'es',true);
+   if(row.closing)clip({es:row.closing,url:row.outro},'de');
  }
  function ended(ok){
    if(!valid())return;
@@ -260,7 +270,7 @@ function drawFoot(){
  const lang=route==='whisper'?' · '+(t.language==='auto'?'ES + DE':t.language==='de'?'Deutsch':'Spanisch'):'';
  const engine=route==='whisper'?'Whisper am PC':'Browser';
  let content='',extras='';
- if(t.finished){
+ if(t.finished&&t.phase!=='playing'){
    foot.innerHTML='<div class="again-actions">'+btn('live-again','',ic('Repeat',16)+'Ohne Hilfe wiederholen','btn primary small')+
      btn('live-extend','','Weiterreden','btn soft small')+btn('live-done','','Beenden','chat-help')+'</div>';
    if(stick)feed.scrollTop=feed.scrollHeight;return;
@@ -302,6 +312,9 @@ function drawFoot(){
  foot.innerHTML=C.shortcuts(t)+(t.error?'<p class="chat-error" role="alert">'+e(t.error)+'</p>':'')+content;
  if(stick)feed.scrollTop=feed.scrollHeight;
 }
+function currentRound(t){
+ return t.roundId&&ui.s.recent.find(r=>r.roundId===t.roundId&&r.key==='live:'+t.scene&&r.date===D.day());
+}
 function award(t,spoken,row){
  const state=ui.s,day=D.day(),d=D.dayRecord(state,day);
  d.steps++;d.live=(d.live||0)+1;t.answers++;
@@ -309,13 +322,13 @@ function award(t,spoken,row){
  d.ms+=elapsed;t.ms+=elapsed;
  if(spoken){t.spoken++;d.spoken++}
  const key='live:'+t.scene;
- if(t.answers===1||t.day!==day||t.lastScene!==t.scene){
+ if(!currentRound(t)){
    d.rounds++;
    const previous=state.done[key];state.done[key]={count:(previous?.count||0)+1,date:day,score:null,best:null};
-   state.recent.unshift({key,date:day,ms:0,total:0,good:0,spoken:0});state.recent=state.recent.slice(0,40);
-   t.day=day;t.lastScene=t.scene;
+   t.roundId=D.cloud.uid();
+   state.recent.unshift({key,roundId:t.roundId,date:day,ms:0,total:0,good:0,spoken:0});state.recent=state.recent.slice(0,40);
  }
- const current=state.recent.find(r=>r.key===key&&r.date===day);
+ const current=currentRound(t);
  if(current){C.record(t.guide,current,row);current.ms+=elapsed;current.live=(current.live||0)+1;if(spoken)current.spoken++}
  device.save();
 }
@@ -339,7 +352,7 @@ function transcript(t,result,pcm){
    D.drill.analyze(t.draft,result.sounds,pcm,null,true):null;
 }
 function remember(t){
- const recent=ui.s.recent.find(x=>x.key==='live:'+t.scene&&x.date===D.day());
+ const recent=currentRound(t);
  t.rewind={guide:structuredClone(t.guide),at:t.items.length,scene:t.scene,level:t.level,
     focus:recent?.focus,repaired:recent?.repaired};
 }
@@ -352,7 +365,7 @@ function rewind(t,byVoice=false){
  const [item,...rest]=t.items.splice(saved.at);
  if(!item)return;
  release(item);rest.forEach(release);
- const current=ui.s.recent.find(x=>x.key==='live:'+saved.scene&&x.date===D.day());
+ const current=currentRound(t);
  if(current){
    if(saved.focus){current.focus=saved.focus;current.repaired=!!saved.repaired}
    else{delete current.focus;delete current.repaired}
@@ -444,7 +457,7 @@ async function request(sentence,{pcm=null,action=''}={}){
    }
    if(row.model==='codex')D.$('#live-model-info').innerHTML=ic('AudioWaveform',17)+'Codex · ChatGPT';
    if(['schnell','gross'].includes(row.model))D.$('#live-model-info').innerHTML=ic('AudioWaveform',17)+'Unsloth · '+(row.model==='schnell'?'Qwen3.5 9B':'Qwen4 35B');
-   for(const [key,name] of [['audio','url'],['tipAudio','correction'],['leadAudio','german'],['exampleAudio','sample']]){
+   for(const [key,name] of [['audio','url'],['tipAudio','correction'],['leadAudio','german'],['exampleAudio','sample'],['closingAudio','outro']]){
      if(!row[key])continue;
      const bytes=Uint8Array.from(atob(row[key]),x=>x.charCodeAt(0));
      row[name]=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));delete row[key];
@@ -458,6 +471,10 @@ async function request(sentence,{pcm=null,action=''}={}){
      const previous=t.items.filter(r=>r.coach).at(-3);
      if(previous){D.drill.release(previous.coach);previous.coach=null}
      if(counted&&!t.replacing)award(t,t.dictated,row);
+     else if(counted&&t.replacing){
+       const current=currentRound(t);
+       if(current){C.record(s,current,row);device.save()}
+     }
      t.replacing=false;
    }else if(action){t.rewind=null}
    t.draft='';t.dictated=false;t.heard='';t.language=defaultLanguage(t);

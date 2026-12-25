@@ -85,7 +85,7 @@ class Bridge:
         iv=os.urandom(12)
         response=json.dumps(result,ensure_ascii=False,separators=(",",":")).encode()
         # At most 240 kB of base64 on the relay. Keep feedback and transcript even on long utterances.
-        for key in ("exampleAudio","tipAudio","leadAudio","audio"):
+        for key in ("exampleAudio","tipAudio","closingAudio","leadAudio","audio"):
             if len(response)<179900:break
             result.pop(key,None)
             response=json.dumps(result,ensure_ascii=False,separators=(",",":")).encode()

@@ -47,6 +47,19 @@ const concurrent=D.merge(f,p,q);
 assert.equal(concurrent.done['echo:plaza'].count,2);
 assert.equal(concurrent.recent.length,2);
 assert.equal(concurrent.days[date].ms,40000);
+// The phone finishes correcting a spoken phrase while the PC starts the same scene.
+const initial=clone(f);
+initial.recent=[{key:'live:mesa',date,ms:470,spoken:1,live:1,good:0,total:0,focus:'booking',roundId:'a'.repeat(32)},...p.recent];
+const phone=clone(initial),pc=clone(initial);
+Object.assign(phone.recent[0],{ms:5540,live:3,spoken:3,repaired:true});
+pc.recent.unshift({...initial.recent[0],roundId:'b'.repeat(32)});
+for(const merged of [D.merge(initial,phone,pc),D.merge(initial,pc,phone)]){
+ assert.deepEqual(merged.recent,[pc.recent[0],...phone.recent]);
+ assert.equal(merged.recent.length,3);
+}
+const invalidRound=clone(initial);
+invalidRound.recent[0].roundId='Hola';
+assert.throws(()=>D.restore(invalidRound));
 const untrusted=clone(f);
 untrusted.days[date]={...d1,live:'<script>'};
 assert.throws(()=>D.restore(untrusted));

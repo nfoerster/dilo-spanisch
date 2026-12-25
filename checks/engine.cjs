@@ -93,6 +93,11 @@ for(const quiet of [true,false]){
  D.restore(JSON.stringify(s));
 }
 const s=D.fresh(),id='hola-1',t0='2026-03-28';
+const coached={key:'live:mesa',date:t0,ms:100,live:1,good:0,total:0,spoken:1,mini:true,focus:'booking',repaired:true};
+assert.deepEqual(D.restore({...D.fresh(),recent:[coached]}).recent[0],coached);
+for(const bad of [{mini:1},{focus:'Unrecognised personal text'},{repaired:'no'}]){
+  assert.throws(()=>D.restore({...D.fresh(),recent:[{...coached,...bad}]}));
+}
 const cal=(n)=>D.shift(t0,n);
 D.schedule(s,id,'seen',cal(0));assert.equal(s.terms[id].due,t0);
 for(let i=0;i<5;i++)D.schedule(s,id,'good',cal(0));

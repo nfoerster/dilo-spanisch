@@ -110,12 +110,16 @@ def number_next(c, incoming, intent, p):
     quiz = c.get("quiz") is True
     row = digits_activity(pos, quiz)
     expected = row["es"]
+    if intent == "continue":
+        intent = "skip"
     if intent == "solo":
         return digits_activity(0, True)
     if intent == "again":
         return digits_activity(0, quiz or c.get("solo") is True)
-    if intent in {"hint", "repeat", "slow", "translate"}:
+    if intent in {"hint", "repeat", "slow", "translate", "whole"}:
         row.update(lead="Sprich die Zahl nach.", hideAnswer=False, slow=True)
+        if p:
+            row["practice"] = p
         return row
     # Let learners say several consecutive numbers in a single breath.
     words = spoken(incoming).replace(" y ", " ").split()
@@ -227,12 +231,49 @@ def retry(p, text, intent):
     return exercise({**p, "tries": tries}, lead, attempt=True, original=text), None
 
 
+REVIEW_NAMES = {
+    "booking": "Die Wendung für die Reservierung",
+    "article": "Der Artikel",
+    "verb": "Die Verbform",
+    "quantity": "Die Mengenangabe",
+    "takeaway": "Die Bestellung zum Mitnehmen",
+    "intro": "Deine Vorstellung",
+    "place": "Die Frage nach dem Weg",
+    "form": "Der Satzbau",
+    "sound": "Die Aussprache",
+}
+
+
+def review_comment(c, row):
+    # Only a skill label and the outcome are needed. The browser can replay its own example.
+    point = c.get("review")
+    skill = point.get("skill") if isinstance(point, dict) else None
+    solved = bool(skill and point.get("solved") is True)
+    if row.get("solved"):
+        skill, solved = row["solved"], True
+    elif row.get("focus"):
+        skill, solved = row["focus"], False
+    if isinstance(skill, str) and skill in REVIEW_NAMES:
+        ending = " hat nach dem Üben geklappt." if solved else " braucht noch etwas Übung."
+        return REVIEW_NAMES[skill] + ending
+    if row.get("finish"):
+        return "Du hast die Runde geschafft. Probier es noch einmal ohne Hilfe."
+    if not bounded(c.get("step")):
+        return "Wir fangen gerade erst an. Probier eine kurze Antwort."
+    return "Bisher habe ich keinen eindeutigen Fehler gehört. Wir können weiterreden."
+
+
 def route_help(engine, current, cue, p, intent, incoming, history):
     if intent in ("end", "pause"):
         return aside(cue, "", stop=intent, practice=p)
     if intent in ("repeat", "slow", "translate", "hint", "change", "summary", "continue", "solo", "undo"):
         if intent == "summary":
-            return aside(cue, "Hier ist dein Rückblick.", summary=True, stop="pause", practice=p)
+            c = current["coaching"]
+            if c.get("digits"):
+                return aside(cue, "Wir üben die Zahlen. Sag einfach weiter oder frag nach einem Beispiel.",
+                             summary=True, practice=p, hideAnswer=bool(c.get("quiz")))
+            target = (p["piece"] if p["stage"] == "part" else p["full"]) if p else None
+            return aside(cue, review_comment(c, {}), es=target, summary=True, practice=p)
         if p and intent not in ("change", "undo"):
             if intent == "translate":
                 target = p["piece"] if p["stage"] == "part" else p["full"]
@@ -361,7 +402,7 @@ def respond(engine, job):
             practice=p,
             slow=intent == "easier",
         )
-    if c.get("digits") is True and intent not in {"end", "pause", "ask", "say", "summary"}:
+    if c.get("digits") is True and intent not in {"end", "pause", "ask", "say", "summary", "undo"}:
         return number_next(c, incoming, intent, p)
     help_row = route_help(engine, job, cue, p, intent, incoming, history)
     if help_row is not None:
@@ -423,6 +464,7 @@ def add_voice(row, voice, level):
     fields = [
         ("audio", row["es"], "slow" if row.get("slow") else level),
         ("leadAudio", row.get("lead"), "de"),
+        ("closingAudio", row.get("closing"), "de"),
         ("tipAudio", row.get("tip"), "basic"),
         ("exampleAudio", row.get("example"), "basic"),
     ]
@@ -443,6 +485,8 @@ def add_voice(row, voice, level):
 
 def coach(engine, voice, job):
     row = respond(engine, job)
+    if row.get("finish") and row["kind"] == "scene":
+        row["closing"] = review_comment(job["coaching"], row)
     if job.get("voice", True):
         add_voice(row, voice, row.get("level", job.get("level", "basic")))
     return row

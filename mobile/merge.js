@@ -23,9 +23,19 @@ function rows(base,local,cloud,both){
 }
 function newRounds(before,after){
  if(!before.length)return after;
- const index=after.findIndex(item=>equal(item,before[0]));
+ const index=after.findIndex(item=>equal(item,before[0])||item.roundId&&item.roundId===before[0].roundId);
  if(index<0)return after;
  return after.slice(0,index);
+}
+// A live session changes in place while the other device can start another round.
+// Only its originating tab updates it. Retain the newest version of that one entry.
+function updatedRounds(before,local,cloud){
+ return before.map(item=>{
+   if(!item.roundId)return item;
+   const here=local.find(r=>r.roundId===item.roundId),there=cloud.find(r=>r.roundId===item.roundId);
+   if(!here||equal(here,item))return there||item;
+   return there&&there.live>here.live?there:here;
+ });
 }
 function merge(base,local,cloud){
  D.restore(base);D.restore(local);D.restore(cloud);
@@ -68,7 +78,7 @@ function merge(base,local,cloud){
    r.best=b.best===null&&c.best===null?null:Math.max(b.best||0,c.best||0);
    return r;
  });
- result.recent=[...newRounds(base.recent,local.recent),...newRounds(base.recent,cloud.recent),...base.recent]
+ result.recent=[...newRounds(base.recent,local.recent),...newRounds(base.recent,cloud.recent),...updatedRounds(base.recent,local.recent,cloud.recent)]
    .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40).map(copy);
  return D.restore(result);
 }

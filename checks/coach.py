@@ -166,6 +166,30 @@ class CoachingTests(unittest.TestCase):
         self.assertEqual(r.turn("Tres.")["de"], "Eins")
         self.assertFalse(r.engine.calls)
 
+    def test_spoken_summary_and_resume(self):
+        r = Round()
+        r.turn("Tengo una reserva en nombre de Ana.")
+        c = r.job["coaching"]
+        c.update(review={"skill": "booking", "solved": False})
+        x = r.turn("Wie war ich?")
+        self.assertIn("Reservierung", x["leadAudio"])
+        self.assertIn("noch etwas Übung", x["lead"])
+        self.assertTrue(x["summary"])
+        self.assertEqual(x["practice"]["stage"], "part")
+        self.assertEqual(r.turn("Sag den ganzen Satz.")["practice"]["stage"], "whole")
+        self.assertEqual(r.turn("Tengo una reserva a nombre de Ana.")["solved"], "booking")
+        c["review"]["solved"] = True
+        x = r.turn("Kann ich ein Feedback haben?")
+        self.assertIn("geklappt", x["leadAudio"])
+        self.assertFalse(x.get("attempt"))
+        self.assertEqual(x["es"], r.cue["es"])
+        self.assertTrue(r.turn("Para dos personas.")["advance"])
+        r.turn("Lass uns die Zahlen üben.")
+        self.assertEqual(r.turn("Weiter.")["es"], "Dos.")
+        self.assertEqual(r.turn("Tres.")["es"], "Dos.")
+        self.assertEqual(r.turn("Noch mal.")["practice"]["skill"], "digits")
+        self.assertEqual(r.turn("Dos.")["solved"], "digits")
+
     def test_correct_phrases(self):
         for text in [
             "A nombre de María.",
@@ -272,6 +296,8 @@ class CoachingTests(unittest.TestCase):
         self.assertIn("beber", align("mesa", lines, "Bien. ¿Dónde está la mesa?"))
         self.assertIn("Tisch", gloss("¿Para cuántas personas es la mesa?"))
         self.assertIn("una bollería", align("terraza", [], "¿Quiere un bollería?"))
+        self.assertEqual(align("mesa", lines, "Siganme. ¿Qué os apetece beber?"), "Síganme. ¿Qué les apetece beber?")
+        self.assertEqual(align("checkin", [], "¿Desayuno?"), "¿Desea desayunar en el hotel?")
         self.assertIn("to go", agenda("terraza", ["¿Qué le pongo?", "Un café."]))
 
     def test_learner_can_speak_naturally(self):
@@ -308,6 +334,7 @@ class CoachingTests(unittest.TestCase):
         r = Round(mini=True)
         for i in range(5):
             self.assertEqual(bool(r.turn("Sí, por favor.").get("finish")), i == 4)
+        self.assertIn("ohne Hilfe", r.turn("Gracias.")["closingAudio"])
         x = coach(Model(), Voice(), {"scene": "libre", "voice": False, "messages": [], "coaching": {}})
         self.assertFalse(any("audio" in k.lower() for k in x))
         self.assertRaises(ValueError, coach, Model(), None, {"scene": "bad", "coaching": {}})

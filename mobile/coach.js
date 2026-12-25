@@ -6,7 +6,7 @@ const names={booking:'Reservierung auf einen Namen',article:'Artikel',verb:'Verb
   takeaway:'Zum Mitnehmen',intro:'Dich vorstellen',place:'Nach dem Weg fragen',form:'Satzbau',digits:'Zahlen'};
 const scenes={booking:'mesa',article:'terraza',verb:'plaza',quantity:'cuantos',takeaway:'terraza',intro:'plaza',place:'camino',digits:'cuantos'};
 const order=['mesa','terraza','camino','checkin','plaza','tranquila','cuantos'];
-const commandTips=['Was heißt das?', 'Noch mal langsam', 'Wie sage ich …?', 'Ohne Hilfe', 'Ein bisschen schwerer', 'Lass uns ins Café gehen'];
+const commandTips=['Was heißt das?', 'Noch mal langsam', 'Wie sage ich …?', 'Wie war ich?', 'Ohne Hilfe', 'Ein bisschen schwerer', 'Lass uns ins Café gehen'];
 function plan(){
  const recent=ui.s.recent.filter(x=>x.key.startsWith('live:'));
  const last=recent[0],focus=last?.focus;
@@ -19,8 +19,15 @@ function session(selected,style,enabled){
  const {scene,focus}=mini?plan():{scene:digits?'cuantos':['mini','digits'].includes(selected)?'libre':selected,focus:''};
  return {scene,enabled,mini,digits,focus,style,step:0,extended:false,solo:false,history:[],cue:{},practice:null,fixes:[],sounds:[],number:0,quiz:false};
 }
+function reviewPoint(s){
+ if(s.digits)return null;
+ const lines=s.fixes.slice(-3).reverse(),words=s.sounds.slice(0,2);
+ return lines.find(x=>!x.solved)||words.find(x=>!x.solved)||lines[0]||words[0]||null;
+}
 function payload(s,action){
+ const point=reviewPoint(s);
  return {style:s.style,solo:s.solo,mini:s.mini,step:s.step,practice:s.practice,translation:s.cue.de||'',example:s.cue.example||'',
+   review:point?{skill:point.skill||'sound',solved:point.solved}:null,
    digits:s.digits,number:s.number,quiz:s.quiz,action:action||'',focus:s.focus,extended:s.extended};
 }
 function advance(t,row){
@@ -47,6 +54,7 @@ function advance(t,row){
    s.fixes.push({skill:row.focus,es:row.tip,why:row.why,solved:false,index:t.items.length});
  }
  if(row.solved&&s.fixes.length&&s.fixes.at(-1).skill===row.solved)s.fixes.at(-1).solved=true;
+ if(row.summary)t.showReview=true;
  if(row.finish||row.stop){t.handsFree=false;t.finished=!!row.finish||row.stop==='end';t.showReview=t.finished||!!row.summary}
 }
 function record(s,current,row){
@@ -115,6 +123,8 @@ function review(t){
  const lines=s.fixes.slice(-3).reverse();
  const highlight=t.items.findLast(r=>r.accepted&&r.attempt&&!r.tip);
  let html='<div class="live-review"><h3>'+ic('NotebookText',18)+'Dein Rückblick</h3>';
+ const closing=t.items.at(-1)?.closing;
+ if(closing)html+='<p>'+e(closing)+'</p>';
  if(s.sounds.length){
    html+=s.sounds.slice(0,2).map((w,i)=>'<div class="review-line"><div><small>'+ic(w.solved?'CircleCheck':'Ear',14)+
     'Aussprache · '+(w.solved?'Verbessert':'Weiter üben')+'</small><p lang="es">'+e(w.word)+'</p>'+
@@ -130,5 +140,5 @@ function review(t){
  }
  return html+'</div>';
 }
-D.coaching={plan,session,payload,advance,record,intro,guidance,speaker,shortcuts,review,marked,names};
+D.coaching={plan,session,payload,advance,record,intro,guidance,speaker,shortcuts,review,reviewPoint,marked,names};
 })(Dilo);

@@ -50,8 +50,10 @@ def command(message, language=None, practice=False):
         return "ask"
     if has(r"ohne (?:deine )?(?:hilfe|tipps|hinweise|vorschlage)|frei versuchen|sin ayuda", s):
         return "again" if has(r"noch ?mal|erneut|von (?:vorn|vorne)|wiederholen|otra vez", s) else "solo"
+    if practice and has(r"(?:ganze[nr]?|komplette[nr]?) satz|alles zusammen|frase completa", s):
+        return "whole"
     if has(
-        r"wie (?:gut )?war ich|was (?:muss|soll) ich (?:noch )?(?:uben|wiederholen|verbessern)|feedback|zusammenfassung|meine fehler",
+        r"wie (?:gut )?war ich|wie (?:lief|war) das|wie habe ich (?:mich geschlagen|das gemacht)|was (?:muss|soll|kann) ich (?:noch )?(?:uben|wiederholen|verbessern)|feedback|zusammenfassung|meine fehler|ruckblick",
         s,
     ):
         return "summary"

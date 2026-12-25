@@ -111,12 +111,16 @@ def align(scene, history, text):
     text = re.sub(r"\byo tambi[eé]n me gusta", "A mí también me gusta", text, flags=re.IGNORECASE)
     if scene in {"mesa", "cuantos", "checkin", "tranquila"}:
         # Keep a consistent polite register in service encounters.
-        text = re.sub(r"\b[Ss]ígueme\b", "Sígame", text)
+        text = re.sub(r"\b[Ss][ií]gueme\b|\b[Ss]igame\b", "Sígame", text)
+        text = re.sub(r"\b[Ss]iganme\b|\b[Ss][eé]guidme\b", "Síganme", text)
+        text = re.sub(r"\b[Oo]s apetece\b", "les apetece", text)
         text = re.sub(r"\bqueréis\b", "desean", text, flags=re.IGNORECASE)
         text = re.sub(r"\b(?:tú )?quieres\b", "desea", text, flags=re.IGNORECASE)
     if scene == "camino":
         text = re.sub(r"\brecta (?=hasta |y luego |por )", "todo recto ", text, flags=re.IGNORECASE)
     if scene == "checkin":
+        if normalize(text) == "desayuno":
+            return "¿Desea desayunar en el hotel?"
         text = re.sub(
             r"¿Qué número de habitación (?:quiere|desea)\?", "¿Quiere la llave?", text, flags=re.IGNORECASE
         )
@@ -151,6 +155,7 @@ def gloss(text):
     """Short high-frequency service expressions that the smallest model translated inconsistently."""
     s = normalize(text)
     return {
+        "desea desayunar en el hotel": "Möchten Sie im Hotel frühstücken?",
         "para cuantas personas es la mesa": "Für wie viele Personen ist der Tisch?",
         "para cuantas personas es": "Für wie viele Personen ist das?",
         "cuantas personas son": "Wie viele Personen sind Sie?",

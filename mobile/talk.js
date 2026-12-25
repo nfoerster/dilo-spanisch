@@ -66,7 +66,7 @@ async function request(payload,signal,notify=()=>{},pcm=null){
          return row;
        }
        if(typeof row.es!=='string'||!row.es.trim())throw Error('empty');
-       for(const key of ['audio','tipAudio','leadAudio','exampleAudio'])if(row[key]&&!/^[A-Za-z0-9+/]+=*$/.test(row[key]))delete row[key];
+         for(const key of ['audio','tipAudio','leadAudio','exampleAudio','closingAudio'])if(row[key]&&!/^[A-Za-z0-9+/]+=*$/.test(row[key]))delete row[key];
        return row;
      }
      notify(item.stage==='active'?'thinking':'waiting');
