@@ -39,7 +39,7 @@ function highlight(w){
  if(!f)return e(w.word);
  return e(w.word.slice(0,f.from))+'<mark>'+e(w.word.slice(f.from,f.to))+'</mark>'+e(w.word.slice(f.to));
 }
-function summary(c,ref='task'){
+function summary(c,ref='task',listening=false){
  if(!c||!c.words.length||ui.s.prefs.quiet)return '';
  const w=c.words[c.first],done=c.done.has(c.first);
  if(!c.kind||done){
@@ -53,7 +53,8 @@ function summary(c,ref='task'){
     '<strong lang="es">'+highlight(w)+'</strong></div><div class="drill-hear">'+
     ib('drill-sample',ref,'Volume2',w.word+' anhören','iconbtn',20)+ib('drill-slow',ref,'Turtle',w.word+' langsam anhören','iconbtn',20)+'</div></div>'+
     (hint?'<p class="drill-note">'+e(hint)+'</p>':'')+
-    btn('drill-open',ref,ic('Mic',17)+'Wort nachsprechen','btn small soft','„'+w.word+'“ nachsprechen')+'</section>';
+    (listening?btn('drill-open',ref,ic('Ear',17)+'Aufnahmen vergleichen','btn small soft','„'+w.word+'“ im Detail üben'):
+     btn('drill-open',ref,ic('Mic',17)+'Wort nachsprechen','btn small soft','„'+w.word+'“ nachsprechen'))+'</section>';
 }
 async function clip(c,index,signal,careful){
  const word=c.words[index]?.word;

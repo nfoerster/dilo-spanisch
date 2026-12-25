@@ -373,7 +373,9 @@ function restore(raw){
  const p=s.prefs;
  ok(obj(p)&&[3,5,10,15].includes(p.goal)&&[3,5,10].includes(p.size)&&[.75,.85,1,1.1].includes(p.speed)&&typeof p.quiet==='boolean'&&typeof p.autoplay==='boolean');
  ok(Array.isArray(s.marks)&&s.marks.every(id=>typeof id==='string'&&own(byCard,id))&&new Set(s.marks).size===s.marks.length);
- each(s.days,(k,v)=>ok(date(k)&&counts(v,['ms','rounds','answers','good','spoken','new','steps'])&&v.good<=v.answers&&(v.live===undefined||int(v.live))));
+ each(s.days,(k,v)=>ok(date(k)&&counts(v,['ms','rounds','answers','good','spoken','new','steps'])&&v.good<=v.answers&&(v.live===undefined||int(v.live))
+    &&(v.focus===undefined||['booking','article','verb','quantity','takeaway','intro','place','form','digits'].includes(v.focus))
+    &&(v.mini===undefined||typeof v.mini==='boolean')&&(v.repaired===undefined||typeof v.repaired==='boolean')));
  each(s.terms,(k,v)=>ok(cardFor(k)&&int(v.stage,6)&&counts(v,['attempts','good','miss'])&&v.attempts===v.good+v.miss&&[v.first,v.last,v.due].every(date)&&(v.advanced===null||date(v.advanced))));
  each(s.done,(k,v)=>ok(validKey(k)&&date(v.date)&&int(v.count)&&[v.score,v.best].every(x=>x===null||int(x,100))&&(v.variant===undefined||int(v.variant,1))));
  ok(Array.isArray(s.recent)&&s.recent.length<=40&&s.recent.every(v=>obj(v)&&validKey(v.key)&&date(v.date)&&counts(v,['ms','good','total','spoken'])&&(v.live===undefined||int(v.live))));

@@ -18,14 +18,18 @@ function media(path,bytes){
 }
 async function run(){
  const scripts=['course','basics','ordering','travel','market','scenes','variations','extras','voices','icons','engine','view',
-    'speech','capture','microphone','device','word-index','slow-index','sounds','pronunciation','pages','preview','practice','catalog','pack','merge','sync','talk','live','main'];
+    'speech','capture','microphone','device','word-index','slow-index','sounds','pronunciation','pages','preview','practice','catalog','pack','merge','sync','talk','coach','live','main'];
  const styles=['styles','pages','practice','pronunciation','mobile'];
  for(const basename of scripts){
    if(basename==='catalog')continue;
-   const name=basename+'.js',source=read(['pack','merge','sync','talk','live'].includes(basename)?web:app,name).toString('utf8');
+   const name=basename+'.js',source=read(['pack','merge','sync','talk','coach','live'].includes(basename)?web:app,name).toString('utf8');
    shell(name,source);
  }
  for(const name of styles)shell(name+'.css',read(name==='mobile'?web:app,name+'.css'));
+ for(const key of ['listen','again','uncertain','ok','later']){
+   const file='prompts/'+key+'.mp3';
+   shell(file,read(web,file));
+ }
  for(const file of fs.readdirSync(path.join(app,'assets')).sort()){
    if(/\.(webp|svg|woff2)$/.test(file))shell('assets/'+file,read(app,'assets/'+file));
  }

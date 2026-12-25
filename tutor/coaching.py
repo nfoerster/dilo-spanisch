@@ -113,7 +113,7 @@ def number_next(c, incoming, intent, p):
     if intent == "solo":
         return digits_activity(0, True)
     if intent == "again":
-        return digits_activity(0, quiz)
+        return digits_activity(0, quiz or c.get("solo") is True)
     if intent in {"hint", "repeat", "slow", "translate"}:
         row.update(lead="Sprich die Zahl nach.", hideAnswer=False, slow=True)
         return row
@@ -144,11 +144,11 @@ def number_next(c, incoming, intent, p):
         return row
     if pos == 9 and quiz:
         row.update(
-            lead="Du bist mit den Zahlen durch. Zurück zum Gespräch.",
+            lead="Das waren alle zehn Zahlen. Du kannst direkt wiederholen.",
             hideAnswer=True,
             finish=True,
             attempt=intent != "skip",
-            digits=False,
+            digits=True,
             solved="digits" if p and not intent else "",
         )
         return row
@@ -270,6 +270,26 @@ def route_help(engine, current, cue, p, intent, incoming, history):
     return None
 
 
+MISSIONS = {
+    "mesa": "Du hast einen Tisch reserviert. Begrüße die Kellnerin und nenne deine Reservierung.",
+    "terraza": "Bestell im Café ein Getränk. Entscheide selbst, ob du es mitnimmst.",
+    "camino": "Frag nach dem Weg ins Stadtzentrum.",
+    "checkin": "Du bist im Hotel. Sag, dass du für zwei Nächte reserviert hast.",
+    "plaza": "Stell dich vor und erzähl etwas über dich.",
+    "tranquila": "Frag nach einem ruhigen Tisch und bestell etwas zu trinken.",
+    "cuantos": "Ändere die Zahl der Gäste bei deiner Reservierung.",
+}
+REMINDERS = {
+    "article": "Bestell einen Kaffee und ein Bier. Achte auf die beiden Artikel.",
+    "verb": "Erzähl, was du gern machst. Denk an die Verbform.",
+    "place": "Frag noch einmal nach dem Weg ins Zentrum.",
+    "quantity": "Sag, für wie viele Personen du einen Tisch brauchst. Denk an die Mehrzahl.",
+    "takeaway": "Bestell im Café etwas zum Mitnehmen.",
+    "intro": "Üb noch einmal, dich vorzustellen.",
+    "digits": "Sag, für wie viele Personen der Tisch sein soll.",
+}
+
+
 def opening(engine, job, mini, lead="", focus=""):
     start = dict(job, messages=[])
     if mini and focus == "booking" and job["scene"] in ("mesa", "checkin"):
@@ -283,6 +303,8 @@ def opening(engine, job, mini, lead="", focus=""):
         lead = lead or "Wiederholen wir kurz die Reservierung. Sag auch, auf welchen Namen."
     else:
         row, _ = next_turn(engine, start, mini=mini)
+    if mini and not lead:
+        lead = REMINDERS.get(focus) or MISSIONS.get(job["scene"], "")
     return dict(row, kind="scene", reset=True, scene=job["scene"], lead=lead)
 
 

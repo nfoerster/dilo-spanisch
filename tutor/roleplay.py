@@ -124,6 +124,15 @@ def align(scene, history, text):
     if fix:
         text = fix.full
     s = normalize(text)
+    if history and scene in {"mesa", "terraza", "tranquila", "playa"}:
+        last = normalize(history[-1])
+        if has("nada mas|eso es todo|no gracias", last) and has(
+            "algo mas|otra cosa|alguna cosa mas|mas para", s
+        ):
+            first = text.split("¿", 1)[0].strip()
+            return first if first and first.endswith((".", "!")) else "Muy bien. Aquí tiene."
+        if "cuenta" in last and has("comida|aproveche", s):
+            return "Aquí tiene la cuenta. ¡Muchas gracias!"
     if scene == "mesa" and has(
         r"donde (?:esta|se encuentra|tiene) (?:la|su|mi) mesa|donde (?:quiere|desea) la mesa|me (?:trae|da) (?:la|una) carta",
         s,
