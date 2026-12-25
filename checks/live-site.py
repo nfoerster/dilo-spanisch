@@ -11,14 +11,16 @@ from bridge import Bridge
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--production",action="store_true",required=True,
     help="Opt into a brief poll/stop on the real private site. Close the Windows tutor first.")
-parser.parse_args()
+parser.add_argument("--assets-only",action="store_true",help="Check access and files without touching an active PC connection.")
+args=parser.parse_args()
 t=Bridge(lambda *args:None)
 t.auth=access.read_from()
 t.caps=["whisper","phones","codex","coach"]
 expected_assets={
     "/lernen/":b'microphone.js',
     "/lernen/microphone.js":b'Mikrofon testen',
-    "/lernen/live.js":b'Erst nachsprechen',
+    "/lernen/live.js":b'Das Mikro startet automatisch.',
+    "/lernen/mobile.css":b'.live-pick>[data-act=live-start]{position:static}',
     "/lernen/coach.js":b'word-interlude',
     "/lernen/talk.js":b'DILO2',
     "/lernen/merge.js":b'updatedRounds',
@@ -56,6 +58,9 @@ for path in ["/","/lernen/","/api/dilo","/sw.js"]:
 for path in [*expected_assets,"/sw.js","/api/dilo","/lernen/app.webmanifest","/lernen/packs/es-0.bin","/lernen/offline/vosk.js","/lernen/offline/palabras.bin","/lernen/offline/despacio.bin"]:
     if check(path,True)!=(401 if path=="/api/dilo" else 200):
         raise SystemExit("Unexpected site response")
+if args.assets_only:
+    print("PASS private files and access, no PC relay changes")
+    sys.exit(0)
 try:
     result=t.request("poll",phase="start",pub=t.pub)
     print("PC poll",result.get("ok",False))

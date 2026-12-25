@@ -48,7 +48,7 @@ a.btn{text-decoration:none}
 .model-select{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
 .model-select label{font-size:15px;font-weight:690}
 .model-select select{font-size:15px;padding-block:9px;min-width:0;max-width:100%}
-.live-pick>[data-act=live-start]{position:sticky;bottom:-8px;z-index:2;box-shadow:0 6px 0 white,0 -10px 12px white}
+.live-pick>[data-act=live-start]{position:static}
 .levels .tab{flex:1;padding:10px;font-weight:650;color:#485b62;background:#f5f7f6;text-align:center;min-height:42px;border-radius:12px;border:1px solid var(--line);font-size:14px}
 .levels .tab:first-child{flex:1.65}
 .levels .tab.active{background:#e0f3ea;border-color:#96cbb6;color:var(--deep)}
@@ -262,3 +262,19 @@ select,.large-stats select{appearance:none;padding-right:37px;background-color:w
 .word-interlude b{font-size:13px;font-weight:600;display:block}
 .word-interlude strong{display:block;font-size:19px;line-height:1.35}
 .word-interlude .chat-help{color:#634010}
+/* Keep the microphone notice entirely above Start, even with large type and short windows. */
+@media(max-height:785px){
+ dialog.wide:has(.live-pick){max-height:calc(100dvh - 22px);padding-block:14px}
+ dialog.wide:has(.live-pick) .modal-head{top:-14px;margin:-8px 0 6px;padding-block:6px}
+ .live-pick .chooser-hero img{width:78px;height:80px}
+ .live-pick .chooser-hero p,.live-pick #live-notice{font-size:13px;line-height:1.4}
+ .live-pick .chooser-hero h3{margin:2px 0}
+ .live-pick .live-label{margin:9px 0 5px}
+ .live-pick .model-select{margin-top:8px}
+ .live-pick .live-privacy{margin:11px 0;gap:8px}
+ .live-pick .coach-choice{margin-top:4px}
+}
+@media(max-height:745px) and (min-width:366px){
+ .live-pick .live-label[for=scene-choice]{display:flex;align-items:center;width:34%;min-height:44px;float:left;margin:0}
+ .live-pick #scene-choice{width:66%;min-height:44px;font-size:14px;padding-left:9px}
+}

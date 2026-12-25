@@ -15,6 +15,9 @@ function describe(){
  const privacy=ui.s.prefs.quiet||D.mic.blocked()?'':pc&&cap('coach')?'Whisper versteht Deutsch und Spanisch. ':pc?(cap('phones')?'Whisper erkennt die Wörter. Dein PC prüft auch einzelne Laute. ':'Whisper erkennt deine Stimme am PC. '):'Der Ton bleibt auf diesem Gerät. ';
  const online=model==='codex';
  notice.textContent=input+privacy+(online?'Codex erhält den Gesprächstext und Lernwörter über dein ChatGPT-Konto. Das nutzt dein Codex-Kontingent.':'Dilo sendet die Daten verschlüsselt an deinen PC. Unsloth antwortet lokal.');
+ if(!online&&pc&&automatic()&&cap('coach')){
+   notice.textContent='Das Mikro startet automatisch. Eine Sprechpause sendet den Ton verschlüsselt an deinen PC. Dort erkennt Whisper Deutsch und Spanisch.';
+ }
  const controls=D.$('#feedback-pick'),detail=D.$('#live-feedback-detail');
  if(controls)controls.hidden=available()&&!cap('coach')||selected==='digits';
  if(detail){
