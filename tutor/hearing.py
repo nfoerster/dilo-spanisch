@@ -1,4 +1,4 @@
-"""Reconcile a few short, acoustically confusable function words in spontaneous speech.
+"""Reconcile a few acoustically confusable words in spontaneous speech.
 
 Both independent audio-to-phone decoders must support the same alternative. No lesson
 answer, model correction, previous turn or learner profile is an input to this module.
@@ -19,6 +19,7 @@ VOWELS = {
     "v": "b",
     "ɾ": "r",
     "ŋ": "n",
+    "ɡ": "g",
     "ð": "d",
 }
 
@@ -60,11 +61,22 @@ def indefinite(tokens, limit):
     return "una" if m["a"] else "un"
 
 
+def verb_before_article(tokens, limit):
+    # Whisper occasionally confuses these verbs at the very start of an utterance.
+    # Require the onset and the following article. Keep singular and plural distinct.
+    sounds, p = track(tokens)
+    m = re.match(r"(tengo?|tenemos|metimos)(?=un)", sounds)
+    if not m or min(p[:m.end() + 1]) < limit:
+        return None
+    return "tengo" if m[1] == "teng" else m[1]
+
+
 def reconcile(text, report):
     if not report or not report.get("es") or not report.get("ctc"):
         return text
     value = unicodedata.normalize("NFC", text)
     for pattern, decoder in (
+        (r"^(?:[¿¡])?(?P<word>tengo|tenemos|metimos)\s+(?=una?\b)", verb_before_article),
         (r"(?:(?<=\breserva\s)|^|(?<=^¿))(?P<word>en|a)\s*(?=nombre\b)", booking),
         (r"\b(?P<word>una?)\s+(?=reserva\b)", indefinite),
     ):
@@ -76,5 +88,5 @@ def reconcile(text, report):
         if not one or one != two:
             continue
         word = one.capitalize() if m["word"][0].isupper() else one
-        value = value[: m.start()] + word + " " + value[m.end() :]
+        value = value[: m.start("word")] + word + " " + value[m.end() :]
     return value

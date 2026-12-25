@@ -282,6 +282,12 @@ class CoachingTests(unittest.TestCase):
         self.assertEqual(heard("Tengo un reserva.", "tengounareserba"), "Tengo una reserva.")
         self.assertEqual(heard("Tengo una reserva.", "tengounreserba"), "Tengo un reserva.")
         self.assertEqual(heard("Hablo en nombre de Ana.", yes), "Hablo en nombre de Ana.")
+        self.assertEqual(heard("Metimos una reserva.", yes, "teŋɡunareserba"), "Tengo una reserva.")
+        self.assertEqual(heard("Tengo una reserva.", "tenemosunareserba"), "Tenemos una reserva.")
+        self.assertEqual(heard("¿Tenemos un billete?", "metimosunbijete"), "¿Metimos un billete?")
+        self.assertEqual(heard("Metimos una reserva.", yes, "metimosunareserba"), "Metimos una reserva.")
+        self.assertEqual(heard("Metimos una reserva.", yes, score=40), "Metimos una reserva.")
+        self.assertEqual(heard("Tengo un café.", "tangounkafe"), "Tengo un café.")
 
     def test_parties_and_roles(self):
         lines = [

@@ -22,7 +22,7 @@ def samples(v, text, speaker, speed):
 if __name__ == "__main__":
     v = Voice()
     analyzer = Analyzer()
-    prior = matches = regressions = total = 0
+    prior = matches = regressions = total = onsets = 0
     cases = [(1, 1.10), (0, 1.18), (1, 0.99)] if "--full" in sys.argv else [(1, 1.10)]
     for speaker, speed in cases:
         for name in ("Ana", "Carlos", "Pablo", "María"):
@@ -32,6 +32,7 @@ if __name__ == "__main__":
                 start = time.monotonic()
                 text, lang = recognize(pcm, "auto", live=True)
                 refined = reconcile(text, analyzer.read(pcm))
+                onsets += normalize(refined).startswith("tengo ")
                 goal = f" {word} nombre"
                 before = goal in normalize(text)
                 after = goal in normalize(refined)
@@ -49,5 +50,16 @@ if __name__ == "__main__":
                 prior += before
                 matches += after
                 regressions += before and not after
-    print("Pairs", total, "Whisper", prior, "+ independent phones", matches, "regressions", regressions)
+    print("Pairs", total, "Whisper", prior, "+ independent phones", matches, "regressions", regressions,
+          "intact first word", onsets)
     assert matches >= prior and not regressions and matches >= total * 0.80
+    assert onsets >= total * 0.9
+    if "--full" in sys.argv:
+        for speaker in (0, 1):
+            for actual, other in (("Tengo", "Metimos"), ("Tenemos", "Tengo"), ("Metimos", "Tenemos")):
+                pcm = samples(v, actual + " una reserva en nombre de Ana.", speaker, 1.13 if speaker else 1.04)
+                decoded = analyzer.read(pcm)
+                for given in (actual, other):
+                    heard = reconcile(given + " una reserva en nombre de Ana.", decoded)
+                    assert heard.split()[0] == actual, (speaker, actual, given, heard)
+        print("PASS 12 checks of matched and mismatched initial verbs on two voices")

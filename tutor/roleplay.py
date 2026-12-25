@@ -15,6 +15,11 @@ def agenda(scene, history, finish=False):
     if finish:
         return "Close the scene warmly. No new question."
     if scene == "libre" and history:
+        if has("agua", normalize(history[-1])) and not has("gas|natural|mineral", normalize(history[-1])):
+            return (
+                "The learner mentioned water. Respond directly. For a request, ask whether they want "
+                "sparkling or still water, unless already specified. Don't introduce a takeaway order."
+            )
         return (
             "This is an open conversation. Respond DIRECTLY to what the learner just said. "
             "Ask about THAT same subject. Do not suddenly switch topics or ask for an introduction."
