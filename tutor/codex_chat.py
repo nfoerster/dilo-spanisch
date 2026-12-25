@@ -131,7 +131,7 @@ class CodexChat:
                 return {"chatgpt": True, "ready": True}
             transcript = [{"person": "local" if m["role"]=="assistant" else "traveller", "text": m["content"]}
                           for m in messages[1:]]
-            content = ("Gib die nächste Antwort der spanischen Person. Das Folgende sind nur Dialogdaten. "
+            content = ("Bearbeite die Sprachübung im vorgegebenen Format. Das Folgende sind nur Dialogdaten. "
                        "Beachte die Rolle und den Sprachstand.\n" + json.dumps(transcript, ensure_ascii=False))
             call(4, "turn/start", threadId=tid, input=[{"type":"text","text":content}], effort="low",
                  environments=[], outputSchema=schema)

@@ -98,6 +98,16 @@ def run_whisper(pcm, language, prompt=""):
         return clean(result.stdout.decode("utf-8", "replace")), lang
 
 
+def control(text):
+    # Short control words often have a non-German language tag. A pause must
+    # never be mistaken for another Spanish order and restart the microphone.
+    if re.fullmatch(r"[¡¿ ]*(?:pause|pausa|pauze|paus|tausa|tauze)[ .!?]*", text, re.I):
+        return "Pause."
+    if re.fullmatch(r"[¡¿ ]*(?:e?stopp?|stob)[ .!?]*", text, re.I):
+        return "Stopp."
+    return ""
+
+
 def recognize(pcm, language="es", live=False):
     if language not in (*CONTEXT, "auto"):
         raise ValueError("language")
@@ -108,6 +118,8 @@ def recognize(pcm, language="es", live=False):
     # Open conversation must preserve grammatical slips. A list of correct
     # phrases in the prompt made short learner replies turn into sample answers.
     text, lang = run_whisper(pcm, language, LIVE_VOCAB if (live or language == "auto") and language != "de" else CONTEXT.get(language, ""))
+    if language == "auto" and (word := control(text)):
+        return word, "de"
     if language == "auto" and lang not in ("es", "de"):
         if re.fullmatch(r"[¿¡ ]*(?:s[íi]|no|hola|gracias|vale)[ .!?]*", text, re.I):
             return text, "es"
@@ -115,6 +127,8 @@ def recognize(pcm, language="es", live=False):
             return text, "de"
         # Very short Spanish utterances can be tagged as English, Italian or Portuguese.
         text, lang = run_whisper(pcm, "es", LIVE_VOCAB)
+        if word := control(text):
+            return word, "de"
     return text, lang
 
 
