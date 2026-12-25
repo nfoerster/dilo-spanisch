@@ -10,6 +10,8 @@ import wave
 
 ROOT = Path(os.environ.get("LOCALAPPDATA", ".")) / "Dilo" / "whisper"
 CLI = ROOT / "whisper-cli.exe"
+GPU_CLI = ROOT.parent / "whisper-gpu-b5907" / "whisper-cli.exe"
+_gpu_failed = False
 MODEL = ROOT / "ggml-small-q5_1.bin"
 RATE = 16000
 MAX_BYTES = 15 * RATE * 2
@@ -19,6 +21,11 @@ CONTEXT = {
           "¿A qué hora? A las nueve y cuarto, a las seis y media, a las siete menos cuarto. El billete cuesta veinte euros.",
     "de": "Wie sage ich das auf Spanisch? Ich möchte im Hotel ein Zimmer mit Meerblick buchen. Reise, Café, Urlaub, Essen und Trinken."
 }
+
+
+# A fixed, short vocabulary helps short orders without suggesting any article
+# or example answer for the current exercise. Identical for every conversation.
+LIVE_VOCAB = "Café, cerveza, leche, por favor, agua sin gas, sin nueces."
 
 
 def available():
@@ -63,19 +70,53 @@ def clean(text):
     return text
 
 
-def transcribe(pcm, language="es"):
-    if language not in CONTEXT:
+
+def run_whisper(pcm, language, prompt=""):
+    """Whisper writes text to stdout with -otxt and stdin input. Never pass a reference answer."""
+    global _gpu_failed
+    threads = max(1, min(8, (os.cpu_count() or 8) - 1))
+    candidates = [CLI]
+    if not _gpu_failed and GPU_CLI.is_file():
+        candidates.insert(0, GPU_CLI)
+    for exe in candidates:
+        args = [str(exe), "-m", str(MODEL), "-l", language, "-nt", "-t", str(threads),
+                "-nf", "-otxt", "-bo", "1", "-bs", "2", "-f", "-"]
+        if prompt:
+            args += ["--prompt", prompt]
+        try:
+            result = subprocess.run(args, cwd=exe.parent, input=wav_bytes(pcm), capture_output=True,
+                                    timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            if result.returncode:
+                raise RuntimeError("Whisper nicht bereit")
+        except (OSError, RuntimeError, subprocess.SubprocessError):
+            if exe == CLI:
+                raise
+            _gpu_failed = True
+            continue
+        detected = re.search(rb"auto-detected language: (\w+) \(p = ([0-9.]+)\)", result.stderr)
+        lang = detected[1].decode("ascii") if detected else language
+        return clean(result.stdout.decode("utf-8", "replace")), lang
+
+
+def recognize(pcm, language="es", live=False):
+    if language not in (*CONTEXT, "auto"):
         raise ValueError("language")
     if not has_signal(pcm):
-        return ""
+        return "", language
     if not available():
         raise FileNotFoundError("Whisper fehlt")
-    threads = max(1, min(12, (os.cpu_count() or 8) - 1))
-    args = [str(CLI), "-m", str(MODEL), "-l", language, "-np", "-nt", "-t", str(threads),
-            "-nf", "--prompt", CONTEXT[language], "-otxt", "-bo", "1", "-bs", "2",
-            "-ac", "0", "-f", "-"]
-    result = subprocess.run(args, cwd=ROOT, input=wav_bytes(pcm), capture_output=True,
-                            timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    if result.returncode:
-        raise RuntimeError("Whisper nicht bereit")
-    return clean(result.stdout.decode("utf-8", "replace"))
+    # Open conversation must preserve grammatical slips. A list of correct
+    # phrases in the prompt made short learner replies turn into sample answers.
+    text, lang = run_whisper(pcm, language, LIVE_VOCAB if (live or language == "auto") and language != "de" else CONTEXT.get(language, ""))
+    if language == "auto" and lang not in ("es", "de"):
+        if re.fullmatch(r"[¿¡ ]*(?:s[íi]|no|hola|gracias|vale)[ .!?]*", text, re.I):
+            return text, "es"
+        if re.fullmatch(r"(?:stopp?|pause|weiter|hilfe|noch ?mal|langsam(?:er)?)[ .!?]*", text, re.I):
+            return text, "de"
+        # Very short Spanish utterances can be tagged as English, Italian or Portuguese.
+        text, lang = run_whisper(pcm, "es", LIVE_VOCAB)
+    return text, lang
+
+
+def transcribe(pcm, language="es"):
+    return recognize(pcm, language)[0]

@@ -258,13 +258,26 @@ class Voice:
         self.pt,self.lame,self.np = pt,lameenc,np
         self.voice = pt.PiperVoice.load(folder/"es.onnx")
 
+        self.german = None
+        if (folder/"de.onnx").is_file():
+            try:
+                self.german = pt.PiperVoice.load(folder/"de.onnx")
+            except Exception:
+                pass  # Spanish audio still works on a PC without the optional second voice.
+
+    def speak_de(self, text):
+        return self._audio(self.german, text, None, 1.04) if self.german else ""
+
     def speak(self, es, level):
+        return self._audio(self.voice, es, 1, {"slow":1.45, "basic":1.23}.get(level, 1.13))
+
+    def _audio(self, voice, es, speaker, speed):
         # Speak Spanish responses and brief corrections locally. No SSML, raw phonemes or file output.
         words = re.sub(r"[^\w¿¡'ñáéíóúüÜÁÉÍÓÚ ,.?¡!€:;-]", " ",es, flags=re.UNICODE).replace("€"," euros")
-        cfg = self.pt.SynthesisConfig(speaker_id=1,length_scale=1.23 if level=="basic" else 1.13,noise_scale=.4,noise_w_scale=.29)
+        cfg = self.pt.SynthesisConfig(speaker_id=speaker,length_scale=speed,noise_scale=.4,noise_w_scale=.29)
         samples = []
         np = self.np
-        for part in self.voice.synthesize(words, syn_config=cfg):
+        for part in voice.synthesize(words, syn_config=cfg):
             samples.extend([part.audio_float_array*.87,np.zeros(3850)])
         if not samples:
             return ""
