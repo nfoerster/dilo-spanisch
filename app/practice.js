@@ -99,7 +99,7 @@ function question(t,quiet,hideAudio=false){
  const unveil=quiet||r.feedback||ui.showText||!scene||scene.level==='Basis'||!ui.s.prefs.autoplay;
  return `<div class="dialogue-cue">
  <div class="talker">
-   <div class="person">${art(sc.image||sc.chapter)}<div><b>${e(who)}</b><small>${e(sc.title)}</small></div></div>
+   <div class="person">${art(sc.image||D.chapters[sc.chapter-1].image)}<div><b>${e(who)}</b><small>${e(sc.title)}</small></div></div>
    ${!quiet&&!hideAudio?hearTools(turn.say,'b',true):''}
  </div>
  <div class="other-bubble">${unveil?es(turn.say):btn('unhide','',ic('Eye',16)+'Text zeigen','link')}
@@ -234,8 +234,9 @@ function finish(r){
    const answer=text||(t.k==='read'?l.read.es:l.rule.es),meaning=de||(t.k==='read'?l.read.de:l.rule.de);
    return '<div class="retry-line"><div class="row-copy"><b lang="es">'+e(answer)+'</b><small>'+e(meaning)+'</small></div>'+(s.prefs.quiet?'':play(answer))+'</div>';
  }).join('');
+ const nickname=device.nickname();
  app.innerHTML=`<main class="work"><section class="finish panel"><div class="finish-trophy">${ic('Trophy',34)}</div>
- <h1>${grade!==null&&grade<60?'Weiter so, Norman!':'¡Muy bien, Norman!'}</h1>
+ <h1>${grade!==null&&grade<60?'Weiter so':'¡Muy bien'}${nickname?', '+e(nickname):''}!</h1>
  <p>${e(D.nameFor(r.key))} · Runde abgeschlossen</p>
  ${ended?'<div class="farewell"><div><b lang="es">'+e(ended[0])+'</b><p>'+e(ended[1])+'</p></div>'+(s.prefs.quiet?'':play(ended[0],'b'))+'</div>':''}
  <div class="finish-stats"><div><strong>${clock(r.ms)}</strong><small>Lernzeit</small></div><div><strong>${r.total?r.good+'/'+r.total:r.tasks.length}</strong><small>${r.total?'Sicher':'Schritte'}</small></div><div><strong>${r.spoken}</strong><small>Gesprochen</small></div></div>

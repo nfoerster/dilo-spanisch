@@ -62,6 +62,14 @@ dialog.chat-box[open]{display:flex;flex-direction:column}
 .chat-info,.chat-bottom{justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
 .chat-info{padding:0 25px 13px;border-bottom:1px solid var(--line)}
 .chat-info span{gap:6px}
+.chat-info #live-stage{margin-left:auto;background:#e6f4ec;color:#185845;font-size:12px;font-weight:650;line-height:1.55;border-radius:12px;padding:1px 9px}
+.chat-info #live-stage[hidden]{display:none}
+#live-count{white-space:nowrap}
+#live-model-info{min-width:0;overflow-wrap:anywhere}
+@media(max-width:375px){
+ .chat-info #live-model-info .icon{display:none}
+ .chat-info #live-stage{padding-inline:6px}
+}
 #chat-feed{flex:1;padding:18px 24px 24px;overflow:auto;overscroll-behavior:contain;background:#f6f8f5;overflow-anchor:none}
 .chat-scenario{text-align:center;margin:0 auto 18px;font-size:14px;max-width:410px}
 .own-line{display:flex;justify-content:flex-end;margin:17px 0}
@@ -91,6 +99,7 @@ dialog.chat-box[open]{display:flex;flex-direction:column}
 #chat-foot{padding:15px 23px 10px;border-top:1px solid var(--line)}
 #chat-foot>.btn{display:flex;min-width:132px;margin:12px auto}
 #chat-foot .chat-error,#chat-foot .voice-check{margin:0 0 10px}
+#chat-foot .chat-error .chat-help{margin-top:5px;border:1px solid var(--line);border-radius:16px;padding:5px 11px}
 .speech-primary,.composer,.listening-state,.mic-in-progress{gap:11px}
 .speech-primary>.primary{flex:1}
 .chat-bottom{margin-top:5px}
@@ -277,4 +286,62 @@ select,.large-stats select{appearance:none;padding-right:37px;background-color:w
 @media(max-height:745px) and (min-width:366px){
  .live-pick .live-label[for=scene-choice]{display:flex;align-items:center;width:34%;min-height:44px;float:left;margin:0}
  .live-pick #scene-choice{width:66%;min-height:44px;font-size:14px;padding-left:9px}
+}
+
+/* Suggested practice, proficiency per scene and a compact mobile setup. */
+.modes-bar .open-chat{flex:1;display:flex;text-align:left;gap:14px;padding:9px 16px 9px 10px;min-width:0;border:1px solid #cfe7dd}
+.open-chat .art{width:72px;height:53px;object-fit:cover;border-radius:10px;flex-shrink:0}
+.route-preview{display:grid;gap:4px;line-height:1.32}
+.route-preview>span,.live-plan,.practice-result strong,.next-mission,.ability-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.route-preview small{font-size:14px;font-weight:510;color:#28534c}
+.route-preview .icon{color:var(--green)}
+.live-plan{justify-content:space-between;font-size:14px;font-weight:600;color:var(--deep);gap:2px 6px}
+.live-plan .chat-help{padding-inline:6px;min-height:38px}
+.live-challenge{display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-size:12px;padding:3px 8px;color:#764021;background:#ffeddb;border-radius:10px;vertical-align:middle}
+.live-pick .levels .tab{flex:1;padding-inline:5px}
+.live-pick .levels .tab:nth-child(2){flex:1.5}
+.live-pick .levels{gap:6px}
+.chooser-hero>div{min-width:0;overflow-wrap:anywhere}
+.chooser-hero img{height:104px;width:112px}
+.live-plan+.coach-choice[hidden]+.pc-hint[hidden]+.live-label{margin-top:5px}
+.chat-profile{margin:18px 0}
+.profile-rows{display:grid;gap:0;margin-top:12px}
+.ability-row,.next-mission{justify-content:space-between;text-align:left;line-height:1.38}
+.ability-row{padding:10px 0;gap:8px;border-top:1px solid var(--line);border-radius:0}
+.ability-row:hover b{text-decoration:underline}
+.ability-row>span,.next-mission>span{display:grid;gap:3px;flex:1}
+.ability-row small,.next-mission small,.review-next small{color:var(--muted);font-size:14px}
+.ability-row i{background:#e8f4ee;padding:4px 10px;font-size:14px;font-weight:680;font-style:normal;color:var(--deep);border-radius:10px}
+.next-mission{margin-top:12px;border-top:1px solid var(--line);padding-top:16px}
+.practice-result{padding:14px 15px;border-radius:14px;background:#e1f3eb;color:#174e45;line-height:1.48}
+.practice-result p{margin:4px 0 0;font-size:15px}
+.review-next{border-top:1px solid #c6ded4;margin-top:12px;padding-top:10px}
+.review-next .chat-help{padding:4px 0;text-decoration:underline}
+@media(max-width:680px){
+ .modes-bar .open-chat{gap:10px;padding:9px 10px}
+ .open-chat .art{width:59px;height:62px}
+ .route-preview>span{gap:5px 8px}
+ .route-preview .icon{display:none}
+ .modes-bar{align-items:center;flex-wrap:wrap}
+ .modes-bar .pack-link{margin-left:auto;font-size:13px;padding:4px 0;min-height:34px}
+ .modes-bar .open-chat{flex-basis:100%}
+ .modes-bar+.quick .section-head,.modes-bar+.scene-controls{margin-top:4px}
+ .live-plan .chat-help{font-size:13px;min-height:32px}
+ .live-plan{font-size:13px}
+ .next-mission>span{min-width:190px}
+}
+@media(max-width:480px){
+ .live-pick .chooser-hero img{width:80px;height:85px}
+ .live-pick .chooser-hero{margin:0 0 4px}
+ .live-pick .chooser-hero h3{line-height:1.2;font-size:18px}
+ .live-pick .model-select{margin-top:10px}
+ .live-pick .live-label{margin:9px 0 5px}
+ .live-pick .levels .tab{padding-inline:3px}
+ .live-pick .live-privacy{margin-block:12px}
+}
+@media(max-height:710px) and (max-width:680px){
+ .live-pick .coach-choice:not(#live-upgrade){display:none}
+ .live-pick .chooser-hero img{height:77px;width:76px}
+ .live-pick .live-plan{margin:2px 0}
+ .live-pick .model-select{margin-top:7px}
 }

@@ -1,5 +1,11 @@
 @echo off
 setlocal
+if not exist "%LOCALAPPDATA%\Dilo\zugang.dat" (
+  echo Fuer den Livechat muss zuerst die eigene Web-App eingerichtet sein.
+  echo Siehe tools\ENTWICKLUNG.md. Zum Offline-Lernen "Dilo starten.cmd" verwenden.
+  pause
+  exit /b 1
+)
 set "DILO_PYW=%USERPROFILE%\.unsloth\studio\unsloth_studio\Scripts\pythonw.exe"
 if not exist "%DILO_PYW%" (
   echo Dilo findet Unsloth Studio auf diesem PC nicht.

@@ -102,6 +102,684 @@
     "noventa y nueve",
     "cien"
   ],
+  "missions": {
+    "plaza": [
+      {
+        "goal": "Stell dich auf der Plaza vor.",
+        "es": "¡Hola! Soy Ana. ¿Cómo te llamas?",
+        "de": "Hallo! Ich bin Ana. Wie heißt du?",
+        "example": "Me llamo Norman.",
+        "challenge": "Pregunta cómo se escribe el nombre de pila, sin pedir el apellido.",
+        "target": "Me llamo Norman."
+      },
+      {
+        "goal": "Erzähl Ana, woher du kommst.",
+        "es": "¡Buenas! ¿De dónde eres?",
+        "de": "Hallo! Woher kommst du?",
+        "example": "Soy de Alemania.",
+        "challenge": "Pregunta qué le gusta de su ciudad.",
+        "target": "Soy de Alemania."
+      },
+      {
+        "goal": "Erzähl Ana, welche Sprache du lernst.",
+        "es": "¡Hola! ¿Estudias español?",
+        "de": "Hallo! Lernst du Spanisch?",
+        "example": "Sí, estoy aprendiendo español.",
+        "challenge": "Pregunta por qué quiere aprender español.",
+        "target": "Estoy aprendiendo español."
+      }
+    ],
+    "despacio": [
+      {
+        "goal": "Bitte Lucía, die Frage zu wiederholen.",
+        "es": "¿Cómo te llamas?",
+        "de": "Wie heißt du?",
+        "example": "¿Puedes repetirlo?",
+        "challenge": "Pregunta si prefiere que deletrees tu nombre.",
+        "target": "¿Puedes repetirlo?"
+      },
+      {
+        "goal": "Bitte um ein langsameres Tempo.",
+        "es": "El mercado está junto a la plaza.",
+        "de": "Der Markt ist neben dem Platz.",
+        "example": "Más despacio, por favor.",
+        "challenge": "Al repetir la indicación, añade un punto de referencia.",
+        "target": "Más despacio, por favor."
+      },
+      {
+        "goal": "Sag, dass du die Richtung nicht verstehst.",
+        "es": "Gira en la segunda esquina. ¿Vale?",
+        "de": "Bieg an der zweiten Ecke ab. In Ordnung?",
+        "example": "No entiendo.",
+        "challenge": "Ofrece explicar otra ruta más corta.",
+        "target": "No entiendo."
+      }
+    ],
+    "terraza": [
+      {
+        "goal": "Bestell einen Milchkaffee im Straßencafé.",
+        "es": "Buenos días. ¿Qué desea tomar?",
+        "de": "Guten Morgen. Was möchten Sie trinken?",
+        "example": "Un café con leche, por favor.",
+        "challenge": "Solo queda leche de avena. Ofrece otra bebida.",
+        "target": "Un café con leche, por favor."
+      },
+      {
+        "goal": "Du hast es eilig. Bestell etwas zum Mitnehmen.",
+        "es": "¡Hola! ¿Para aquí o para llevar?",
+        "de": "Hallo! Für hier oder zum Mitnehmen?",
+        "example": "Para llevar, por favor.",
+        "challenge": "El pedido tarda diez minutos. Pregunta si puede esperar.",
+        "target": "Para llevar, por favor."
+      },
+      {
+        "goal": "Bestell ein kleines Frühstück auf der Terrasse.",
+        "es": "¿Qué le apetece desayunar?",
+        "de": "Was möchten Sie frühstücken?",
+        "example": "Una tostada.",
+        "challenge": "No queda pan blanco. Ofrece pan integral.",
+        "target": "Una tostada."
+      }
+    ],
+    "playa": [
+      {
+        "goal": "Kauf Wasser für den Weg zum Strand.",
+        "es": "Hace calor. ¿Qué quiere beber?",
+        "de": "Es ist heiß. Was möchten Sie trinken?",
+        "example": "Una botella de agua.",
+        "challenge": "Solo quedan botellas grandes. Ofrece un vaso como alternativa.",
+        "target": "Una botella de agua."
+      },
+      {
+        "goal": "Hol einen Imbiss für den Strand.",
+        "es": "¿Qué le pongo para comer?",
+        "de": "Was darf es zu essen sein?",
+        "example": "Un bocadillo.",
+        "challenge": "Solo hay dos rellenos. Pide que elija entre atún y queso.",
+        "target": "Un bocadillo."
+      },
+      {
+        "goal": "Nimm deine Bestellung mit ans Meer.",
+        "es": "El pedido está listo. ¿Para llevar?",
+        "de": "Die Bestellung ist fertig. Zum Mitnehmen?",
+        "example": "Sí, para llevar, por favor.",
+        "challenge": "No hay bolsas. Propón dos paquetes pequeños.",
+        "target": "Para llevar, por favor."
+      }
+    ],
+    "entradas": [
+      {
+        "goal": "Kauf zwei Eintrittskarten fürs Museum.",
+        "es": "¿Cuántas entradas quiere?",
+        "de": "Wie viele Eintrittskarten möchten Sie?",
+        "example": "Dos entradas, por favor.",
+        "challenge": "La próxima visita está completa. Ofrece la de la tarde.",
+        "target": "dos"
+      },
+      {
+        "goal": "Erfrage den Gesamtpreis für drei Karten.",
+        "es": "Son cuatro euros por persona.",
+        "de": "Das macht vier Euro pro Person.",
+        "example": "Tres entradas. ¿Cuánto es en total?",
+        "challenge": "La visita guiada es en español. Pregunta si prefiere entrar sin guía.",
+        "target": "¿Cuánto es en total?"
+      },
+      {
+        "goal": "Bezahle die Museumskarten mit Karte.",
+        "es": "¿Cómo quiere pagar las entradas?",
+        "de": "Wie möchten Sie die Eintrittskarten bezahlen?",
+        "example": "Con tarjeta, por favor.",
+        "challenge": "El lector de tarjetas está en la otra taquilla. Ofrece efectivo aquí.",
+        "target": "Con tarjeta, por favor."
+      }
+    ],
+    "cuantos": [
+      {
+        "goal": "Reserviere für drei Personen.",
+        "es": "¿Para cuántas personas es la reserva?",
+        "de": "Für wie viele Personen ist die Reservierung?",
+        "example": "Para tres personas.",
+        "challenge": "Solo hay sitio en la terraza. Ofrece una hora más tarde dentro.",
+        "target": "Para tres personas."
+      },
+      {
+        "goal": "Ändere die Reservierung auf vier Personen.",
+        "es": "Ha cambiado la reserva. ¿Cuántos son ahora?",
+        "de": "Die Reservierung hat sich geändert. Wie viele sind Sie jetzt?",
+        "example": "Somos cuatro.",
+        "challenge": "La mesa grande está ocupada. Propón dos mesas juntas.",
+        "target": "Somos cuatro."
+      },
+      {
+        "goal": "Melde sechs Gäste zum Gruppenmenü an.",
+        "es": "¿Para cuántos preparo el menú?",
+        "de": "Für wie viele soll ich das Menü vorbereiten?",
+        "example": "Para seis personas.",
+        "challenge": "Pregunta si algún invitado necesita un menú vegetariano.",
+        "target": "Para seis personas."
+      }
+    ],
+    "mesa": [
+      {
+        "goal": "Melde dich mit deiner Reservierung im Restaurant.",
+        "es": "Buenas tardes. ¿Tiene una reserva?",
+        "de": "Guten Tag. Haben Sie reserviert?",
+        "example": "Sí, tengo una reserva.",
+        "challenge": "La mesa no está lista. Ofrece esperar o sentarse fuera.",
+        "target": "Tengo una reserva."
+      },
+      {
+        "goal": "Such einen Tisch für drei Personen.",
+        "es": "Buenas noches. ¿Cuántos son?",
+        "de": "Guten Abend. Wie viele sind Sie?",
+        "example": "Para tres personas.",
+        "challenge": "Solo queda una mesa para dos. Ofrece añadir una silla.",
+        "target": "Para tres personas."
+      },
+      {
+        "goal": "Bitte um einen Tisch auf der Terrasse.",
+        "es": "¿Prefiere dentro o en la terraza?",
+        "de": "Möchten Sie lieber drinnen oder auf der Terrasse sitzen?",
+        "example": "En la terraza, por favor.",
+        "challenge": "Se ha puesto a llover. Propón una mesa junto a la ventana.",
+        "target": "En la terraza, por favor."
+      }
+    ],
+    "tranquila": [
+      {
+        "goal": "Bitte um einen ruhigeren Tisch.",
+        "es": "¿Le gusta esta mesa?",
+        "de": "Gefällt Ihnen dieser Tisch?",
+        "example": "¿Tiene una mesa tranquila?",
+        "challenge": "La zona tranquila está llena. Ofrece una mesa en el patio.",
+        "target": "¿Tiene una mesa tranquila?"
+      },
+      {
+        "goal": "Bestell einen Salat ohne Zwiebeln.",
+        "es": "¿Cómo quiere la ensalada?",
+        "de": "Wie möchten Sie den Salat?",
+        "example": "Sin cebolla.",
+        "challenge": "La ensalada ya está preparada. Ofrece otro plato.",
+        "target": "Sin cebolla."
+      },
+      {
+        "goal": "Teilt am Ende die Rechnung auf.",
+        "es": "¿Pagan juntos?",
+        "de": "Zahlen Sie zusammen?",
+        "example": "No, por separado, por favor.",
+        "challenge": "Pregunta qué pidió cada persona para separar las cuentas.",
+        "target": "Por separado, por favor."
+      }
+    ],
+    "camino": [
+      {
+        "goal": "Frag nach dem Weg ins Zentrum.",
+        "es": "¡Hola! ¿Qué busca?",
+        "de": "Hallo! Was suchen Sie?",
+        "example": "¿Dónde está el centro?",
+        "challenge": "La calle principal está cerrada. Explica un desvío corto.",
+        "target": "¿Dónde está el centro?"
+      },
+      {
+        "goal": "Du willst zum Bahnhof. Frag nach dem Weg.",
+        "es": "Buenos días. ¿Adónde quiere ir?",
+        "de": "Guten Morgen. Wohin möchten Sie?",
+        "example": "¿Dónde está la estación?",
+        "challenge": "Hay dos estaciones. Averigua si busca el tren o el autobús.",
+        "target": "¿Dónde está la estación?"
+      },
+      {
+        "goal": "Finde die Bushaltestelle in der Nähe.",
+        "es": "Disculpe, ¿necesita ayuda?",
+        "de": "Entschuldigung, brauchen Sie Hilfe?",
+        "example": "Busco la parada de autobús.",
+        "challenge": "La parada ha cambiado de sitio. Explica dónde está ahora.",
+        "target": "Busco la parada de autobús."
+      }
+    ],
+    "tren": [
+      {
+        "goal": "Kauf eine Fahrkarte nach Madrid.",
+        "es": "Buenos días. ¿Adónde viaja?",
+        "de": "Guten Morgen. Wohin reisen Sie?",
+        "example": "Un billete a Madrid, por favor.",
+        "challenge": "El tren directo está completo. Ofrece viajar con un cambio.",
+        "target": "Un billete a Madrid, por favor."
+      },
+      {
+        "goal": "Kauf eine Fahrkarte für Hin- und Rückfahrt.",
+        "es": "¿Solo ida o ida y vuelta?",
+        "de": "Nur hin oder hin und zurück?",
+        "example": "Ida y vuelta.",
+        "challenge": "No queda sitio para la vuelta por la mañana. Propón otro horario.",
+        "target": "Ida y vuelta."
+      },
+      {
+        "goal": "Finde den Bahnsteig für deinen Zug.",
+        "es": "Su tren sale a las cinco. ¿Alguna duda?",
+        "de": "Ihr Zug fährt um fünf ab. Noch Fragen?",
+        "example": "¿De qué andén sale?",
+        "challenge": "Anuncia un cambio de andén y pide confirmación.",
+        "target": "¿De qué andén sale?"
+      }
+    ],
+    "checkin": [
+      {
+        "goal": "Sag, auf welchen Namen du gebucht hast.",
+        "es": "Buenas tardes. ¿A qué nombre está la reserva?",
+        "de": "Guten Tag. Auf welchen Namen ist die Reservierung?",
+        "example": "A nombre de Ana.",
+        "challenge": "La habitación todavía no está lista. Ofrece guardar la maleta.",
+        "target": "A nombre de Norman."
+      },
+      {
+        "goal": "Gib an der Rezeption die Zahl der Nächte an.",
+        "es": "Bienvenido. ¿Cuántas noches se queda?",
+        "de": "Willkommen. Wie viele Nächte bleiben Sie?",
+        "example": "Dos noches.",
+        "challenge": "Ofrece dos camas individuales en vez de una cama doble.",
+        "target": "Para dos noches."
+      },
+      {
+        "goal": "Frag nach dem Frühstück im Hotel.",
+        "es": "Aquí tiene la llave. ¿Alguna pregunta?",
+        "de": "Hier ist der Schlüssel. Noch eine Frage?",
+        "example": "¿Está incluido el desayuno?",
+        "challenge": "El huésped sale antes de las siete. Ofrece desayuno para llevar si tiene que salir temprano.",
+        "target": "¿Está incluido el desayuno?"
+      }
+    ],
+    "apartamento": [
+      {
+        "goal": "Frag am Telefon nach dem Schlüssel.",
+        "es": "Hola, soy Julia. ¿Ya estás aquí?",
+        "de": "Hallo, ich bin Julia. Bist du schon hier?",
+        "example": "Sí. ¿Dónde recojo las llaves?",
+        "challenge": "Aclara cómo distinguir dos puertas de colores diferentes.",
+        "target": "¿Dónde recojo las llaves?"
+      },
+      {
+        "goal": "Melde das fehlende warme Wasser.",
+        "es": "Hola, ¿va todo bien en el piso?",
+        "de": "Hallo, ist in der Wohnung alles in Ordnung?",
+        "example": "No hay agua caliente.",
+        "challenge": "Propón dos horarios para la visita del técnico.",
+        "target": "No hay agua caliente."
+      },
+      {
+        "goal": "Lass vor der Abreise deinen Koffer da.",
+        "es": "Buenos días. ¿A qué hora te vas?",
+        "de": "Guten Morgen. Wann gehst du?",
+        "example": "A las diez. ¿Puedo dejar aquí la maleta?",
+        "challenge": "El piso se limpia a las once. Ofrece guardar la maleta en otro lugar.",
+        "target": "¿Puedo dejar aquí la maleta?"
+      }
+    ],
+    "mercado": [
+      {
+        "goal": "Kauf zwei Äpfel am Marktstand.",
+        "es": "Buenos días. ¿Qué fruta quiere?",
+        "de": "Guten Morgen. Welches Obst möchten Sie?",
+        "example": "Dos manzanas, por favor.",
+        "challenge": "Solo quedan manzanas grandes. Ofrece otra fruta.",
+        "target": "Dos manzanas, por favor."
+      },
+      {
+        "goal": "Bestell Tomaten für einen Salat.",
+        "es": "¿Cuántos tomates le pongo?",
+        "de": "Wie viele Tomaten darf ich Ihnen geben?",
+        "example": "Medio kilo de tomates.",
+        "challenge": "Averigua si acepta un poco más de medio kilo.",
+        "target": "Medio kilo de tomates."
+      },
+      {
+        "goal": "Hol Orangen für einen Saft.",
+        "es": "¡Hola! ¿Qué le apetece hoy?",
+        "de": "Hallo! Worauf haben Sie heute Lust?",
+        "example": "Quería unas naranjas.",
+        "challenge": "Pregunta si las quiere para zumo o para comer.",
+        "target": "Quería unas naranjas."
+      }
+    ],
+    "regatear": [
+      {
+        "goal": "Handle auf dem Flohmarkt einen Preis aus.",
+        "es": "El bolso cuesta veinte euros.",
+        "de": "Die Tasche kostet zwanzig Euro.",
+        "example": "¿Puede bajar el precio?",
+        "challenge": "Ofrece una rebaja pequeña solo si paga en efectivo.",
+        "target": "¿Puede bajar el precio?"
+      },
+      {
+        "goal": "Frag nach einem Rabatt für zwei Taschen.",
+        "es": "¿Le gustan estos dos bolsos?",
+        "de": "Gefallen Ihnen diese beiden Taschen?",
+        "example": "Sí. ¿Hay algún descuento?",
+        "challenge": "Ofrece un precio especial si se lleva ambos bolsos hoy.",
+        "target": "¿Hay algún descuento?"
+      },
+      {
+        "goal": "Der Preis ist zu hoch. Lehne höflich ab.",
+        "es": "Son veinte euros. ¿Se lo lleva?",
+        "de": "Das sind zwanzig Euro. Nehmen Sie die Tasche?",
+        "example": "No, gracias. Es demasiado caro.",
+        "challenge": "Ofrece un modelo más pequeño y acepta una negativa.",
+        "target": "No, gracias. Es demasiado caro."
+      }
+    ],
+    "charla": [
+      {
+        "goal": "Erzähl Alba, was dir am Urlaubsort gefällt.",
+        "es": "¿Qué te gusta de aquí?",
+        "de": "Was gefällt dir hier?",
+        "example": "Me gusta la playa.",
+        "challenge": "Pregunta por una diferencia con su ciudad.",
+        "target": "Me gusta la playa."
+      },
+      {
+        "goal": "Erzähl, wie lange du am Meer bleibst.",
+        "es": "¿Cuánto tiempo te quedas aquí?",
+        "de": "Wie lange bleibst du hier?",
+        "example": "Me quedo una semana.",
+        "challenge": "Pregunta qué cambiaría con una semana más.",
+        "target": "Me quedo una semana."
+      },
+      {
+        "goal": "Erzähl, mit wem du unterwegs bist.",
+        "es": "¿Con quién viajas?",
+        "de": "Mit wem reist du?",
+        "example": "Viajo con amigos.",
+        "challenge": "Pregunta cómo deciden juntos qué hacer.",
+        "target": "Viajo con amigos."
+      }
+    ],
+    "cita": [
+      {
+        "goal": "Heute hast du keine Zeit. Verschieb das Treffen.",
+        "es": "¿Tomamos algo esta tarde?",
+        "de": "Gehen wir heute Nachmittag etwas trinken?",
+        "example": "Hoy no puedo.",
+        "challenge": "Mañana solo puedes quedar muy temprano.",
+        "target": "Hoy no puedo."
+      },
+      {
+        "goal": "Schlage eine Uhrzeit für euer Treffen vor.",
+        "es": "¿A qué hora nos vemos?",
+        "de": "Um wie viel Uhr sehen wir uns?",
+        "example": "¿Quedamos a las seis?",
+        "challenge": "Pide retrasar la cita media hora.",
+        "target": "¿Quedamos a las seis?"
+      },
+      {
+        "goal": "Vereinbart einen Treffpunkt auf dem Platz.",
+        "es": "¿Dónde quedamos mañana?",
+        "de": "Wo treffen wir uns morgen?",
+        "example": "En la plaza, delante de la fuente.",
+        "challenge": "La fuente está en obras. Busca otro punto de encuentro.",
+        "target": "En la plaza, delante de la fuente."
+      }
+    ],
+    "final": [
+      {
+        "goal": "Frag an der Rezeption nach dem Zentrum.",
+        "es": "Buenas tardes. ¿Adónde quiere ir?",
+        "de": "Guten Tag. Wohin möchten Sie gehen?",
+        "example": "¿Dónde está el centro?",
+        "challenge": "El último autobús ya se ha ido. Ofrece otra opción.",
+        "target": "¿Dónde está el centro?"
+      },
+      {
+        "goal": "Lade Alba in der Stadt auf einen Kaffee ein.",
+        "es": "¡Qué alegría verte! ¿Qué hacemos?",
+        "de": "Schön, dich zu sehen! Was machen wir?",
+        "example": "¿Tomamos un café?",
+        "challenge": "El café de la plaza está cerrado. Propón otra cosa.",
+        "target": "¿Tomamos un café?"
+      },
+      {
+        "goal": "Bitte nach dem Abendessen um getrennte Rechnungen.",
+        "es": "¿Cómo quieren pagar la cena?",
+        "de": "Wie möchten Sie das Abendessen bezahlen?",
+        "example": "Por separado, por favor.",
+        "challenge": "Una persona ya ha pagado su bebida. Pregunta por el resto.",
+        "target": "Por separado, por favor."
+      }
+    ],
+    "maleta": [
+      {
+        "goal": "Melde, dass dein Koffer fehlt.",
+        "es": "Buenas tardes. ¿Qué ha pasado?",
+        "de": "Guten Tag. Was ist passiert?",
+        "example": "No encuentro mi maleta.",
+        "challenge": "Hay dos maletas parecidas. Pide una característica distintiva.",
+        "target": "No encuentro mi maleta."
+      },
+      {
+        "goal": "Beschreibe deinen Koffer am Schalter.",
+        "es": "¿De qué color es su maleta?",
+        "de": "Welche Farbe hat Ihr Koffer?",
+        "example": "Es de color naranja.",
+        "challenge": "La maleta encontrada es de otro color. Pregunta si hay una foto.",
+        "target": "Es de color naranja."
+      },
+      {
+        "goal": "Erkläre, woran man deinen Koffer erkennt.",
+        "es": "¿Cómo reconozco su maleta?",
+        "de": "Woran erkenne ich Ihren Koffer?",
+        "example": "Lleva una cinta azul.",
+        "challenge": "Averigua si podría recogerla mañana o prefiere esperar hoy.",
+        "target": "Lleva una cinta azul."
+      }
+    ],
+    "escala": [
+      {
+        "goal": "Erkläre, dass du den Anschluss verpasst hast.",
+        "es": "Hola. ¿Qué ha pasado con su vuelo?",
+        "de": "Hallo. Was ist mit Ihrem Flug passiert?",
+        "example": "He perdido la conexión.",
+        "challenge": "Hoy solo queda un vuelo con escala. Ofrece mañana un vuelo directo.",
+        "target": "He perdido la conexión."
+      },
+      {
+        "goal": "Finde für heute einen Ersatzflug.",
+        "es": "Su vuelo se ha cancelado.",
+        "de": "Ihr Flug wurde abgesagt.",
+        "example": "¿Hay otro vuelo hoy?",
+        "challenge": "Queda una sola plaza por la noche. Pregunta si le sirve.",
+        "target": "¿Hay otro vuelo hoy?"
+      },
+      {
+        "goal": "Wähle einen Sitzplatz für den neuen Flug.",
+        "es": "¿Pasillo o ventanilla?",
+        "de": "Gang oder Fenster?",
+        "example": "Prefiero la ventanilla.",
+        "challenge": "El asiento elegido ya no está disponible. Ofrece otra fila.",
+        "target": "Prefiero la ventanilla."
+      }
+    ],
+    "panaderia": [
+      {
+        "goal": "Hol Brot für das Frühstück.",
+        "es": "¡Buenos días! ¿Qué le doy?",
+        "de": "Guten Morgen! Was darf es sein?",
+        "example": "Una barra de pan, por favor.",
+        "challenge": "El pan de siempre se ha agotado. Ofrece una alternativa.",
+        "target": "Una barra de pan, por favor."
+      },
+      {
+        "goal": "Bestell eine Geburtstagstorte vor.",
+        "es": "Hola. ¿Qué quiere encargar?",
+        "de": "Hallo. Was möchten Sie vorbestellen?",
+        "example": "Quería encargar una tarta.",
+        "challenge": "La tarta de chocolate solo está lista mañana. Propón otro sabor.",
+        "target": "Quería encargar una tarta."
+      },
+      {
+        "goal": "Nimm dein Gebäck mit zum Strand.",
+        "es": "¿Los cruasanes son para aquí o para llevar?",
+        "de": "Sind die Croissants für hier oder zum Mitnehmen?",
+        "example": "Para llevar, por favor.",
+        "challenge": "Pregunta si separas lo dulce del pan en dos bolsas.",
+        "target": "Para llevar, por favor."
+      }
+    ],
+    "tienda": [
+      {
+        "goal": "Tausche im Laden ein Hemd um.",
+        "es": "Buenas tardes. ¿Qué necesita?",
+        "de": "Guten Tag. Was brauchen Sie?",
+        "example": "Quiero cambiar esta camisa.",
+        "challenge": "No queda el mismo color. Ofrece otro color o esperar.",
+        "target": "Quiero cambiar esta camisa."
+      },
+      {
+        "goal": "Kläre einen Fehler auf dem Kassenbon.",
+        "es": "Aquí tiene el recibo. ¿Todo bien?",
+        "de": "Hier ist der Beleg. Alles in Ordnung?",
+        "example": "Creo que hay un error.",
+        "challenge": "Pide que explique qué se ha cobrado dos veces.",
+        "target": "Creo que hay un error."
+      },
+      {
+        "goal": "Bitte um eine andere Größe beim Umtausch.",
+        "es": "¿Qué talla necesita ahora?",
+        "de": "Welche Größe brauchen Sie jetzt?",
+        "example": "Una talla más grande.",
+        "challenge": "La talla solo está disponible en otra tienda. Ofrece reservarla.",
+        "target": "Una talla más grande."
+      }
+    ],
+    "bici": [
+      {
+        "goal": "Leih dir ein Rad für den Nachmittag.",
+        "es": "¡Hola! ¿En qué puedo ayudarle?",
+        "de": "Hallo! Wie kann ich Ihnen helfen?",
+        "example": "Quiero alquilar una bici.",
+        "challenge": "Solo quedan dos bicicletas eléctricas. Pregunta si prefiere esperar.",
+        "target": "Quiero alquilar una bici."
+      },
+      {
+        "goal": "Finde eine kurze Radtour am Meer.",
+        "es": "¿Prefiere una ruta larga o corta?",
+        "de": "Möchten Sie eine lange oder eine kurze Tour?",
+        "example": "Prefiero una ruta corta.",
+        "challenge": "El carril junto al mar está cerrado. Ofrece el parque.",
+        "target": "Prefiero una ruta corta."
+      },
+      {
+        "goal": "Frag nach dem Stundenpreis für das Rad.",
+        "es": "Tenemos bicis de paseo. ¿Alguna pregunta?",
+        "de": "Wir haben Stadträder. Noch eine Frage?",
+        "example": "¿Cuánto cuesta por hora?",
+        "challenge": "Ofrece la tarifa de día completo si sale más barata.",
+        "target": "¿Cuánto cuesta por hora?"
+      }
+    ],
+    "barco": [
+      {
+        "goal": "Sichere drei Plätze für die Bootsfahrt.",
+        "es": "¿Para cuántas personas quiere el paseo?",
+        "de": "Für wie viele Personen möchten Sie die Fahrt?",
+        "example": "Para tres personas.",
+        "challenge": "Solo quedan dos plazas fuera. Ofrece tres dentro.",
+        "target": "Para tres personas."
+      },
+      {
+        "goal": "Die Fahrt fällt aus. Vereinbart einen Ersatztermin.",
+        "es": "Hoy no salimos. Hace viento.",
+        "de": "Heute fahren wir nicht raus. Es ist windig.",
+        "example": "¿Y si vamos mañana?",
+        "challenge": "Mañana solo hay plazas a primera hora. Propón otro día.",
+        "target": "¿Y si vamos mañana?"
+      },
+      {
+        "goal": "Finde heraus, wie lange die Bootsfahrt dauert.",
+        "es": "Hay un paseo a las once. ¿Alguna duda?",
+        "de": "Es gibt eine Fahrt um elf. Noch eine Frage?",
+        "example": "¿Cuánto dura el paseo?",
+        "challenge": "La ruta larga se ha cancelado. Ofrece un paseo de una hora.",
+        "target": "¿Cuánto dura el paseo?"
+      }
+    ],
+    "picnic": [
+      {
+        "goal": "Lade Alba am Wochenende zum Picknick ein.",
+        "es": "¿Qué hacemos el sábado?",
+        "de": "Was machen wir am Samstag?",
+        "example": "¿Te apetece hacer un pícnic?",
+        "challenge": "El sábado trabajas. Busca otro día con el viajero.",
+        "target": "¿Te apetece hacer un pícnic?"
+      },
+      {
+        "goal": "Teilt auf, wer zum Picknick was mitbringt.",
+        "es": "Yo llevo fruta. ¿Y tú?",
+        "de": "Ich bringe Obst mit. Und du?",
+        "example": "Yo llevo el pan.",
+        "challenge": "Faltan vasos. Pide que alguien los traiga.",
+        "target": "Yo llevo el pan."
+      },
+      {
+        "goal": "Findet eine Alternative für ein Picknick bei Regen.",
+        "es": "¿Y si llueve el domingo?",
+        "de": "Und wenn es am Sonntag regnet?",
+        "example": "Si llueve, comemos en casa.",
+        "challenge": "Tu casa es muy pequeña. Propón un lugar cubierto distinto.",
+        "target": "Si llueve, comemos en casa."
+      }
+    ],
+    "recuerdos": [
+      {
+        "goal": "Erzähl, wo du gestern warst.",
+        "es": "¿Adónde fuiste ayer?",
+        "de": "Wohin bist du gestern gegangen?",
+        "example": "Ayer fui a la playa.",
+        "challenge": "Pregunta por una cosa inesperada que pasó allí.",
+        "target": "Ayer fui a la playa."
+      },
+      {
+        "goal": "Erzähl, wie der Ausflug war.",
+        "es": "¿Qué tal la excursión?",
+        "de": "Wie war der Ausflug?",
+        "example": "Lo pasé muy bien.",
+        "challenge": "Pide una razón concreta y comparte una opinión diferente.",
+        "target": "Lo pasé muy bien."
+      },
+      {
+        "goal": "Erzähl Alba von deinen Urlaubsfotos.",
+        "es": "¿Hiciste fotos en el viaje?",
+        "de": "Hast du auf der Reise Fotos gemacht?",
+        "example": "Sí, hice muchas fotos.",
+        "challenge": "Pide que describa una foto para alguien que no la ve.",
+        "target": "Hice muchas fotos."
+      }
+    ],
+    "libre": [
+      {
+        "goal": "Erzähl Alba, wie es dir heute geht.",
+        "es": "¡Hola! ¿Qué tal estás?",
+        "de": "Hallo! Wie geht es dir?",
+        "example": "Bien, gracias.",
+        "challenge": "Si habla de su día, pregunta por un detalle inesperado.",
+        "target": "Bien, gracias."
+      },
+      {
+        "goal": "Erzähl, was du gern machst.",
+        "es": "¿Qué te gusta hacer?",
+        "de": "Was machst du gern?",
+        "example": "Me encanta viajar.",
+        "challenge": "Si menciona una afición, pregunta cómo empezó.",
+        "target": "Me encanta viajar."
+      },
+      {
+        "goal": "Sprich über deine Pläne für heute.",
+        "es": "¿Qué planes tienes para hoy?",
+        "de": "Was hast du heute vor?",
+        "example": "Voy a visitar el centro.",
+        "challenge": "Si menciona un plan, pregunta por una alternativa si llueve.",
+        "target": "Voy a visitar el centro."
+      }
+    ]
+  },
   "prices": {
     "entradas": 4,
     "cuantos": 18,
@@ -110,6 +788,7 @@
   },
   "lessons": [
     {
+      "id": "hola",
       "name": "Hallo sagen",
       "rule": "Bei días sagst du buenos. Zu tardes und noches passt buenas. Am einfachsten merkst du dir jeden Gruß als Ganzes.",
       "cards": {
@@ -119,9 +798,24 @@
         "Buenas noches.": "Guten Abend oder gute Nacht.",
         "¡Adiós!": "Tschüss!",
         "¡Hasta luego!": "Bis später!"
-      }
+      },
+      "practice": [
+        [
+          "Begrüße mich mit einem kurzen Hallo.",
+          "¡Hola!",
+          "Hallo!",
+          "¡Hola!"
+        ],
+        [
+          "Verabschiede dich mit „Bis später!“.",
+          "¡Adiós!",
+          "Tschüss!",
+          "¡Hasta luego!"
+        ]
+      ]
     },
     {
+      "id": "nombre",
       "name": "Dich vorstellen",
       "rule": "Für deinen Namen verwendest du me llamo. Fragst du eine Person per Du, sagst du ¿Cómo te llamas? Das yo für „ich“ entfällt meist.",
       "cards": {
@@ -131,9 +825,24 @@
         "Soy de Alemania.": "Ich komme aus Deutschland.",
         "¿De dónde eres?": "Woher kommst du?",
         "¿Y tú?": "Und du?"
-      }
+      },
+      "practice": [
+        [
+          "Stell dich für diese Übung als Norman vor.",
+          "Hola, me llamo Ana. ¿Cómo te llamas?",
+          "Hallo, ich heiße Ana. Wie heißt du?",
+          "Me llamo Norman."
+        ],
+        [
+          "Sag, dass du aus Deutschland kommst.",
+          "Encantada. ¿De dónde eres?",
+          "Freut mich. Woher kommst du?",
+          "Soy de Alemania."
+        ]
+      ]
     },
     {
+      "id": "bien",
       "name": "Wie geht’s?",
       "rule": "Mit estoy sagst du, wie es dir gerade geht. Mit estás fragst du dein Gegenüber. Bien allein ist als Antwort völlig in Ordnung.",
       "cards": {
@@ -143,9 +852,24 @@
         "Muy bien, ¿y tú?": "Sehr gut, und du?",
         "Más o menos.": "Es geht so.",
         "De nada.": "Gern geschehen."
-      }
+      },
+      "practice": [
+        [
+          "Sag „Gut, danke.“.",
+          "¡Hola! ¿Qué tal?",
+          "Hallo! Wie geht’s?",
+          "Bien, gracias."
+        ],
+        [
+          "Antworte „Gern geschehen.“.",
+          "Gracias por tu ayuda.",
+          "Danke für deine Hilfe.",
+          "De nada."
+        ]
+      ]
     },
     {
+      "id": "repite",
       "name": "Höflich nachfragen",
       "rule": "Setze no direkt vor das Verb. Aus entiendo wird no entiendo. Auch vor einer Bitte kannst du kurz erklären, dass du etwas nicht verstehst.",
       "cards": {
@@ -155,9 +879,24 @@
         "Otra vez, por favor.": "Noch einmal, bitte.",
         "Más despacio, por favor.": "Langsamer, bitte.",
         "¿Puedes repetirlo?": "Kannst du das wiederholen?"
-      }
+      },
+      "practice": [
+        [
+          "Sag, dass du es nicht verstehst.",
+          "¿De dónde eres?",
+          "Woher kommst du?",
+          "No entiendo."
+        ],
+        [
+          "Bitte mich, es noch einmal zu sagen.",
+          "¿Quieres que lo repita?",
+          "Soll ich das wiederholen?",
+          "Otra vez, por favor."
+        ]
+      ]
     },
     {
+      "id": "cafe",
       "name": "Kaffee bestellen",
       "rule": "Un steht hier vor männlichen Wörtern wie café und té. Una steht vor weiblichen Wörtern wie cerveza. Lerne den Artikel am besten gleich mit.",
       "cards": {
@@ -167,9 +906,24 @@
         "Un té.": "Einen Tee.",
         "Una cerveza, por favor.": "Ein Bier, bitte.",
         "Para mí, un café.": "Für mich einen Kaffee."
-      }
+      },
+      "practice": [
+        [
+          "Bestelle freundlich einen Kaffee.",
+          "Buenos días. ¿Qué desea?",
+          "Guten Morgen. Was möchten Sie?",
+          "Un café, por favor."
+        ],
+        [
+          "Bestelle einen Kaffee mit Milch.",
+          "¿Solo o con leche?",
+          "Schwarz oder mit Milch?",
+          "Un café con leche, por favor."
+        ]
+      ]
     },
     {
+      "id": "agua",
       "name": "Mit oder ohne?",
       "rule": "Mit con fügst du etwas hinzu, mit sin lässt du es weg. Beides kannst du mit gas, hielo oder leche kombinieren.",
       "cards": {
@@ -179,9 +933,24 @@
         "Un zumo de naranja.": "Einen Orangensaft.",
         "Una botella de agua.": "Eine Flasche Wasser.",
         "Un vaso de agua, por favor.": "Ein Glas Wasser, bitte."
-      }
+      },
+      "practice": [
+        [
+          "Bitte um ein Glas Wasser.",
+          "¿Qué le pongo?",
+          "Was darf ich Ihnen bringen?",
+          "Un vaso de agua, por favor."
+        ],
+        [
+          "Wähle stilles Wasser.",
+          "¿Con gas o sin gas?",
+          "Mit oder ohne Kohlensäure?",
+          "Agua sin gas."
+        ]
+      ]
     },
     {
+      "id": "tostada",
       "name": "Etwas dazu?",
       "rule": "Y bedeutet „und“ und klingt wie i. Damit kannst du ein zweites Getränk oder eine weitere Zutat nennen.",
       "cards": {
@@ -191,9 +960,24 @@
         "Un bocadillo.": "Ein belegtes Baguette.",
         "¿Algo más?": "Noch etwas?",
         "Nada más, gracias.": "Sonst nichts, danke."
-      }
+      },
+      "practice": [
+        [
+          "Bestelle einen Toast.",
+          "¿Quiere algo de comer?",
+          "Möchten Sie etwas essen?",
+          "Una tostada."
+        ],
+        [
+          "Lehne freundlich ab.",
+          "¿Algo más?",
+          "Noch etwas?",
+          "Nada más, gracias."
+        ]
+      ]
     },
     {
+      "id": "cuenta",
       "name": "Hier oder zum Mitnehmen?",
       "rule": "Auf die Frage ¿Para aquí o para llevar? antwortest du mit para und deiner Wahl. Llevar steht dabei in der Grundform.",
       "cards": {
@@ -203,9 +987,24 @@
         "¿Cuánto es?": "Wie viel macht das?",
         "¿Puedo pagar con tarjeta?": "Kann ich mit Karte bezahlen?",
         "En efectivo.": "In bar."
-      }
+      },
+      "practice": [
+        [
+          "Sag, dass du hierbleibst.",
+          "¿Para aquí o para llevar?",
+          "Für hier oder zum Mitnehmen?",
+          "Para aquí, por favor."
+        ],
+        [
+          "Bitte um die Rechnung.",
+          "¿Desea algo más?",
+          "Möchten Sie noch etwas?",
+          "La cuenta, por favor."
+        ]
+      ]
     },
     {
+      "id": "cinco",
       "name": "Von null bis fünf",
       "rule": "Beim Zählen sagst du uno. Vor einem männlichen Wort steht un und vor einem weiblichen una. Ab zwei bleibt die Zahl hier gleich.",
       "cards": {
@@ -215,9 +1014,24 @@
         "tres": "3 · drei",
         "cuatro": "4 · vier",
         "cinco": "5 · fünf"
-      }
+      },
+      "practice": [
+        [
+          "Antworte mit der Zahl drei.",
+          "¿Cuántos cafés quiere?",
+          "Wie viele Kaffee möchten Sie?",
+          "tres"
+        ],
+        [
+          "Sag einfach „zwei“.",
+          "¿Y cuántos vasos de agua?",
+          "Und wie viele Gläser Wasser?",
+          "dos"
+        ]
+      ]
     },
     {
+      "id": "diez",
       "name": "Von sechs bis zehn",
       "rule": "Bei einem Euro sagst du es un euro. Bei mehreren Euro hörst du son und die Mehrzahl euros.",
       "cards": {
@@ -227,9 +1041,24 @@
         "nueve": "9 · neun",
         "diez": "10 · zehn",
         "Son diez euros.": "Das macht zehn Euro."
-      }
+      },
+      "practice": [
+        [
+          "Nenne die nächste Zahl.",
+          "Cinco, seis… ¿Y después?",
+          "Fünf, sechs … und danach?",
+          "siete"
+        ],
+        [
+          "Nenne den Gesamtpreis von zehn Euro.",
+          "¿Cuánto es en total?",
+          "Wie viel macht das insgesamt?",
+          "Son diez euros."
+        ]
+      ]
     },
     {
+      "id": "quince",
       "name": "Von elf bis fünfzehn",
       "rule": "Bei einer Sache fragst du ¿Cuánto cuesta? Bei mehreren Gegenständen sagst du ¿Cuánto cuestan?",
       "cards": {
@@ -239,9 +1068,24 @@
         "catorce": "14 · vierzehn",
         "quince": "15 · fünfzehn",
         "¿Cuánto cuesta?": "Wie viel kostet das?"
-      }
+      },
+      "practice": [
+        [
+          "Zeige auf ein Gericht und frag nach dem Preis.",
+          "Aquí tiene la carta.",
+          "Hier ist die Speisekarte.",
+          "¿Cuánto cuesta?"
+        ],
+        [
+          "Wiederhole nur die Zahl, die du gehört hast.",
+          "Son catorce euros. ¿Cuánto le he dicho?",
+          "Es sind vierzehn Euro. Was habe ich gesagt?",
+          "catorce"
+        ]
+      ]
     },
     {
+      "id": "veinte",
       "name": "Bis zwanzig und zur Kasse",
       "rule": "Von 16 bis 19 steht dieci vor der letzten Zahl. Ab 21 hörst du veinti, zum Beispiel veintidós für 22. Ab 31 verbindet y die Zehner und Einer.",
       "cards": {
@@ -251,9 +1095,24 @@
         "diecinueve": "19 · neunzehn",
         "veinte": "20 · zwanzig",
         "¿Cuánto es en total?": "Wie viel macht das insgesamt?"
-      }
+      },
+      "practice": [
+        [
+          "Frag nach dem Gesamtbetrag.",
+          "¿Quiere pagar ya?",
+          "Möchten Sie schon bezahlen?",
+          "¿Cuánto es en total?"
+        ],
+        [
+          "Wiederhole die Zahl zur Kontrolle.",
+          "Son dieciséis euros.",
+          "Das macht sechzehn Euro.",
+          "dieciséis"
+        ]
+      ]
     },
     {
+      "id": "reserva",
       "name": "Deine Reservierung",
       "rule": "Tengo bedeutet „ich habe“. Mit ¿Tiene…? fragst du eine Person höflich, ob sie etwas hat. Für Freunde verwendest du ¿Tienes…?",
       "cards": {
@@ -263,9 +1122,24 @@
         "Somos cuatro.": "Wir sind zu viert.",
         "¿Tiene una mesa tranquila?": "Haben Sie einen ruhigen Tisch?",
         "En la terraza, por favor.": "Auf der Terrasse, bitte."
-      }
+      },
+      "practice": [
+        [
+          "Bestätige deine Reservierung.",
+          "Buenas noches. ¿Tiene una reserva?",
+          "Guten Abend. Haben Sie reserviert?",
+          "Tengo una reserva."
+        ],
+        [
+          "Nenne den Namen Norman in der üblichen Wendung.",
+          "¿A qué nombre?",
+          "Auf welchen Namen?",
+          "A nombre de Norman."
+        ]
+      ]
     },
     {
+      "id": "carta",
       "name": "Von der Karte bestellen",
       "rule": "La oder el meint etwas Bestimmtes, etwa das Gericht auf der Karte. Una oder un verwendest du oft, wenn du einfach eine Portion bestellst.",
       "cards": {
@@ -275,9 +1149,24 @@
         "De segundo, pescado.": "Als Hauptgericht Fisch.",
         "Para mí, la paella.": "Für mich die Paella.",
         "Una cerveza y agua sin gas.": "Ein Bier und stilles Wasser."
-      }
+      },
+      "practice": [
+        [
+          "Bitte höflich um eine Empfehlung.",
+          "¿Sabe ya qué va a tomar?",
+          "Wissen Sie schon, was Sie nehmen?",
+          "¿Qué me recomienda?"
+        ],
+        [
+          "Nimm die Paella für dich.",
+          "La paella está muy buena.",
+          "Die Paella schmeckt sehr gut.",
+          "Para mí, la paella."
+        ]
+      ]
     },
     {
+      "id": "nueces",
       "name": "Besondere Wünsche",
       "rule": "Hay bleibt im Singular und Plural gleich. Frag damit nach einem Angebot oder einer verfügbaren Option.",
       "cards": {
@@ -287,9 +1176,24 @@
         "Soy vegetariano.": "Ich bin Vegetarier.",
         "¿Hay algo sin carne?": "Gibt es etwas ohne Fleisch?",
         "La salsa aparte, por favor.": "Die Soße getrennt, bitte."
-      }
+      },
+      "practice": [
+        [
+          "Frage, ob Walnüsse enthalten sind.",
+          "¿Qué quiere saber de la ensalada?",
+          "Was möchten Sie über den Salat wissen?",
+          "¿Lleva nueces?"
+        ],
+        [
+          "Bitte ausdrücklich um die Variante ohne Walnüsse.",
+          "Sí. Podemos prepararla sin ellas.",
+          "Ja. Wir können ihn ohne sie zubereiten.",
+          "Sin nueces, por favor."
+        ]
+      ]
     },
     {
+      "id": "pagar",
       "name": "Zusammen oder getrennt?",
       "rule": "Mit ¿Me trae…? bittest du eine Person per Sie, dir etwas zu bringen. Setze das Gewünschte dahinter und ergänze por favor.",
       "cards": {
@@ -299,9 +1203,24 @@
         "Con tarjeta, por favor.": "Mit Karte, bitte.",
         "Está todo muy bueno.": "Alles schmeckt sehr gut.",
         "Muchas gracias. ¡Hasta luego!": "Vielen Dank. Bis später!"
-      }
+      },
+      "practice": [
+        [
+          "Bitte um getrennte Rechnungen.",
+          "¿Juntos o por separado?",
+          "Zusammen oder getrennt?",
+          "Por separado, por favor."
+        ],
+        [
+          "Wähle die Karte.",
+          "¿En efectivo o con tarjeta?",
+          "Bar oder mit Karte?",
+          "Con tarjeta, por favor."
+        ]
+      ]
     },
     {
+      "id": "centro",
       "name": "Nach dem Weg fragen",
       "rule": "Um nach dem Standort zu fragen, sagst du ¿Dónde está…? Der Artikel gehört dazu, zum Beispiel el centro oder la estación.",
       "cards": {
@@ -311,9 +1230,24 @@
         "Busco la parada de autobús.": "Ich suche die Bushaltestelle.",
         "¿Está lejos?": "Ist es weit weg?",
         "Está cerca.": "Es ist in der Nähe."
-      }
+      },
+      "practice": [
+        [
+          "Frag nach dem Zentrum.",
+          "Buenos días. ¿Necesita ayuda?",
+          "Guten Morgen. Brauchen Sie Hilfe?",
+          "¿Dónde está el centro?"
+        ],
+        [
+          "Erkundige dich, ob es weit weg ist.",
+          "Está al otro lado del río.",
+          "Es liegt auf der anderen Seite des Flusses.",
+          "¿Está lejos?"
+        ]
+      ]
     },
     {
+      "id": "derecha",
       "name": "Rechts, links, geradeaus",
       "rule": "Vor dem weiblichen Wort calle sagst du primera. Vor einem männlichen Wort wie semáforo wird primero zu primer.",
       "cards": {
@@ -323,9 +1257,24 @@
         "La primera calle.": "Die erste Straße.",
         "En la esquina.": "An der Ecke.",
         "Al lado de la plaza.": "Neben dem Platz."
-      }
+      },
+      "practice": [
+        [
+          "Wiederhole den ersten Teil der Wegbeschreibung.",
+          "Primero, todo recto.",
+          "Zuerst immer geradeaus.",
+          "Todo recto."
+        ],
+        [
+          "Bestätige die Richtung.",
+          "Luego, a la izquierda.",
+          "Dann nach links.",
+          "A la izquierda."
+        ]
+      ]
     },
     {
+      "id": "billete",
       "name": "Mit Bus und Bahn",
       "rule": "Bei einem Ziel mit el ziehst du a und el zu al zusammen. Vor la bleiben beide Wörter getrennt.",
       "cards": {
@@ -335,9 +1284,24 @@
         "¿A qué hora sale?": "Um wie viel Uhr fährt es ab?",
         "¿De qué andén sale?": "Von welchem Bahnsteig fährt er ab?",
         "¿Este autobús va al centro?": "Fährt dieser Bus ins Zentrum?"
-      }
+      },
+      "practice": [
+        [
+          "Bitte um eine Fahrkarte nach Madrid.",
+          "¿Adónde va?",
+          "Wohin fahren Sie?",
+          "Un billete a Madrid, por favor."
+        ],
+        [
+          "Wähle die Hin- und Rückfahrt.",
+          "¿Solo ida o ida y vuelta?",
+          "Nur hin oder hin und zurück?",
+          "Ida y vuelta."
+        ]
+      ]
     },
     {
+      "id": "hora",
       "name": "Uhrzeiten verstehen",
       "rule": "Son las dos nennt die aktuelle Uhrzeit. A las dos bedeutet „um zwei“. Für ein Uhr sagst du es la una oder a la una.",
       "cards": {
@@ -347,9 +1311,24 @@
         "A las cinco y cuarto.": "Um Viertel nach fünf.",
         "A las ocho menos cuarto.": "Um Viertel vor acht.",
         "A las nueve en punto.": "Um Punkt neun."
-      }
+      },
+      "practice": [
+        [
+          "Es ist halb drei. Sag mir die Uhrzeit.",
+          "Perdone, ¿tiene hora?",
+          "Entschuldigung, haben Sie die Uhrzeit?",
+          "Son las dos y media."
+        ],
+        [
+          "Dein Zug fährt um Viertel nach fünf.",
+          "¿A qué hora sale su tren?",
+          "Um wie viel Uhr fährt Ihr Zug ab?",
+          "A las cinco y cuarto."
+        ]
+      ]
     },
     {
+      "id": "hotel",
       "name": "Im Hotel ankommen",
       "rule": "Mi bedeutet „mein“ oder „meine“ und steht vor dem Gegenstand. Für mehrere Dinge sagst du mis. Es richtet sich nach der Anzahl der Dinge.",
       "cards": {
@@ -359,9 +1338,24 @@
         "Aquí tiene mi pasaporte.": "Hier ist mein Reisepass.",
         "¿Está incluido el desayuno?": "Ist das Frühstück inbegriffen?",
         "¿A qué hora es el desayuno?": "Um wie viel Uhr gibt es Frühstück?"
-      }
+      },
+      "practice": [
+        [
+          "Bestätige die Reservierung auf den Namen Norman.",
+          "Bienvenido. ¿Tiene una reserva?",
+          "Willkommen. Haben Sie reserviert?",
+          "Tengo una reserva a nombre de Norman."
+        ],
+        [
+          "Du bleibst zwei Nächte.",
+          "¿Para cuántas noches?",
+          "Für wie viele Nächte?",
+          "Para dos noches."
+        ]
+      ]
     },
     {
+      "id": "llave",
       "name": "Schlüssel & WLAN",
       "rule": "Nach de und vor el wird aus beiden Wörtern del. Aus de la wird keine Kurzform.",
       "cards": {
@@ -371,9 +1365,24 @@
         "¿Dónde está el ascensor?": "Wo ist der Aufzug?",
         "¿Cuál es la contraseña del wifi?": "Wie lautet das WLAN-Passwort?",
         "¿Me lo puede repetir?": "Können Sie mir das wiederholen?"
-      }
+      },
+      "practice": [
+        [
+          "Frag nach dem Aufzug.",
+          "Su habitación está en la segunda planta.",
+          "Ihr Zimmer ist im zweiten Stock.",
+          "¿Dónde está el ascensor?"
+        ],
+        [
+          "Erkundige dich nach dem WLAN-Passwort.",
+          "Al fondo, a la derecha. ¿Algo más?",
+          "Ganz hinten rechts. Sonst noch etwas?",
+          "¿Cuál es la contraseña del wifi?"
+        ]
+      ]
     },
     {
+      "id": "piso",
       "name": "In der Ferienwohnung",
       "rule": "No hay verwendest du, wenn etwas fehlt. Mit no funciona sagst du, dass ein Gerät nicht läuft.",
       "cards": {
@@ -383,9 +1392,24 @@
         "No funciona el aire acondicionado.": "Die Klimaanlage funktioniert nicht.",
         "No hay agua caliente.": "Es gibt kein warmes Wasser.",
         "¿Puede ayudarme?": "Können Sie mir helfen?"
-      }
+      },
+      "practice": [
+        [
+          "Sag, dass du schon da bist.",
+          "Hola, ¿ya estás en el apartamento?",
+          "Hallo, bist du schon in der Wohnung?",
+          "Ya estoy aquí."
+        ],
+        [
+          "Melde, dass es kein warmes Wasser gibt.",
+          "¿Está todo bien?",
+          "Ist alles in Ordnung?",
+          "No hay agua caliente."
+        ]
+      ]
     },
     {
+      "id": "salida",
       "name": "Auschecken",
       "rule": "Nach puedo folgt die Grundform des zweiten Verbs. Mit ¿Puedo…? fragst du, ob etwas für dich möglich ist.",
       "cards": {
@@ -395,9 +1419,24 @@
         "¿Dónde dejo las llaves?": "Wo lasse ich die Schlüssel?",
         "Necesito una factura.": "Ich brauche eine Rechnung mit Beleg.",
         "Un taxi al aeropuerto, por favor.": "Ein Taxi zum Flughafen, bitte."
-      }
+      },
+      "practice": [
+        [
+          "Sag, dass du auschecken möchtest.",
+          "Buenos días. ¿Qué desea?",
+          "Guten Morgen. Was möchten Sie?",
+          "Quiero dejar la habitación."
+        ],
+        [
+          "Frag, ob dein Koffer hierbleiben kann.",
+          "¿Necesita algo más?",
+          "Brauchen Sie sonst noch etwas?",
+          "¿Puedo dejar aquí la maleta?"
+        ]
+      ]
     },
     {
+      "id": "fruta",
       "name": "Obst einkaufen",
       "rule": "Nach einer Maßeinheit wie kilo verbindest du die Menge und das Produkt mit de. Beim direkten Zählen sagst du einfach dos manzanas.",
       "cards": {
@@ -407,9 +1446,24 @@
         "Dos manzanas, por favor.": "Zwei Äpfel, bitte.",
         "¿Cuánto cuesta el kilo?": "Wie viel kostet das Kilo?",
         "Una bolsa, por favor.": "Eine Tüte, bitte."
-      }
+      },
+      "practice": [
+        [
+          "Nimm ein halbes Kilo Tomaten.",
+          "Hola, ¿qué le pongo?",
+          "Hallo, was darf es sein?",
+          "Medio kilo de tomates."
+        ],
+        [
+          "Bitte um zwei Äpfel.",
+          "¿Le doy algo más?",
+          "Darf es noch etwas sein?",
+          "Dos manzanas, por favor."
+        ]
+      ]
     },
     {
+      "id": "talla",
       "name": "Größe und Farbe",
       "rule": "Más vor einer Eigenschaft verstärkt sie. Más grande ist größer, más pequeña ist kleiner. Die Endung von pequeña passt zu talla.",
       "cards": {
@@ -419,9 +1473,24 @@
         "Una talla más pequeña.": "Eine Nummer kleiner.",
         "¿La tiene en azul?": "Haben Sie es in Blau?",
         "¿Me la puedo probar?": "Kann ich es anprobieren?"
-      }
+      },
+      "practice": [
+        [
+          "Du suchst ein T-Shirt.",
+          "¿Qué está buscando?",
+          "Wonach suchen Sie?",
+          "Busco una camiseta."
+        ],
+        [
+          "Frage nach dem T-Shirt in Blau.",
+          "Aquí tiene una camiseta blanca.",
+          "Hier ist ein weißes T-Shirt.",
+          "¿La tiene en azul?"
+        ]
+      ]
     },
     {
+      "id": "precio",
       "name": "Um den Preis handeln",
       "rule": "Mit ¿Puede…? und der Grundform machst du eine Bitte per Sie. Im Gespräch per Du hörst du ¿Puedes…?",
       "cards": {
@@ -431,9 +1500,24 @@
         "¿Puede bajar el precio?": "Können Sie den Preis senken?",
         "¿Y si me llevo dos?": "Und wenn ich zwei nehme?",
         "¿Hay algún descuento?": "Gibt es einen Rabatt?"
-      }
+      },
+      "practice": [
+        [
+          "Sag freundlich, dass das etwas teuer ist.",
+          "Este bolso cuesta quince euros.",
+          "Diese Tasche kostet fünfzehn Euro.",
+          "Es un poco caro."
+        ],
+        [
+          "Schlage zehn Euro als Preis vor.",
+          "¿Cuánto ofrece?",
+          "Was bieten Sie?",
+          "¿Me lo deja en diez euros?"
+        ]
+      ]
     },
     {
+      "id": "llevo",
       "name": "Nehmen oder ablehnen",
       "rule": "Lo ersetzt hier ein männliches Wort wie el bolso. Für ein weibliches Wort wie la camiseta nimmst du la. Beide stehen direkt vor llevo, hinter me.",
       "cards": {
@@ -443,9 +1527,24 @@
         "Solo estoy mirando.": "Ich schaue mich nur um.",
         "No, gracias. Es demasiado caro.": "Nein, danke. Das ist zu teuer.",
         "Me lo voy a pensar.": "Ich werde es mir überlegen."
-      }
+      },
+      "practice": [
+        [
+          "Sag, dass du dich nur umsiehst.",
+          "¿Le puedo ayudar?",
+          "Kann ich Ihnen helfen?",
+          "Solo estoy mirando."
+        ],
+        [
+          "Der bolso gefällt dir. Sag zu.",
+          "Este bolso está de oferta.",
+          "Diese Tasche ist im Angebot.",
+          "Me lo llevo."
+        ]
+      ]
     },
     {
+      "id": "viaje",
       "name": "Über deine Reise reden",
       "rule": "Mit estoy und einer Form auf -ando oder -iendo beschreibst du, was du gerade machst. Aprender wird zu aprendiendo und hablar zu hablando.",
       "cards": {
@@ -455,9 +1554,24 @@
         "Me quedo una semana.": "Ich bleibe eine Woche.",
         "Viajo con amigos.": "Ich reise mit Freunden.",
         "Estoy aprendiendo español.": "Ich lerne gerade Spanisch."
-      }
+      },
+      "practice": [
+        [
+          "Sag, dass du im Urlaub bist.",
+          "¿Estás aquí por trabajo?",
+          "Bist du beruflich hier?",
+          "Estoy de vacaciones."
+        ],
+        [
+          "Du bleibst eine Woche.",
+          "¿Cuánto tiempo te quedas?",
+          "Wie lange bleibst du?",
+          "Me quedo una semana."
+        ]
+      ]
     },
     {
+      "id": "gusta",
       "name": "Was dir gefällt",
       "rule": "Bei einer Sache oder einer Tätigkeit hörst du gusta. Bei mehreren Dingen heißt es gustan. Entscheidend ist, was dir gefällt.",
       "cards": {
@@ -467,9 +1581,24 @@
         "Me encanta viajar.": "Ich liebe es zu reisen.",
         "¿Te gusta la comida de aquí?": "Magst du das Essen hier?",
         "A mí también.": "Mir auch."
-      }
+      },
+      "practice": [
+        [
+          "Sag, dass dir die Stadt sehr gefällt.",
+          "¿Qué te parece la ciudad?",
+          "Wie findest du die Stadt?",
+          "Me gusta mucho la ciudad."
+        ],
+        [
+          "Stimme kurz zu.",
+          "A mí me gusta mucho la playa.",
+          "Ich mag den Strand sehr.",
+          "A mí también."
+        ]
+      ]
     },
     {
+      "id": "planes",
       "name": "Eine Verabredung",
       "rule": "Voy a und die Grundform drücken deinen Plan aus. Für einen gemeinsamen Plan wird voy zu vamos.",
       "cards": {
@@ -479,9 +1608,24 @@
         "¿Quedamos a las seis?": "Treffen wir uns um sechs?",
         "En la plaza, delante de la fuente.": "Auf dem Platz vor dem Brunnen.",
         "¡Me parece bien!": "Das klingt gut!"
-      }
+      },
+      "practice": [
+        [
+          "Du willst das Zentrum besuchen.",
+          "¿Qué vas a hacer hoy?",
+          "Was machst du heute?",
+          "Voy a visitar el centro."
+        ],
+        [
+          "Lade mich auf einen Kaffee ein.",
+          "Tengo tiempo esta tarde.",
+          "Ich habe heute Nachmittag Zeit.",
+          "¿Tomamos un café?"
+        ]
+      ]
     },
     {
+      "id": "despedida",
       "name": "Flexibel reagieren",
       "rule": "Mañana allein bedeutet morgen. Por la mañana sagt, zu welcher Tageszeit etwas passiert. Beides kann in einem Satz stehen.",
       "cards": {
@@ -491,7 +1635,453 @@
         "Hace mucho calor.": "Es ist sehr heiß.",
         "Ha sido un placer.": "Es hat mich gefreut.",
         "¡Nos vemos mañana!": "Wir sehen uns morgen!"
-      }
+      },
+      "practice": [
+        [
+          "Sag, dass du heute nicht kannst.",
+          "¿Quedamos hoy para cenar?",
+          "Treffen wir uns heute zum Abendessen?",
+          "Hoy no puedo."
+        ],
+        [
+          "Verabschiede dich bis morgen.",
+          "Entonces, mañana a las siete. ¡Hasta luego!",
+          "Dann morgen um sieben. Bis später!",
+          "¡Nos vemos mañana!"
+        ]
+      ]
+    },
+    {
+      "id": "vuelo",
+      "name": "Vor dem Abflug",
+      "rule": "Bei preferir wird das e in der betonten Silbe zu ie. Du sagst prefiero für dich und prefiere zu einem Gast, den du siezt.",
+      "cards": {
+        "¿Dónde está el mostrador?": "Wo ist der Schalter?",
+        "Quiero facturar esta maleta.": "Ich möchte diesen Koffer aufgeben.",
+        "Solo llevo equipaje de mano.": "Ich habe nur Handgepäck dabei.",
+        "Un asiento de pasillo, por favor.": "Einen Gangplatz, bitte.",
+        "Prefiero la ventanilla.": "Ich sitze lieber am Fenster.",
+        "¿A qué hora empieza el embarque?": "Wann beginnt das Einsteigen?"
+      },
+      "practice": [
+        [
+          "Sag, dass du nur Handgepäck hast.",
+          "¿Qué equipaje lleva?",
+          "Welches Gepäck haben Sie dabei?",
+          "Solo llevo equipaje de mano."
+        ],
+        [
+          "Bitte um einen Gangplatz.",
+          "¿Dónde prefiere sentarse?",
+          "Wo sitzen Sie lieber?",
+          "Un asiento de pasillo, por favor."
+        ]
+      ]
+    },
+    {
+      "id": "equipaje",
+      "name": "Wo ist der Koffer?",
+      "rule": "Mit ha und der Form auf -ado sagst du, was mit einem Gegenstand passiert ist. Vor ha steht die Verneinung no.",
+      "cards": {
+        "No encuentro mi maleta.": "Ich finde meinen Koffer nicht.",
+        "Vengo de Berlín.": "Ich komme aus Berlin.",
+        "La cinta está vacía.": "Das Gepäckband ist leer.",
+        "Mi equipaje no ha llegado.": "Mein Gepäck ist nicht angekommen.",
+        "Aquí está el resguardo.": "Hier ist der Gepäckbeleg.",
+        "¿Cuándo llega la maleta?": "Wann kommt der Koffer an?"
+      },
+      "practice": [
+        [
+          "Du findest deinen Koffer nicht.",
+          "Buenas tardes. ¿Qué ha pasado?",
+          "Guten Tag. Was ist passiert?",
+          "No encuentro mi maleta."
+        ],
+        [
+          "Nenne Berlin als Abflugort.",
+          "¿De dónde viene?",
+          "Woher kommen Sie?",
+          "Vengo de Berlín."
+        ]
+      ]
+    },
+    {
+      "id": "color",
+      "name": "Den Koffer beschreiben",
+      "rule": "Hast du maleta schon genannt, kannst du la mía sagen. Bei einem Rucksack, la mochila, passt ebenfalls la mía. Bei el bolso heißt es el mío.",
+      "cards": {
+        "Es de color naranja.": "Er ist orange.",
+        "Es una maleta pequeña.": "Es ist ein kleiner Koffer.",
+        "Tiene cuatro ruedas.": "Er hat vier Rollen.",
+        "Lleva una cinta azul.": "Er hat ein blaues Band.",
+        "Es de mi hermana.": "Er gehört meiner Schwester.",
+        "Sí, esa es la mía.": "Ja, das ist meiner."
+      },
+      "practice": [
+        [
+          "Beschreibe ihn als orange.",
+          "¿De qué color es su maleta?",
+          "Welche Farbe hat Ihr Koffer?",
+          "Es de color naranja."
+        ],
+        [
+          "Er hat ein blaues Band.",
+          "¿Tiene alguna marca especial?",
+          "Hat er ein besonderes Merkmal?",
+          "Lleva una cinta azul."
+        ]
+      ]
+    },
+    {
+      "id": "retraso",
+      "name": "Der Flug hat Verspätung",
+      "rule": "He zusammen mit der Form auf -ido beschreibt hier ein Ereignis, das für dich jetzt wichtig ist. Sprich he wie ein kurzes e.",
+      "cards": {
+        "Mi vuelo lleva retraso.": "Mein Flug hat Verspätung.",
+        "He perdido la conexión.": "Ich habe den Anschluss verpasst.",
+        "¿Hay otro vuelo hoy?": "Gibt es heute noch einen Flug?",
+        "¿Puedo cambiar el billete?": "Kann ich das Ticket umbuchen?",
+        "Mañana por la mañana.": "Morgen früh.",
+        "¿De qué puerta sale?": "An welchem Gate geht er ab?"
+      },
+      "practice": [
+        [
+          "Du hast den Anschluss verpasst.",
+          "¿Qué problema tiene con el viaje?",
+          "Welches Problem haben Sie auf der Reise?",
+          "He perdido la conexión."
+        ],
+        [
+          "Frag nach einem anderen Flug heute.",
+          "Podemos buscar una alternativa.",
+          "Wir können eine Alternative suchen.",
+          "¿Hay otro vuelo hoy?"
+        ]
+      ]
+    },
+    {
+      "id": "pan",
+      "name": "Brot und Gebäck",
+      "rule": "Bei einer Sache fragst du mit queda. Für mehrere Dinge verwendest du quedan.",
+      "cards": {
+        "Una barra de pan, por favor.": "Ein Stangenbrot, bitte.",
+        "¿Le queda pan integral?": "Haben Sie noch Vollkornbrot?",
+        "Dos cruasanes.": "Zwei Croissants.",
+        "¿Me lo puede cortar?": "Können Sie es mir schneiden?",
+        "Una empanada de atún.": "Eine Teigtasche mit Thunfisch.",
+        "Todo en la misma bolsa.": "Alles in dieselbe Tüte."
+      },
+      "practice": [
+        [
+          "Bitte um ein Stangenbrot.",
+          "¡Buenos días! ¿Qué le doy?",
+          "Guten Morgen! Was darf es sein?",
+          "Una barra de pan, por favor."
+        ],
+        [
+          "Bestelle zwei Croissants.",
+          "¿Y algo dulce?",
+          "Und etwas Süßes?",
+          "Dos cruasanes."
+        ]
+      ]
+    },
+    {
+      "id": "encargo",
+      "name": "Etwas vorbestellen",
+      "rule": "Bei recogerla steht la für einen weiblichen Gegenstand. Ein Brot holst du mit recogerlo ab.",
+      "cards": {
+        "Quería encargar una tarta.": "Ich möchte eine Torte vorbestellen.",
+        "Es para un cumpleaños.": "Sie ist für einen Geburtstag.",
+        "Para seis personas.": "Für sechs Personen.",
+        "De chocolate, por favor.": "Mit Schokolade, bitte.",
+        "Paso a recogerla a las cinco.": "Ich hole sie um fünf ab.",
+        "¿Tengo que pagar ahora?": "Muss ich jetzt bezahlen?"
+      },
+      "practice": [
+        [
+          "Du möchtest eine Torte vorbestellen.",
+          "¿Qué necesita para la fiesta?",
+          "Was brauchen Sie für das Fest?",
+          "Quería encargar una tarta."
+        ],
+        [
+          "Du holst sie um fünf ab.",
+          "¿A qué hora viene a por la tarta?",
+          "Wann kommen Sie die Torte holen?",
+          "Paso a recogerla a las cinco."
+        ]
+      ]
+    },
+    {
+      "id": "ticket",
+      "name": "Auf dem Kassenbon",
+      "rule": "Für einmal sagst du una vez. Ab zwei verwendest du die Mehrzahl veces. Dabei wird das z zu c.",
+      "cards": {
+        "¿Me da el recibo?": "Geben Sie mir den Beleg?",
+        "Creo que hay un error.": "Ich glaube, da ist ein Fehler.",
+        "Solo he comprado uno.": "Ich habe nur einen gekauft.",
+        "Me ha cobrado dos veces.": "Sie haben mir das zweimal berechnet.",
+        "¿Lo podemos comprobar?": "Können wir das nachprüfen?",
+        "Ahora sí, gracias.": "Jetzt stimmt es, danke."
+      },
+      "practice": [
+        [
+          "Bitte um den Beleg.",
+          "¿Necesita algo más?",
+          "Brauchen Sie sonst noch etwas?",
+          "¿Me da el recibo?"
+        ],
+        [
+          "Du vermutest einen Fehler.",
+          "¿Está todo bien?",
+          "Stimmt alles?",
+          "Creo que hay un error."
+        ]
+      ]
+    },
+    {
+      "id": "cambio",
+      "name": "Ein Hemd umtauschen",
+      "rule": "Me queda beschreibt, wie dir ein Kleidungsstück passt. Für mehrere Sachen sagst du me quedan.",
+      "cards": {
+        "Quiero cambiar esta camisa.": "Ich möchte dieses Hemd umtauschen.",
+        "Me queda pequeña.": "Es ist mir zu klein.",
+        "La compré ayer.": "Ich habe es gestern gekauft.",
+        "Tengo el recibo.": "Ich habe den Kassenbeleg.",
+        "¿La hay en verde?": "Gibt es sie in Grün?",
+        "Prefiero que me devuelvan el dinero.": "Ich hätte lieber mein Geld zurück."
+      },
+      "practice": [
+        [
+          "Du möchtest dieses Hemd umtauschen.",
+          "Hola. ¿Qué quería hacer?",
+          "Hallo. Was möchten Sie tun?",
+          "Quiero cambiar esta camisa."
+        ],
+        [
+          "Es ist dir zu klein.",
+          "¿Qué le pasa a la camisa?",
+          "Was ist mit dem Hemd?",
+          "Me queda pequeña."
+        ]
+      ]
+    },
+    {
+      "id": "alquiler",
+      "name": "Ein Rad ausleihen",
+      "rule": "Durante dos horas beschreibt eine Dauer. Mit hasta nennst du den Zeitpunkt, an dem etwas endet.",
+      "cards": {
+        "Quiero alquilar una bici.": "Ich möchte ein Fahrrad mieten.",
+        "¿Tienen bicis eléctricas?": "Haben Sie E-Bikes?",
+        "Solo para hoy.": "Nur für heute.",
+        "Durante dos horas.": "Für zwei Stunden.",
+        "¿Cuánto cuesta por hora?": "Wie viel kostet es pro Stunde?",
+        "¿Está incluido el casco?": "Ist der Helm inbegriffen?"
+      },
+      "practice": [
+        [
+          "Du möchtest ein Rad mieten.",
+          "Hola, ¿qué busca?",
+          "Hallo, was suchen Sie?",
+          "Quiero alquilar una bici."
+        ],
+        [
+          "Du brauchst es für zwei Stunden.",
+          "¿Para cuánto tiempo?",
+          "Für wie lange?",
+          "Durante dos horas."
+        ]
+      ]
+    },
+    {
+      "id": "ruta",
+      "name": "Unterwegs mit dem Rad",
+      "rule": "Se puede und die Grundform eines Verbs sind praktisch, wenn du nach allgemeinen Möglichkeiten fragst.",
+      "cards": {
+        "¿Dónde empieza el carril bici?": "Wo beginnt der Radweg?",
+        "¿Se puede ir por el parque?": "Kann man durch den Park fahren?",
+        "Prefiero una ruta corta.": "Ich bevorzuge eine kurze Strecke.",
+        "¿Hay una fuente cerca?": "Gibt es hier in der Nähe einen Brunnen?",
+        "¿Dónde devuelvo la bici?": "Wo gebe ich das Rad zurück?",
+        "Antes de las seis.": "Vor sechs Uhr."
+      },
+      "practice": [
+        [
+          "Entscheide dich für eine kurze Strecke.",
+          "Hay dos rutas. ¿Cuál prefiere?",
+          "Es gibt zwei Routen. Welche bevorzugen Sie?",
+          "Prefiero una ruta corta."
+        ],
+        [
+          "Frag nach dem Rückgabeort.",
+          "Al final hay que devolver la bici.",
+          "Am Ende muss das Rad zurückgegeben werden.",
+          "¿Dónde devuelvo la bici?"
+        ]
+      ]
+    },
+    {
+      "id": "puerto",
+      "name": "Am Hafen",
+      "rule": "Mit cuánto dura fragst du nach der Dauer. A qué hora fragt nach einer Uhrzeit.",
+      "cards": {
+        "¿Quedan plazas para el paseo en barco?": "Sind noch Plätze für die Bootsfahrt frei?",
+        "Dos adultos y un niño.": "Zwei Erwachsene und ein Kind.",
+        "¿Cuánto dura el paseo?": "Wie lange dauert die Fahrt?",
+        "¿A qué hora volvemos?": "Um wie viel Uhr sind wir zurück?",
+        "¿De dónde sale el barco?": "Wo legt das Boot ab?",
+        "¿Podemos sentarnos fuera?": "Können wir draußen sitzen?"
+      },
+      "practice": [
+        [
+          "Frag nach freien Plätzen für die Bootsfahrt.",
+          "¿Qué excursión le interesa?",
+          "Welcher Ausflug interessiert Sie?",
+          "¿Quedan plazas para el paseo en barco?"
+        ],
+        [
+          "Ihr seid zwei Erwachsene und ein Kind.",
+          "Hay sitio. ¿Cuántos son?",
+          "Es ist Platz. Wie viele sind Sie?",
+          "Dos adultos y un niño."
+        ]
+      ]
+    },
+    {
+      "id": "viento",
+      "name": "Wenn das Wetter umschlägt",
+      "rule": "Mit ¿Y si…? und der Gegenwartsform kannst du einen neuen Plan vorschlagen.",
+      "cards": {
+        "Hace mucho viento.": "Es ist sehr windig.",
+        "Está lloviendo.": "Es regnet gerade.",
+        "¿Se ha cancelado la excursión?": "Ist der Ausflug abgesagt worden?",
+        "¿Y si vamos mañana?": "Wie wäre es, wenn wir morgen fahren?",
+        "Me viene mejor por la tarde.": "Nachmittags passt es mir besser.",
+        "Entonces nos quedamos aquí.": "Dann bleiben wir hier."
+      },
+      "practice": [
+        [
+          "Schlage morgen vor.",
+          "Hoy no podemos salir al mar.",
+          "Heute können wir nicht aufs Meer hinausfahren.",
+          "¿Y si vamos mañana?"
+        ],
+        [
+          "Nachmittags passt es dir besser.",
+          "Hay sitio por la mañana o por la tarde.",
+          "Es gibt vormittags und nachmittags Platz.",
+          "Me viene mejor por la tarde."
+        ]
+      ]
+    },
+    {
+      "id": "invitar",
+      "name": "Eine Einladung",
+      "rule": "Mit ¿Te apetece…? und der Grundform eines Verbs machst du einen Vorschlag. Bei mehreren Dingen heißt es apetecen.",
+      "cards": {
+        "¿Te apetece hacer un pícnic?": "Hast du Lust auf ein Picknick?",
+        "¿Estás libre el sábado?": "Hast du am Samstag Zeit?",
+        "Podemos ir al parque.": "Wir können in den Park gehen.",
+        "¿A qué hora quedamos?": "Um wie viel Uhr treffen wir uns?",
+        "A la entrada del parque.": "Am Parkeingang.",
+        "Voy a avisar a Marta.": "Ich gebe Marta Bescheid."
+      },
+      "practice": [
+        [
+          "Lade zu einem Picknick ein.",
+          "No tengo planes para el fin de semana.",
+          "Ich habe fürs Wochenende noch nichts vor.",
+          "¿Te apetece hacer un pícnic?"
+        ],
+        [
+          "Schlage den Parkeingang vor.",
+          "¡Buena idea! ¿Dónde quedamos?",
+          "Gute Idee! Wo treffen wir uns?",
+          "A la entrada del parque."
+        ]
+      ]
+    },
+    {
+      "id": "compartir",
+      "name": "Wer bringt was mit?",
+      "rule": "Das Verb richtet sich nach dem, was fehlt. Nos falta una cosa, aber nos faltan dos cosas.",
+      "cards": {
+        "Yo llevo el pan.": "Ich bringe das Brot mit.",
+        "¿Puedes traer algo de beber?": "Kannst du etwas zu trinken mitbringen?",
+        "Nos falta una manta.": "Uns fehlt eine Decke.",
+        "Ya tengo los vasos.": "Ich habe die Becher schon.",
+        "¿Hace falta algo más?": "Brauchen wir noch etwas?",
+        "Si llueve, comemos en casa.": "Wenn es regnet, essen wir zu Hause."
+      },
+      "practice": [
+        [
+          "Übernimm das Brot.",
+          "¿Quién lleva el pan?",
+          "Wer bringt das Brot mit?",
+          "Yo llevo el pan."
+        ],
+        [
+          "Bei Regen esst ihr zu Hause.",
+          "¿Y si hace mal tiempo?",
+          "Und wenn das Wetter schlecht ist?",
+          "Si llueve, comemos en casa."
+        ]
+      ]
+    },
+    {
+      "id": "ayer",
+      "name": "Von gestern erzählen",
+      "rule": "Ayer verweist auf gestern. Für ich ging oder ich fuhr verwendest du fui, für wir gingen oder wir fuhren fuimos.",
+      "cards": {
+        "Ayer fui a la playa.": "Gestern bin ich an den Strand gegangen.",
+        "Salimos temprano.": "Wir sind früh losgegangen.",
+        "Primero visitamos el centro.": "Zuerst haben wir das Zentrum besichtigt.",
+        "Luego comimos en el puerto.": "Danach haben wir am Hafen gegessen.",
+        "Hice muchas fotos.": "Ich habe viele Fotos gemacht.",
+        "Volvimos muy tarde.": "Wir sind sehr spät zurückgekommen."
+      },
+      "practice": [
+        [
+          "Gestern warst du am Strand.",
+          "¿Adónde fuiste ayer?",
+          "Wohin bist du gestern gegangen?",
+          "Ayer fui a la playa."
+        ],
+        [
+          "Du hast viele Fotos gemacht.",
+          "¿Y qué hiciste allí?",
+          "Und was hast du dort gemacht?",
+          "Hice muchas fotos."
+        ]
+      ]
+    },
+    {
+      "id": "opinar",
+      "name": "Deine Meinung sagen",
+      "rule": "Por qué sind in einer Frage zwei Wörter. In der Antwort verbindest du deine Begründung mit porque.",
+      "cards": {
+        "Lo pasé muy bien.": "Ich hatte viel Spaß.",
+        "Lo que más me gustó fue el paisaje.": "Am besten hat mir die Landschaft gefallen.",
+        "Había mucha gente.": "Es waren viele Leute da.",
+        "Prefiero el campo porque es más tranquilo.": "Ich bevorzuge das Land, weil es ruhiger ist.",
+        "¿Y a ti qué te pareció?": "Und wie fandest du es?",
+        "Me gustaría volver.": "Ich würde gern wiederkommen."
+      },
+      "practice": [
+        [
+          "Am besten hat dir die Landschaft gefallen.",
+          "¿Qué fue lo mejor del viaje?",
+          "Was war das Beste an der Reise?",
+          "Lo que más me gustó fue el paisaje."
+        ],
+        [
+          "Äußere den Wunsch, wiederzukommen.",
+          "A mí también me encantó.",
+          "Mir hat sie auch sehr gefallen.",
+          "Me gustaría volver."
+        ]
+      ]
     }
   ],
   "scenes": {
@@ -1079,6 +2669,294 @@
           "Claro. Aquí tiene el recibo.",
           "Natürlich. Hier ist der Beleg.",
           "Muchas gracias. ¡Hasta luego!"
+        ]
+      ]
+    },
+    "maleta": {
+      "role": "Raquel",
+      "title": "Der fehlende Koffer",
+      "lines": [
+        [
+          "Buenas tardes. ¿En qué puedo ayudarle?",
+          "Guten Tag. Wie kann ich Ihnen helfen?",
+          "No encuentro mi maleta."
+        ],
+        [
+          "¿De dónde viene?",
+          "Woher kommen Sie?",
+          "Vengo de Berlín."
+        ],
+        [
+          "¿Me enseña el resguardo?",
+          "Zeigen Sie mir den Gepäckbeleg?",
+          "Aquí está el resguardo."
+        ],
+        [
+          "¿De qué color es la maleta?",
+          "Welche Farbe hat der Koffer?",
+          "Es de color naranja."
+        ],
+        [
+          "¿Y cómo podemos reconocerla?",
+          "Und woran können wir ihn erkennen?",
+          "Lleva una cinta azul."
+        ],
+        [
+          "¿Es esta de aquí?",
+          "Ist es dieser hier?",
+          "Sí, esa es la mía."
+        ]
+      ]
+    },
+    "escala": {
+      "role": "Inés",
+      "title": "Den Anschluss verpasst",
+      "lines": [
+        [
+          "Hola. ¿Qué ha pasado?",
+          "Hallo. Was ist passiert?",
+          "He perdido la conexión."
+        ],
+        [
+          "¿A dónde iba?",
+          "Wohin wollten Sie fliegen?",
+          "A Sevilla."
+        ],
+        [
+          "El avión ya ha salido.",
+          "Das Flugzeug ist schon weg.",
+          "¿Hay otro vuelo hoy?"
+        ],
+        [
+          "Hoy no queda sitio.",
+          "Heute ist kein Platz mehr frei.",
+          "¿Puedo cambiar el billete?"
+        ],
+        [
+          "Claro. ¿Cuándo quiere volar?",
+          "Klar. Wann möchten Sie fliegen?",
+          "Mañana por la mañana."
+        ],
+        [
+          "Hay un vuelo a las nueve.",
+          "Es gibt einen Flug um neun.",
+          "¿De qué puerta sale?"
+        ]
+      ]
+    },
+    "panaderia": {
+      "role": "Lola",
+      "title": "Frühstück aus der Bäckerei",
+      "lines": [
+        [
+          "Buenos días. ¿Qué le pongo?",
+          "Guten Morgen. Was darf es sein?",
+          "¿Le queda pan integral?"
+        ],
+        [
+          "Sí, acaba de salir del horno.",
+          "Ja, es kommt gerade aus dem Ofen.",
+          "Una barra de pan, por favor."
+        ],
+        [
+          "¿Se lo dejo entero?",
+          "Soll ich es ganz lassen?",
+          "¿Me lo puede cortar?"
+        ],
+        [
+          "¿Algo dulce para acompañar?",
+          "Etwas Süßes dazu?",
+          "Dos cruasanes."
+        ],
+        [
+          "¿Se lo pongo por separado?",
+          "Soll ich es getrennt einpacken?",
+          "Todo en la misma bolsa."
+        ],
+        [
+          "Son cinco euros. ¿Cómo paga?",
+          "Das macht fünf Euro. Wie bezahlen Sie?",
+          "Con tarjeta, por favor."
+        ]
+      ]
+    },
+    "tienda": {
+      "role": "Vera",
+      "title": "Umtausch im Laden",
+      "lines": [
+        [
+          "Buenas tardes. ¿En qué puedo ayudarle?",
+          "Guten Tag. Wie kann ich Ihnen helfen?",
+          "Quiero cambiar esta camisa."
+        ],
+        [
+          "¿Qué problema tiene?",
+          "Was ist das Problem?",
+          "Me queda pequeña."
+        ],
+        [
+          "¿Cuándo la compró?",
+          "Wann haben Sie es gekauft?",
+          "La compré ayer."
+        ],
+        [
+          "¿Tiene el recibo?",
+          "Haben Sie den Beleg?",
+          "Tengo el recibo."
+        ],
+        [
+          "¿Qué talla quiere?",
+          "Welche Größe möchten Sie?",
+          "Una talla más grande."
+        ],
+        [
+          "De esa talla tengo una azul.",
+          "In der Größe habe ich ein blaues.",
+          "¿La hay en verde?"
+        ]
+      ]
+    },
+    "bici": {
+      "role": "Nuria",
+      "title": "Räder am Strand",
+      "lines": [
+        [
+          "Hola, ¿qué necesita?",
+          "Hallo, was brauchen Sie?",
+          "Quiero alquilar una bici."
+        ],
+        [
+          "¿Cuánto tiempo la necesita?",
+          "Wie lange brauchen Sie es?",
+          "Durante dos horas."
+        ],
+        [
+          "Son ocho euros en total.",
+          "Insgesamt macht das acht Euro.",
+          "¿Está incluido el casco?"
+        ],
+        [
+          "Sí. ¿Quiere hacer una ruta larga o corta?",
+          "Ja. Möchten Sie eine lange oder eine kurze Tour machen?",
+          "Prefiero una ruta corta."
+        ],
+        [
+          "Hay una muy bonita junto al mar.",
+          "Es gibt eine sehr schöne direkt am Meer.",
+          "¿Dónde empieza el carril bici?"
+        ],
+        [
+          "Empieza aquí, al lado de la tienda.",
+          "Er beginnt hier neben dem Laden.",
+          "¿Dónde devuelvo la bici?"
+        ]
+      ]
+    },
+    "barco": {
+      "role": "Marina",
+      "title": "Ein neuer Termin am Hafen",
+      "lines": [
+        [
+          "Buenos días. ¿En qué puedo ayudarle?",
+          "Guten Morgen. Wie kann ich Ihnen helfen?",
+          "¿Se ha cancelado la excursión?"
+        ],
+        [
+          "Sí, hoy hace demasiado viento.",
+          "Ja, heute ist es zu windig.",
+          "¿Y si vamos mañana?"
+        ],
+        [
+          "Hay dos salidas, una por la mañana y otra por la tarde.",
+          "Es gibt zwei Fahrten, eine vormittags und eine nachmittags.",
+          "Me viene mejor por la tarde."
+        ],
+        [
+          "La de la tarde sale a las cuatro. ¿Cuántos son?",
+          "Die Nachmittagsfahrt geht um vier. Wie viele sind Sie?",
+          "Dos adultos y un niño."
+        ],
+        [
+          "Muy bien. Tengo tres plazas libres.",
+          "Sehr gut. Ich habe drei freie Plätze.",
+          "¿Cuánto dura el paseo?"
+        ],
+        [
+          "Una hora y media.",
+          "Anderthalb Stunden.",
+          "¿De dónde sale el barco?"
+        ]
+      ]
+    },
+    "picnic": {
+      "role": "Alba",
+      "title": "Picknick mit Alba",
+      "lines": [
+        [
+          "¡Hola! ¿Tienes algún plan para el sábado?",
+          "Hallo! Hast du schon etwas für Samstag vor?",
+          "¿Te apetece hacer un pícnic?"
+        ],
+        [
+          "¡Sí! ¿Adónde vamos?",
+          "Ja! Wohin gehen wir?",
+          "Podemos ir al parque."
+        ],
+        [
+          "Vale, a las dos. ¿Dónde quedamos exactamente?",
+          "Gut, um zwei. Wo genau treffen wir uns?",
+          "A la entrada del parque."
+        ],
+        [
+          "Yo llevo fruta. ¿Y tú?",
+          "Ich bringe Obst mit. Und du?",
+          "Yo llevo el pan."
+        ],
+        [
+          "¡Perfecto! ¿Qué más puedo llevar?",
+          "Perfekt! Was kann ich noch mitbringen?",
+          "¿Puedes traer algo de beber?"
+        ],
+        [
+          "Claro. ¿Y si llueve?",
+          "Klar. Und wenn es regnet?",
+          "Si llueve, comemos en casa."
+        ]
+      ]
+    },
+    "recuerdos": {
+      "role": "Alba",
+      "title": "Fotos von gestern",
+      "lines": [
+        [
+          "¿Qué tal la excursión de ayer?",
+          "Wie war der Ausflug gestern?",
+          "Lo pasé muy bien."
+        ],
+        [
+          "¿Qué hicisteis primero?",
+          "Was habt ihr zuerst gemacht?",
+          "Primero visitamos el centro."
+        ],
+        [
+          "¿Y después?",
+          "Und danach?",
+          "Luego comimos en el puerto."
+        ],
+        [
+          "¡Qué bien! ¿Sacaste alguna foto?",
+          "Wie schön! Hast du ein Foto gemacht?",
+          "Hice muchas fotos."
+        ],
+        [
+          "¿Qué te gustó más de la excursión?",
+          "Was hat dir an dem Ausflug am besten gefallen?",
+          "Lo que más me gustó fue el paisaje."
+        ],
+        [
+          "Yo hice la misma excursión en mayo.",
+          "Ich habe denselben Ausflug im Mai gemacht.",
+          "¿Y a ti qué te pareció?"
         ]
       ]
     }

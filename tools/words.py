@@ -67,6 +67,11 @@ def last(voice,word,take):
 
 def mp3(voice, word, take):
     np = voice.np
+    if take == 46 and word == "pícnic":
+        # A small boundary keeps the two adjacent obstruents and nasals distinct.
+        cfg=voice.pt.SynthesisConfig(speaker_id=1,length_scale=1.28,noise_scale=.32,noise_w_scale=.12)
+        ids=voice.voice.phonemes_to_ids(list("pˈik nik."))
+        return encode(voice,voice.voice.phoneme_ids_to_audio(ids,syn_config=cfg))
     if take in (23,25,45):
         return encode(voice,last(voice,word,take))
     if take==17 or 19<=take<=22:

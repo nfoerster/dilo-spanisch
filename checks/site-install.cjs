@@ -3,9 +3,7 @@ const {chromium}=require('playwright');
 const {origin,url,mobile,click,shot}=require('./site.cjs');
 const {install:installAudio,set,report}=require('./synthetic.cjs');
 const assert=require('node:assert/strict');
-const path=require('node:path');
-(async()=>{
- const dir=path.resolve('.qa','pwa-profile-'+Date.now());
+require('./temporary.cjs')(async dir=>{
  const launch=offline=>chromium.launchPersistentContext(dir,{channel:'msedge',headless:true,offline,...mobile});
  let ctx=await launch(false);
  try{
@@ -25,7 +23,7 @@ const path=require('node:path');
     const cache=await caches.open('dilo-media-'+Dilo.catalog.mediaTag);
     return (await cache.keys()).length;
   });
-  assert.equal(total,27);
+  assert.equal(total,await p.evaluate(()=>Dilo.catalog.files.length));assert(total>=27);
   const before=await p.evaluate(()=>Dilo.cloud.state.rev);
   assert(before>0);await ctx.close();
   ctx=await launch(true);p=ctx.pages()[0]||await ctx.newPage();p.setDefaultTimeout(22000);
@@ -70,4 +68,4 @@ const path=require('node:path');
   await shot(p,'pwa-offline-scene');
   console.log('PASS install + offline restart');
  }finally{await ctx.close()}
-})().catch(err=>{console.error(err);process.exitCode=1});
+}).catch(err=>{console.error(err);process.exitCode=1});

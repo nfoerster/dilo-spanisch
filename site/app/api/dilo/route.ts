@@ -5,17 +5,29 @@ import { z } from "zod";
 export const dynamic = "force-dynamic";
 const id = z.string().regex(/^[0-9a-f]{32}$/);
 const base64 = z.string().min(24).max(675000).regex(/^[A-Za-z0-9+/]+={0,2}$/);
+// Only bounded counters and course references belong in a speaking profile.
+// The relay transports encrypted turns separately and never reads this field.
+const counter = z.number().int().min(0).max(1000000);
+const card = z.string().regex(/^[a-z]{2,18}-[1-6]$/);
+const conversation = z.object({
+  id, scene: z.string().regex(/^[a-z]{2,18}$/), at: z.number().int().min(0).max(1e15),
+  rev: counter, variant: z.number().int().min(0).max(5), level: z.enum(["basic","normal","plus"]),
+  free: counter, guided: counter, errors: counter, short: counter.optional(), help: counter,
+  used: z.array(card).max(10), aided: z.array(card).max(10), target: card, fixed: z.boolean(),
+  focus: z.enum(["","booking","article","verb","quantity","takeaway","intro","place","digits","form"])
+}).strict();
 const isProgress = z.object({
   app: z.literal("Dilo"), version: z.literal(1),
   updated: z.number().int().nonnegative(), prefs: z.record(z.unknown()),
   marks: z.array(z.string()), days: z.record(z.unknown()), terms: z.record(z.unknown()),
-  done: z.record(z.unknown()), pending: z.record(z.unknown()), recent: z.array(z.unknown()).max(40)
+  done: z.record(z.unknown()), pending: z.record(z.unknown()), recent: z.array(z.unknown()).max(40),
+  speaking: z.array(conversation).max(216).optional()
 }).passthrough();
 const actions = z.discriminatedUnion("op", [
   z.object({op: z.literal("save"), rev: z.number().int().nonnegative(), change: id, snapshot: isProgress}),
   z.object({op: z.literal("ask"), job: id, session: id, envelope: base64}),
   z.object({op: z.literal("clear"), job: id}),
-  z.object({op: z.literal("poll"), session: id, pub: base64.refine(s => s.length < 950), caps: z.array(z.enum(["whisper","codex","phones","coach"])).max(4).optional(), phase: z.enum(["start","ready","busy"])}),
+  z.object({op: z.literal("poll"), session: id, pub: base64.refine(s => s.length < 950), caps: z.array(z.enum(["whisper","codex","phones","coach","adaptive"])).max(5).optional(), phase: z.enum(["start","ready","busy"])}),
   z.object({op: z.literal("finish"), session: id, job: id, envelope: z.string().min(24).max(240000).regex(/^[A-Za-z0-9+/]+={0,2}$/).nullable()}),
   z.object({op: z.literal("stop"), session: id})
 ]);

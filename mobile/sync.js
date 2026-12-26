@@ -120,7 +120,7 @@ function settings(){
 function show(){
  modal('Geräte und Offlinekurs','<div class="cloud-settings"><section data-cloud-info>'+details()+'</section>'+
   '<section data-pack>'+D.pack.section()+'</section>'+
-  '<section><h3>Auf dem zweiten Gerät</h3><p class="footnote">Öffne denselben Link in Chrome und melde dich mit deinem ChatGPT-Konto an. Dilo gleicht deinen Lernstand automatisch ab. Die eigenständige Datei Dilo.html bleibt getrennt.</p>'+
+  '<section><h3>Auf dem zweiten Gerät</h3><p class="footnote">Öffne denselben Link in Chrome und melde dich mit deinem ChatGPT-Konto an. Dilo gleicht Lektionen, offene Übungen und deinen Gesprächsfortschritt automatisch ab. Die eigenständige Datei Dilo.html bleibt getrennt.</p>'+
   '<div class="cloud-address">'+btn('cloud-share','',ic('Copy',16)+'Link kopieren','btn secondary small')+btn('settings','',ic('Upload',16)+'Lernstand einlesen','btn soft small')+'</div></section>'+
   '<section><h3>Deine Daten</h3><p class="footnote">Dein Fortschritt liegt in diesem Browser und in deiner privaten Dilo-Datenbank. Die heruntergeladenen Übungen und die letzte Kopie bleiben auf dem Gerät. Verwende dafür ein eigenes Browserprofil.</p></section></div>','','cloud');
  D.pack.inspect().catch(()=>{});
@@ -291,5 +291,7 @@ function nav(key,label){
  const names={home:'Heute',path:'Kurs',words:'Wörter',grammar:'Regeln',scenes:'Dialoge',progress:'Verlauf'};
  return '<span class="wide-name">'+label+'</span><span class="small-name">'+names[key]+'</span>';
 }
-D.cloud={nav,chip,handle,start,settings,call,uid,sync,beforeImport,get state(){return {rev:journal?.rev,dirty:journal?.dirty,clash:!!clash,network,account:!!me}}};
+D.cloud={nav,chip,handle,start,settings,call,uid,sync,beforeImport,
+ get nameKey(){return validScope(me)&&network!=='auth'?'dilo.display-name.v1.'+me:''},
+ get state(){return {rev:journal?.rev,dirty:journal?.dirty,clash:!!clash,network,account:!!me}}};
 })(Dilo);

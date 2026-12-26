@@ -94,7 +94,7 @@ function controls(){
  if(!supported)return '';
  const lead=active?'Verbunden · '+active.dir.name:remembered?'Kopie pausiert · '+remembered.name:'Optionale Ordnerkopie';
  return `<div class="file-link"><b>${e(lead)}</b>
- <p class="footnote">${message?e(message)+' ':''}${active?'Dilo hält deinen Lernbericht und die JSON-Sicherungen in diesem Ordner aktuell.':'Wähle den Ordner „Spanisch“. Dilo legt Sicherungen und einen lesbaren Lernbericht im Unterordner „Lernstand“ ab.'} Bei OneDrive können diese Dateien synchronisiert werden.</p>
+ <p class="footnote">${message?e(message)+' ':''}${active?'Dilo hält deinen Lernbericht und die JSON-Sicherungen in diesem Ordner aktuell.':'Wähle einen privaten Ordner. Dilo legt Sicherungen und einen lesbaren Lernbericht im Unterordner „Lernstand“ ab.'} Bei OneDrive können diese Dateien synchronisiert werden.</p>
  <div class="wrap-line">${!active?btn('folder',remembered?'renew':'pick',ic('FolderOpen',16)+(remembered?'Zugriff erneuern':'Ordner verbinden'),'btn soft small'):''}
  ${remembered||active?btn('forget-folder','','Verbindung trennen','btn secondary small'):''}</div></div>`;
 }

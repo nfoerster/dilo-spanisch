@@ -3,6 +3,7 @@ import base64
 import json
 from pathlib import Path
 import os
+import subprocess
 import sys
 import time
 import unicodedata
@@ -93,3 +94,31 @@ for role in ["a","b"]:
         assert norm(value)==norm(phrase)
 print(f"Whisper {matched}/{len(cases)} synthetic samples and four spoken times")
 assert matched>=len(cases)-3
+
+if "--course" in sys.argv:
+    # Recognition runs before looking up accepted alternatives. The target text
+    # is only used to fetch the recording and evaluate the returned transcript.
+    course=json.loads((root/"tutor"/"course.json").read_text(encoding="utf-8"))
+    answers={}
+    started=time.monotonic()
+    for lesson in course["lessons"]:
+        for phrase in lesson["cards"]:
+            value=request(sample(phrase)).get("text","")
+            answers[phrase]=value
+        if len(answers)%48==0:
+            print("Checked",len(answers),"in",round(time.monotonic()-started,1),"s",flush=True)
+    test=r"""
+    for(const part of ['course','basics','ordering','travel','market','scenes','journeys','variations','extras','engine'])
+      require('./app/'+part+'.js');
+    const data=JSON.parse(require('node:fs').readFileSync(0,'utf-8')),d=Dilo;
+    let correct=0;
+    for(const c of d.cards){
+      const heard=data[c.es];
+      if(!(c.es in data))throw Error('Missing course voice');
+      if(d.compare(heard,[c.es]).exact)correct++;
+      else console.log('Miss',c.id,c.es,'->',heard);
+    }
+    console.log('Whisper course',correct,'of',d.cards.length,'including numbers and permitted spellings');
+    """
+    subprocess.run(["node","-e",test],cwd=root,input=json.dumps(answers).encode(),check=True,
+                   creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))

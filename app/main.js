@@ -54,7 +54,7 @@ function begin(key,options={}){
  if(device.blocked||device.conflict){close();toast(ui.banner,7000);return}
  const [mode,ref]=key.split(':');
  const guided=mode==='scene'&&['scene','preview'].includes(ui.modal)&&ui.sceneId===ref&&!ui.s.prefs.quiet;
- if(guided)options.version=ui.alt;
+ if(mode==='scene'&&['scene','preview'].includes(ui.modal)&&ui.sceneId===ref)options.version=ui.alt;
  if(ui.last?.key===key&&ui.last.selection)options={...ui.last.selection,...options};
  const existing=ui.s.pending[key];
  const r=existing||D.build(ui.s,mode,ref,options);
@@ -185,6 +185,15 @@ async function click(a,v,el){
    case 'nav':navigate(v);break;
    case 'goal':D.goalModal();break;
    case 'settings':D.settings();break;
+   case 'display-name':D.changeName();break;
+   case 'save-name':{
+     const input=$('#display-name');
+     if(!input)break;
+     const error=device.rememberName(input.value);
+     if(error){$('#name-error').textContent=error;input.focus();break}
+     close();paint();toast(device.nickname()?'Anzeigename gespeichert':'Anzeigename entfernt');
+     break;
+   }
    case 'folder':await D.folder.connect(v==='renew');break;
    case 'folder-choice':await D.folder.useChoice(v);break;
    case 'forget-folder':await D.folder.disconnect();break;
@@ -212,6 +221,7 @@ async function click(a,v,el){
    case 'rule':D.ruleModal(v);break;
    case 'scene-mode':ui.sceneMode=v;paint();break;
    case 'scene':D.sceneModal(v);break;
+   case 'scene-change':D.sceneModal(v,ui.alt?0:1);break;
    case 'short':pickScene();break;
    case 'random':{
      const options=Array.from(document.querySelectorAll('.scene-card'));

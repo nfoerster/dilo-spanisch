@@ -94,6 +94,11 @@ button.playing,.audio-btn.playing,.iconbtn.playing{color:white;background:var(--
 .side-foot{margin-top:auto;padding-top:34px}
 .profile{border-top:1px solid var(--line);padding:21px 0 0 13px;margin-top:9px;display:flex;align-items:center;gap:14px;font-size:15px}
 .profile small{display:block;font-size:13px;margin-top:1px}
+.profile>div{min-width:0;overflow-wrap:anywhere}
+.profile .avatar,.top-stats,.topline .sun-doodle{flex-shrink:0}
+.welcome,.finish h1{overflow-wrap:anywhere}
+.topline h1,.welcome{min-width:0}
+.welcome{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.06em}
 .avatar{position:relative;background:#ffe5cb;color:#a8461d;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;font-weight:740;font-size:19px}
 .avatar .flag{position:absolute;bottom:-2px;right:-4px;width:19px;height:19px;border:2px solid white;border-radius:50%}
 .content{margin-left:var(--sidebar);padding:clamp(28px,4.2vh,50px) var(--inset) 48px;min-height:100vh}

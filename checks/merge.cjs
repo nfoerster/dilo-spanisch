@@ -1,7 +1,7 @@
 /* Reconciliation invariants. No network, UI or learner data. */
 'use strict';
 const assert=require('node:assert/strict');
-for(const part of ['course','basics','ordering','travel','market','scenes','variations','extras','engine'])require('../app/'+part+'.js');
+for(const part of ['course','basics','ordering','travel','market','scenes','journeys','variations','extras','engine','missions','skills'])require('../app/'+part+'.js');
 require('../mobile/merge.js');
 const D=globalThis.Dilo,clone=structuredClone,date='2026-07-14';
 const base=D.fresh();

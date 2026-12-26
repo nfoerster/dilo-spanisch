@@ -12,7 +12,7 @@ function data(file){
 }
 let html=text('app/index.html');
 const media={'offline/palabras.bin':data('offline/palabras.bin'),'offline/despacio.bin':data('offline/despacio.bin')};
-for(const item of ['mark.svg','cards.webp','talk.webp','listen.webp','cafe.webp',...Array.from({length:17},(_,i)=>'viaje-'+(i+1)+'.webp')]){
+for(const item of ['mark.svg','cards.webp','talk.webp','listen.webp','cafe.webp',...Array.from({length:25},(_,i)=>'viaje-'+(i+1)+'.webp')]){
  media['assets/'+item]=data('assets/'+item);
 }
 require('../app/course.js');require('../app/voices.js');

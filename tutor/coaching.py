@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import re
 
+from adaptive import plan_for, switch_job
+
 from conversation import ask_teacher, clean, next_turn, suggestion, translation_of
-from course_reference import NUMBERS, normalize
+from course_reference import NUMBERS, glossary, normalize
 from intent import command
 from repairs import Repair, canonical, equivalent, local_fix, spoken, strip_fillers
 from spanish import ROLES, messages_for
+from transfers import active_situation, exact_answer, followup
 
 SKILLS = {"booking", "article", "verb", "quantity", "takeaway", "intro", "place", "form", "digits", "example"}
 LEVELS = ("basic", "normal", "plus")
@@ -333,6 +336,7 @@ REMINDERS = {
 
 def opening(engine, job, mini, lead="", focus=""):
     start = dict(job, messages=[])
+    plan = plan_for(start)
     if mini and focus == "booking" and job["scene"] in ("mesa", "checkin"):
         # A spaced reminder contains no name or text from a previous session.
         row = {
@@ -342,6 +346,20 @@ def opening(engine, job, mini, lead="", focus=""):
             "tip": "",
         }
         lead = lead or "Wiederholen wir kurz die Reservierung. Sag auch, auf welchen Namen."
+    elif plan and plan["mission"]:
+        # A reviewed starting line makes distinct situations reliable even on the small
+        # local model. Subsequent exchanges are generated from the actual conversation.
+        mission = plan["mission"]
+        row = {k: mission[k] for k in ("es", "de", "example")}
+        row["tip"] = ""
+        lead = lead or REMINDERS.get(focus) or mission["goal"]
+    elif plan and job["scene"] == "profe" and (cards := glossary(job.get("words", []))):
+        # Give the learner a chance to retrieve the selected expression before
+        # modelling it. The example stays behind the normal help action.
+        target, meaning = next(iter(cards.items()))
+        row = dict(es="¿Cómo se dice en español?", de="Wie sagt man das auf Spanisch?",
+                   example=target, tip="")
+        lead = (lead + " " if lead else "") + "Sag auf Spanisch „" + meaning + "“"
     else:
         row, _ = next_turn(engine, start, mini=mini)
     if mini and not lead:
@@ -370,6 +388,27 @@ def respond(engine, job):
         if c.get("action") in ACTIONS
         else command(incoming, job.get("heardLanguage"), bool(p))
     )
+    # A card may explicitly ask for "No entiendo" or "Más despacio, por favor".
+    # Only the requested course answer overrides a spoken help command. Leave
+    # German help, button actions and stop/pause available on every turn.
+    plan = plan_for(job) if scene == "profe" else None
+    recall = False
+    if (scene == "profe" and len(history) == 2 and not p and not c.get("action")
+            and prior == "¿Cómo se dice en español?" and plan):
+        target = next(iter(glossary(job.get("words", []))), "")
+        recall = exact_answer(incoming, target)
+        if recall and intent in {"repeat","slow","translate"}:
+            intent = ""
+    if (plan and active_situation(job,history) and not p and not c.get("action")
+            and intent in {"repeat","slow","translate"} and normalize(cue["example"]) == normalize(incoming)):
+        intent = ""
+    if p and not c.get("action") and intent in {"repeat","slow","translate"}:
+        if normalize(incoming) == normalize(p["full"]):
+            intent = ""
+    # Clarifying in Spanish is itself the task here. German help stays available.
+    if scene == "despacio" and not p and not c.get("action") and intent in {"repeat","slow","translate"}:
+        if re.search(r"\b(despacio|repetirlo|repetir|otra vez|entiendo|repite)\b", normalize(incoming)):
+            intent = ""
     if intent.startswith("switch-") or intent == "again" and not c.get("digits"):
         next_scene = intent[7:] if intent.startswith("switch-") else scene
         if next_scene == "digits":
@@ -377,17 +416,18 @@ def respond(engine, job):
         if next_scene not in ROLES:
             raise ValueError("Situation")
         solo = intent == "again" and ("ohne" in normalize(incoming) or c.get("solo") is True)
+        follow = switch_job(job, next_scene) if next_scene != scene or c.get("digits") else job
         row = opening(
             engine,
-            dict(job, scene=next_scene),
+            follow,
             mini,
             "Versuchen wir es ohne Hilfe."
             if solo
-            else "Los geht’s."
+            else "" if plan_for(follow) else "Los geht’s."
             if next_scene != scene
             else "Noch einmal von vorn.",
         )
-        return dict(row, solo=solo)
+        return dict(row, solo=solo, level=follow.get("level", "basic"))
     if intent in {"harder", "easier"}:
         i = LEVELS.index(job["level"]) if job.get("level") in LEVELS else 0
         j = max(0, min(i + (1 if intent == "harder" else -1), len(LEVELS) - 1))
@@ -406,6 +446,8 @@ def respond(engine, job):
         return number_next(c, incoming, intent, p)
     help_row = route_help(engine, job, cue, p, intent, incoming, history)
     if help_row is not None:
+        if intent in {"hint", "translate", "say", "change", "ask"}:
+            help_row["support"] = True
         return help_row
 
     accepted = incoming
@@ -429,17 +471,25 @@ def respond(engine, job):
         accepted = repair.full
     # Only the learner's final, meaningful response becomes the next scene turn.
     checked = (
-        not repair and not solved and intent != "skip" and (not guided or not equivalent(accepted, p["full"]))
+        not recall and not repair and not solved and intent != "skip" and (not guided or not equivalent(accepted, p["full"]))
     )
     finish = mini and bounded(c.get("step")) >= 4 and not c.get("extended")
     context = dict(job, messages=history[:-1] + [accepted])
-    row, ai_repair = next_turn(engine, context, check=checked, mini=mini, finish=finish)
+    if (repair or p) and plan_for(job) and c["plan"].get("auto") is True:
+        context["level"] = "basic"
+        context["coaching"] = {**c, "plan": {**c["plan"], "assisted": True, "simplify": True, "challenge": False}}
+    if recall and not finish and not repair:
+        row, ai_repair = followup(job, plan, target), None
+    else:
+        row, ai_repair = next_turn(engine, context, check=checked, mini=mini, finish=finish)
     if ai_repair and repeat:
         return exercise(ai_repair.state(), first=True, attempt=True, original=accepted)
     repair = repair or ai_repair
     row.update(
         kind="scene", advance=True, accepted=accepted, attempt=intent != "skip", solved=solved, finish=finish
     )
+    if scene == "profe" and normalize(accepted) and (" " + normalize(accepted) + " ") in (" " + normalize(prior) + " "):
+        row["modelled"] = True
     if solved:
         row["lead"] = "Genau, so passt es."
     if intent == "skip":
@@ -485,6 +535,8 @@ def add_voice(row, voice, level):
 
 def coach(engine, voice, job):
     row = respond(engine, job)
+    if row.get("support") and plan_for(job) and job["coaching"]["plan"].get("auto") is True:
+        row["slow"] = True
     if row.get("finish") and row["kind"] == "scene":
         row["closing"] = review_comment(job["coaching"], row)
     if job.get("voice", True):

@@ -1,9 +1,7 @@
 const {chromium}=require('playwright');
 const {url,watch}=require('./browser.cjs');
 const assert=require('node:assert/strict');
-const path=require('node:path');
-(async()=>{
- const profile=path.resolve('.build','test-profile-'+Date.now());
+require('./temporary.cjs')(async profile=>{
  const start=()=>chromium.launchPersistentContext(profile,{channel:'msedge',headless:true,locale:'de-DE'});
  let ctx=await start();
  const debug=[];
@@ -43,4 +41,4 @@ const path=require('node:path');
  assert.equal(debug.flat().length,0);
  console.log('PASS browser restart with feedback, marks, recovery from partial save and write protection on two unreadable copies');
  }finally{await ctx.close()}
-})().catch(err=>{console.error(err);process.exitCode=1});
+}).catch(err=>{console.error(err);process.exitCode=1});

@@ -27,6 +27,7 @@ const pages=[['home','House','Heute'],['path','Route','Lernpfad'],['words','Laye
 const brand=`<span class="brand"><img src="${D.asset('assets/mark.svg')}" width="44" height="44" alt="">Dilo</span>`;
 function shell(main){
  const s=ui.s,st=D.stats(s),d=D.daily(s),g=s.prefs.goal;
+ const name=D.device.nickname(),initial=Array.from(name)[0]?.toLocaleUpperCase('de')||'D';
  return `<a class="skip" href="#content">Zum Inhalt</a>
  <div class="mobile-top">${btn('nav','home',brand,'brand-link','Dilo – Heute')}${D.cloud?.chip()||''}${ib('settings','','Settings','Einstellungen')}</div>
  <aside class="sidebar">
@@ -35,12 +36,12 @@ function shell(main){
    <div class="side-foot">
      ${D.cloud?.chip()||''}
      ${btn('settings','',ic('Settings',21)+'Einstellungen','nav-item')}
-     <div class="profile"><span class="avatar">N${flag}</span><div><b>Norman</b><small>Spanisch · A1</small></div></div>
+     <div class="profile"><span class="avatar">${e(initial)}${flag}</span><div><b>${e(name||'Mein Kurs')}</b><small>Reisespanisch</small></div></div>
    </div>
  </aside>
  <main id="content" class="content" tabindex="-1"><div class="wrap">
  <header class="topline">
-   <h1>${ui.page==='home'?'¡Hola, Norman! '+starburst:pages.find(x=>x[0]===ui.page)[2]}</h1>
+   <h1>${ui.page==='home'?'<span class="welcome" lang="es">¡Hola'+(name?', '+e(name):'')+'!</span> '+starburst:pages.find(x=>x[0]===ui.page)[2]}</h1>
    <div class="top-stats">${btn('nav','progress',flame+'<span>'+decl(st.streak,'Tag','Tage')+'</span>','summary-btn','Lernserie anzeigen')}
    <i></i>${btn('goal','',ring(d.ms/(g*600),23)+'<span>'+Math.floor(d.ms/60000)+' / '+g+' Min.</span>','summary-btn','Tagesziel anpassen')}</div>
  </header>

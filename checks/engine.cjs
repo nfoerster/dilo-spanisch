@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-for(const part of ['course','basics','ordering','travel','market','scenes','variations','extras','engine','voices'])require('../app/'+part+'.js');
+for(const part of ['course','basics','ordering','travel','market','scenes','journeys','variations','extras','engine','missions','skills','voices'])require('../app/'+part+'.js');
 const D=globalThis.Dilo;
 const files=fs.readdirSync('app/voices');
 let expected=0,steps=0,renderable=0,runs=0;
@@ -78,11 +78,11 @@ function run(state,key,date,errors=false,serialize=false){
 for(const quiet of [true,false]){
  const s=D.fresh();s.prefs.quiet=quiet;
  for(const key of D.path)run(s,key,D.day(),false,!quiet);
- assert.equal(D.next(s),undefined);assert.equal(D.stats(s).seen,192);
- assert.equal(D.stats(s).lessons,32);assert.equal(D.stats(s).path,D.path.length);
+ assert.equal(D.next(s),undefined);assert.equal(D.stats(s).seen,288);
+ assert.equal(D.stats(s).lessons,48);assert.equal(D.stats(s).path,D.path.length);
  assert.equal(D.stats(s).stable,0);
- assert.equal(D.stats(s).due,0);assert.equal(D.stats(s,D.shift(D.day(),1)).due,192);
- assert.equal(D.sceneDue(s,D.shift(D.day(),3)).length,9);
+ assert.equal(D.stats(s).due,0);assert.equal(D.stats(s,D.shift(D.day(),1)).due,288);
+ assert.equal(D.sceneDue(s,D.shift(D.day(),3)).length,13);
  assert.equal(s.recent.length,40);
  D.restore(JSON.stringify(s));
  for(const sc of D.scenarios)run(s,'scene:'+sc.id,D.day(),true);

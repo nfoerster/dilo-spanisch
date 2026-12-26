@@ -40,6 +40,7 @@ function updatedRounds(before,local,cloud){
 function merge(base,local,cloud){
  D.restore(base);D.restore(local);D.restore(cloud);
  const result=D.fresh();
+ result.speaking=D.skills.combine(local.speaking||[],cloud.speaking||[]);
  result.updated=Math.max(Date.now(),local.updated+1,cloud.updated+1);
  for(const key of Object.keys(result.prefs)){
    result.prefs[key]=local.prefs[key]!==base.prefs[key]?local.prefs[key]:cloud.prefs[key];

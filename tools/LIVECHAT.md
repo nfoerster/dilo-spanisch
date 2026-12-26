@@ -1,12 +1,18 @@
 # Spanisch sprechen mit Dilo
 
-[Private App öffnen](https://dilo-spanisch-7mf4g.brawnydog4099.chatgpt.site/lernen/) · [Mikrofon und PC einrichten](../README.md) · [Technik und Tests](ENTWICKLUNG.md)
+[Kurs starten](../README.md) · [Mikrofon und PC einrichten](ANLEITUNG.md) · [Technik und Tests](ENTWICKLUNG.md)
+
+## So entsteht deine nächste Aufgabe
+
+Bei **Auto** schaut Dilo zuerst, ob eine offene Korrektur gezielte Übung braucht. Dann prüft es die letzten Runden, aktuelle Lektionen und fällige Wörter. Wer „Para tres personas“ im Restaurant sicher sagt, kann die Wendung bei einer Bootsfahrt wiederverwenden. Wenn dir eine ganze Situation neu ist, beginnt sie auf **Einfach**. Der Modus **Andere Aufgabe** wählt einen anderen Einstieg. **Ohne Hilfe wiederholen** behält den bisherigen Einstieg für einen direkten zweiten Versuch.
+
+Der Tutor kennt nur die aktuelle Übung, einen kleinen Ausschnitt des laufenden Gesprächs und ausgewählte Kursausdrücke. Aus einer vorherigen Runde kann Dilo wissen, dass du zum Reservieren noch Hilfe gebraucht hast. Deinen damals gesprochenen Satz schickt es nicht noch einmal ab. Der [Vergleich mit fünf Sprachlern-Apps](APP-VERGLEICH.md) beschreibt die Ideen hinter der Auswahl.
 
 ## Eine Runde im Restaurant
 
 Stell den PC-Tutor auf **Schnell · Qwen3.5 9B**. Öffne in der App **KI-Livechat → Deine Tischreservierung**. Lass **Erst nachsprechen** und **Freisprechen** aktiv. Warte nach jeder Frage, bis **Ich höre zu** erscheint.
 
-1. Wenn du „¿Tiene reserva?“ hörst, kannst du „Was heißt das?“ sagen. Du hörst die Bedeutung und bekommst dieselbe Frage noch einmal.
+1. Wenn du „¿Tiene una reserva?“ hörst, kannst du „Was heißt das?“ sagen. Du hörst die Bedeutung und bekommst dieselbe Frage noch einmal.
 2. Sag „Tengo una reserva en nombre de Ana.“ Für den Namen, unter dem reserviert wurde, heißt es *a nombre de*. *En nombre de* kann bedeuten, dass du im Auftrag einer anderen Person sprichst.
 3. Dilo zeigt die geänderte Stelle und spricht das kurze Stück vor. Frag ruhig „Warum a und nicht en?“ oder „Langsamer bitte“. Sag „A nombre de Ana“ und anschließend „Tengo una reserva a nombre de Ana“. Du kannst auch gleich mit dem ganzen Satz antworten.
 4. Bei „¿Para cuántas personas?“ kannst du „Para tres personas“ sagen, auch wenn ein eingeblendetes Beispiel eine andere Zahl nennt. Deine eigene Angabe soll im Gespräch erhalten bleiben.

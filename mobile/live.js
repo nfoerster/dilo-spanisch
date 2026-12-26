@@ -3,7 +3,8 @@
 (function(D){
 'use strict';
 const {ui,btn,ic,ib,e,art,modal,toast,device,dialog}=D;
-let status=null,checking=false,selected='mini',level='basic',model='pc',active=null,refreshId=0;
+let status=null,checking=false,selected='mini',level='auto',model='pc',active=null,refreshId=0;
+let proposed=null,offset=0,reviewLesson=null;
 let style='auto',feedback='repeat';
 const C=D.coaching;
 const cap=name=>Boolean(available()&&status?.caps?.includes(name));
@@ -31,6 +32,7 @@ function describe(){
 const choices=[['mini','Meine Minirunde'],['digits','Zahlen von 1 bis 10'],['libre','Freies Gespräch'],['profe','Meine Lektion'],...D.scenarios.map(sc=>[sc.id,sc.title])];
 const title=id=>choices.find(pair=>pair[0]===id)?.[1]||'Livechat';
 function lesson(){
+ if(reviewLesson)return reviewLesson;
  if(ui.last?.mode==='lesson')return D.byLesson[ui.last.ref];
  const last=ui.s.recent.find(x=>x.key.startsWith('lesson:'));
  const current=D.newest(ui.s);
@@ -54,7 +56,9 @@ function updateStatus(){
  const box=D.$('#pc-hint');
  if(box)box.hidden=available();
  const begin=D.$('[data-act="live-start"]');
- if(begin){begin.disabled=!available()||!!status?.busy||model==='codex'&&!cap('codex');begin.hidden=!available()}
+ const needsUpdate=available()&&!cap('adaptive')&&D.byScene[proposed?.scene]?.chapter>8;
+ const upgrade=D.$('#live-upgrade');if(upgrade)upgrade.hidden=!available()||cap('adaptive');
+ if(begin){begin.disabled=!available()||needsUpdate||!!status?.busy||model==='codex'&&!cap('codex');begin.hidden=!available()}
  D.mic.refresh();describe();
  const test=D.$('[data-act="live-check"]');
  if(test){test.disabled=checking;test.textContent=checking?'Prüfe Verbindung …':'Erneut prüfen'}
@@ -82,8 +86,10 @@ function start(){
  });
 }
 function card(){
+ const p=C.plan();
  return '<div class="modes-bar">'+
-   btn('live-open','',ic('AudioWaveform',21)+'<strong>KI-Livechat</strong>'+badge(),'open-chat','KI-Livechat · mit Unsloth oder Codex sprechen')+
+   btn('live-open','mini',art(D.byScene[p.scene].image)+'<span class="route-preview"><span>'+ic('AudioWaveform',19)+'<strong>KI-Livechat</strong>'+badge()+'</span>'+
+     '<small>'+e(p.goal)+'</small></span>','open-chat','KI-Livechat · '+p.goal)+
    btn('cloud-open','',ic('Download',16)+'<span data-pack-link>'+D.pack.brief()+'</span>','pack-link')+'</div>';
 }
 function sceneButton(id){
@@ -99,19 +105,41 @@ function roleDesc(id){
  if(id==='profe')return 'Vertiefe „'+lesson().title+'“. Lucía übt die neuen Ausdrücke mit dir.';
  return D.byScene[id].intro;
 }
-function pick(id){
+function offlinePractice(p){
+ const [action,value]=!p?['numbers','']:D.byScene[p.scene]?['live-script',p.scene]:['one',p.target];
+ return btn(action,value,ic('MessagesSquare',15)+'Ohne KI üben','btn small soft');
+}
+function openScript(id){
+ let version=D.sceneVersion(ui.s,id);
+ if(!ui.s.pending['scene:'+id]&&proposed?.scene===id){
+   const matches=v=>D.sceneFor(id,v).turns.some(t=>t.card===proposed.target);
+   if(!matches(version)&&matches(1-version))version=1-version;
+ }
+ D.sceneModal(id,version);
+}
+function pick(id,keep=false){
+ if(!keep){
+   reviewLesson=id?.startsWith('profe:')?D.byLesson[id.slice(6)]:null;
+   if(reviewLesson)id='profe';
+ }
  if(!choices.some(x=>x[0]===id))id=selected;
+ if(!keep){offset=0;level='auto'}
  selected=id;device.silence();D.stopPreview?.();
- const buttons=[['basic','Ganz einfach'],['normal','A1'],['plus','A2']];
+ const p=proposed=C.plan(id,{level,offset,lesson:lesson()});
+ const buttons=[['auto','Auto'],['basic','Einfach'],['normal','A1'],['plus','A2']];
+ const heading=id==='mini'?(p.focus?'Nochmal üben · '+C.names[p.focus]:title(p.scene)):title(id);
+ const reason=p?(p.auto?p.reason:'Selbst gewählt')+' · '+C.label(p.level):'';
  modal('KI-Livechat',
-  '<div class="live-pick"><div class="chooser-hero">'+art(D.byScene[id==='mini'?C.plan().scene:id]?.image||(id==='profe'?'cards':8))+
-  '<div>'+badge()+'<h3>'+e(title(id))+'</h3><p>'+e(roleDesc(id))+'</p></div></div>'+
-  '<div id="pc-hint" class="pc-hint" '+(available()?'hidden':'')+'><strong>Deinen PC verbinden</strong><p>Öffne im Spanisch-Ordner auf deinem PC <b>Dilo Tutor starten.cmd</b>. Lass den PC mit dem kleinen Tutor-Fenster eingeschaltet und mit dem Internet verbunden.</p>'+
+  '<div class="live-pick"><div class="chooser-hero">'+art(D.byScene[p?.scene]?.image||(id==='profe'?'cards':8))+
+  '<div>'+badge()+'<h3>'+e(heading)+'</h3><p>'+e(p?.goal||roleDesc(id))+'</p></div></div>'+
+  (p?'<div class="live-plan"><span>'+e(reason)+'</span>'+btn('live-variant','',ic('Shuffle',15)+'Andere Aufgabe','chat-help')+'</div>':'')+
+  '<p id="live-upgrade" class="coach-choice" hidden>Starte den aktualisierten PC-Tutor für die neuen Situationen und das persönliche Training neu.</p>'+
+  '<div id="pc-hint" class="pc-hint" '+(available()?'hidden':'')+'><strong>Deinen PC verbinden</strong><p>Öffne <b>Dilo Spanisch</b> auf dem Windows-Desktop oder <b>Dilo Tutor starten.cmd</b> im Spanisch-Ordner. Lass den PC mit dem Tutor-Fenster eingeschaltet und online.</p>'+
   '<div class="wrap-line">'+btn('live-check','','Erneut prüfen','btn small secondary')+
-  btn('live-script',D.byScene[id]?id:'plaza',ic('MessagesSquare',15)+'Ohne KI üben','btn small soft')+'</div></div>'+
+  offlinePractice(p)+'</div></div>'+
   '<label class="live-label" for="scene-choice">Gespräch</label><select class="live-select" id="scene-choice">'+
   choices.map(([key,name])=>'<option value="'+key+'"'+(key===selected?' selected':'')+'>'+e(name)+'</option>').join('')+'</select>'+
-  '<div class="live-label">Schwierigkeit</div><div class="tabs equal levels">'+buttons.map(([k,label])=>btn('live-level',k,label,'tab'+(level===k?' active':''),'','aria-pressed="'+(level===k)+'"')).join('')+'</div>'+
+  (p?'<div class="live-label">Schwierigkeit</div><div class="tabs equal levels" role="group" aria-label="Schwierigkeit">'+buttons.map(([k,label])=>btn('live-level',k,label,'tab'+(level===k?' active':''),k==='auto'?'Automatisch nach deinem Lernstand':'','aria-pressed="'+(level===k)+'"')).join('')+'</div>':'')+
   '<div class="model-select" id="feedback-pick"><label for="live-feedback">Korrekturen</label><select id="live-feedback"><option value="repeat"'+(feedback==='repeat'?' selected':'')+'>Erst nachsprechen</option><option value="flow"'+(feedback==='flow'?' selected':'')+'>Im Gespräch weiter</option></select></div>'+
   '<p id="live-feedback-detail" class="coach-choice"></p>'+
   '<div class="model-select"><label for="live-model">KI-Modell</label><select id="live-model">'+[['pc','Wie am PC'],['schnell','Schnell · Qwen3.5 9B'],['gross','Groß · Qwen4 35B'],['codex','Codex · ChatGPT']].map(([key,name])=>'<option value="'+key+'"'+(key===model?' selected':'')+'>'+name+'</option>').join('')+'</select></div>'+
@@ -221,12 +249,18 @@ function heading(t){
  const s=t.guide;
  D.$('#modal-heading').textContent=s.digits?'Zahlen üben':title(t.scene);
 }
+function chatInfo(t){
+ return '<div class="chat-info"><span id="live-model-info">'+ic('AudioWaveform',17)+(model==='codex'?'Codex':'Unsloth')+' · '+e(t.role)+'</span>'+
+   '<span id="live-stage" aria-live="polite" hidden></span><span id="live-count"></span></div>';
+}
 function launch(){
- const guide=C.session(selected,feedback,cap('coach'));
- active={scene:guide.scene,guide,level,model,role:role(guide.scene),handsFree:automatic(),language:'es',words:topicWords(),
+ const guide=C.session(selected,feedback,cap('coach'),proposed,cap('adaptive'));
+ if(guide.adaptive)guide.routes=C.routes(level);
+ active={scene:guide.scene,guide,level:proposed?.level||'basic',choiceLevel:level,model,role:role(guide.scene),handsFree:automatic(),language:'es',
+   words:proposed?.cards.map(k=>D.byCard[k].es)||topicWords(),
    answers:0,items:[],spoken:0,ms:0,began:0,phase:'idle',draft:'',dictated:false,micVersion:0,error:'',mode:ui.s.prefs.quiet||D.mic.blocked()?'text':'mic'};
  active.language=defaultLanguage(active);
- modal(title(active.scene),'<div class="chat-info"><span id="live-model-info">'+ic('AudioWaveform',17)+(model==='codex'?'Codex':'Unsloth')+' · '+e(active.role)+'</span><span id="live-count">0 Antworten</span></div>'+
+ modal(title(active.scene),chatInfo(active)+
    '<div id="chat-feed" role="log" aria-live="polite"></div><div id="chat-foot"></div>','chat-box','live');
  heading(active);request('');
 }
@@ -238,7 +272,8 @@ function turn(row,i){
  const showExample=row.example&&(!s.solo||row.hint)&&!row.practice;
  const guide=C.guidance(row,i);
  return '<article class="partner-line'+(row.practice?' practice-turn':'')+'">'+guide+
-   '<div class="speech-bubble"><div class="speaker-name">'+e(C.speaker(active,row))+'</div>'+
+   '<div class="speech-bubble"><div class="speaker-name">'+e(C.speaker(active,row))+
+   (row.challenge?'<span class="live-challenge">'+ic('Sparkles',14)+'Zusatzaufgabe</span>':'')+'</div>'+
     (hide?'<p>'+e(row.de)+'</p>':'<p lang="es">'+(row.original&&row.tip===row.es?C.marked(row.es,row.original):e(row.es))+'</p>')+
     '<div class="chat-tools">'+(hide?btn('live-reveal',i+'-example',ic('Lightbulb',15)+'Lösung zeigen','chat-help'):
     ib('live-read',i,'Volume2','Anhören','iconbtn',19)+ib('live-slow',i,'Turtle','Langsam anhören','iconbtn',20))+
@@ -260,6 +295,13 @@ function drawFeed(down=true){
    (t.phase==='busy'?'<div class="thinking" role="status"><i></i><i></i><i></i><span id="live-wait">Verbinde mit deinem PC …</span></div>':'');
  if(open&&feed.querySelector('.live-cues'))feed.querySelector('.live-cues').open=true;
  feed.scrollTop=down?feed.scrollHeight:current;
+ const stage=D.$('#live-stage'),p=t.guide.plan;
+ stage.hidden=!p;
+ if(p){
+   stage.textContent=C.label(t.level);
+   stage.title=(p.auto?'Automatisch angepasst':'Selbst gewählt')+' · '+stage.textContent;
+   stage.setAttribute('aria-label','Schwierigkeit · '+stage.title);
+ }
  D.$('#live-count').textContent=t.guide.mini&&!t.guide.extended&&!t.guide.digits?t.guide.step+' / 5':t.answers+(t.answers===1?' Antwort':' Antworten');
 }
 function drawFoot(){
@@ -312,7 +354,9 @@ function drawFoot(){
  }
  if(t.items.length)content+='<div class="chat-bottom">'+(extras||'<span class="chat-counter">'+(t.spoken?t.spoken+' gesprochen':'')+'</span>')+
    btn('live-done','',ic('CircleCheck',16)+'Beenden','chat-help')+'</div>';
- foot.innerHTML=C.shortcuts(t)+(t.error?'<p class="chat-error" role="alert">'+e(t.error)+'</p>':'')+content;
+ const fallback=t.error&&t.phase==='idle'&&t.canSwitch&&(!t.items.length||t.draft.trim())?
+   btn('live-fast','',ic('RotateCw',15)+'Mit Qwen 9B erneut senden','chat-help'):'';
+ foot.innerHTML=C.shortcuts(t)+(t.error?'<div class="chat-error" role="alert">'+e(t.error)+fallback+'</div>':'')+content;
  if(stick)feed.scrollTop=feed.scrollHeight;
 }
 function currentRound(t){
@@ -332,7 +376,7 @@ function award(t,spoken,row){
    state.recent.unshift({key,roundId:t.roundId,date:day,ms:0,total:0,good:0,spoken:0});state.recent=state.recent.slice(0,40);
  }
  const current=currentRound(t);
- if(current){C.record(t.guide,current,row);current.ms+=elapsed;current.live=(current.live||0)+1;if(spoken)current.spoken++}
+ if(current){C.record(t.guide,current,row);C.store(t);current.ms+=elapsed;current.live=(current.live||0)+1;if(spoken)current.spoken++}
  device.save();
 }
 function errorText(err){
@@ -343,10 +387,17 @@ function errorText(err){
     codex_missing:'Codex wurde am PC nicht gefunden. Starte den Tutor nach der Anmeldung in Codex neu.',
     codex_limit:'Dein Codex-Kontingent ist aufgebraucht. Du kannst im KI-Livechat ein lokales Modell auswählen.',
     codex_timeout:'Die Antwort von Codex dauert zu lange. Versuche es erneut oder wähle ein lokales Modell.',
-    failed:'Die KI konnte keine Antwort erzeugen. Versuche es mit einem kürzeren Satz.',
+    failed:'Die KI konnte gerade keine Antwort erzeugen. Versuche es erneut.',
+    local_timeout:'Das lokale Modell braucht zu lange. Versuche es erneut.',
     timeout:'Der PC braucht länger als erwartet. Du kannst es erneut versuchen.',
     sign_in:'Bitte melde dich erneut in Dilo an.'};
  return map[err.message]||(err.message.startsWith('codex_')?'Codex konnte nicht antworten. Prüfe die Anmeldung am PC oder wähle ein lokales Modell.':'Die Verbindung zum PC wurde unterbrochen. Versuche es noch einmal.');
+}
+function chatError(t,err){
+ const current=t.model==='pc'?t.lastModel:t.model;
+ t.canSwitch=['gross','codex'].includes(current)&&
+   (['failed','timeout','local_timeout'].includes(err.message)||err.message.startsWith('codex_'));
+ return errorText(err);
 }
 function transcript(t,result,pcm){
  t.dictated=true;t.draft=result.text.slice(0,275);t.mode='mic';t.route=result.engine;t.heard=result.language||t.language;
@@ -372,6 +423,7 @@ function rewind(t,byVoice=false){
  if(current){
    if(saved.focus){current.focus=saved.focus;current.repaired=!!saved.repaired}
    else{delete current.focus;delete current.repaired}
+   if(saved.guide.plan)D.skills.commit(ui.s,t.roundId,saved.guide.plan,saved.guide.progress);
    device.save();
  }
  t.scene=saved.scene;t.guide=saved.guide;t.level=saved.level;t.role=role(t.scene);
@@ -430,7 +482,7 @@ async function checkWord(t,pcm,ver,ctrl){
 }
 async function request(sentence,{pcm=null,action=''}={}){
  const t=active;if(!t||t.phase!=='idle')return;
- silence();t.error='';t.phase='busy';t.pending=sentence;t.showReview=false;
+ silence();t.error='';t.canSwitch=false;t.phase='busy';t.pending=sentence;t.showReview=false;
  t.elapsed=t.began?Math.round(performance.now()-t.began):0;
  const ctrl=t.controller=new AbortController(),s=t.guide;
  let messages=sentence?[...t.items.map(r=>r.es),sentence].slice(-14):[];
@@ -451,13 +503,14 @@ async function request(sentence,{pcm=null,action=''}={}){
    if(pcm){
      transcript(t,row.input,pcm);delete row.input;sentence=t.draft;
      if(row.review){
-       t.handsFree=false;t.error=row.failure?errorText(Error(row.failure)):'Bitte prüfe kurz, ob ich alles verstanden habe.';
+       t.handsFree=false;t.error=row.failure?chatError(t,Error(row.failure)):'Bitte prüfe kurz, ob ich alles verstanden habe.';
        return;
      }
    }
    if(row.undo&&t.rewind){
      t.pending='';t.phase='idle';rewind(t,true);return;
    }
+   if(row.model)t.lastModel=row.model;
    if(row.model==='codex')D.$('#live-model-info').innerHTML=ic('AudioWaveform',17)+'Codex · ChatGPT';
    if(['schnell','gross'].includes(row.model))D.$('#live-model-info').innerHTML=ic('AudioWaveform',17)+'Unsloth · '+(row.model==='schnell'?'Qwen3.5 9B':'Qwen4 35B');
    for(const [key,name] of [['audio','url'],['tipAudio','correction'],['leadAudio','german'],['exampleAudio','sample'],['closingAudio','outro']]){
@@ -465,8 +518,10 @@ async function request(sentence,{pcm=null,action=''}={}){
      const bytes=Uint8Array.from(atob(row[key]),x=>x.charCodeAt(0));
      row[name]=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));delete row[key];
    }
+   if(sentence&&t.dictated&&s.enabled&&!row.stop&&!row.reset)remember(t);
+   else if(sentence||action)t.rewind=null;
+   C.observe(t,row);
    if(sentence){
-     if(t.dictated&&s.enabled&&!row.stop)remember(t);else t.rewind=null;
      const counted=!!(row.attempt||!s.enabled);
      t.items.push({mine:true,es:sentence,spoke:t.dictated,lang:t.heard,coach:t.draftCoach,counted});
      t.draftCoach=null;
@@ -476,10 +531,11 @@ async function request(sentence,{pcm=null,action=''}={}){
      if(counted&&!t.replacing)award(t,t.dictated,row);
      else if(counted&&t.replacing){
        const current=currentRound(t);
-       if(current){C.record(s,current,row);device.save()}
+       if(current){C.record(s,current,row);C.store(t);device.save()}
      }
      t.replacing=false;
-   }else if(action){t.rewind=null}
+   }
+   if(row.support&&currentRound(t)){C.store(t);device.save()}
    t.draft='';t.dictated=false;t.heard='';t.language=defaultLanguage(t);
    const sound=t.items.at(-1)?.coach;
    if(s.enabled&&s.style==='repeat'&&t.handsFree&&row.advance&&!row.tip&&!row.solved&&sound?.kind==='sound'&&cap('phones')){
@@ -489,7 +545,7 @@ async function request(sentence,{pcm=null,action=''}={}){
  }catch(err){
    if(active!==t)return;
    t.handsFree=false;
-   if(!ctrl.signal.aborted)t.error=pcm&&['quiet','no_speech','whisper_failed','whisper_missing'].includes(err.message)?D.mic.explanation(err):errorText(err);
+   if(!ctrl.signal.aborted)t.error=pcm&&['quiet','no_speech','whisper_failed','whisper_missing'].includes(err.message)?D.mic.explanation(err):chatError(t,err);
  }finally{
    if(active===t&&t.controller===ctrl){
      t.pending='';t.controller=null;t.phase='idle';t.began=performance.now();
@@ -586,12 +642,18 @@ function cue(t,action){
 }
 async function handle(a,v,el){
  if(a==='live-open'){if(active)onClose();pick(v);return}
- if(a==='live-level'){level=v;pick(selected);return}
+ if(a==='live-level'){level=v;pick(selected,true);D.$('[data-act="live-level"][data-v="'+v+'"]')?.focus({preventScroll:true});return}
+ if(a==='live-variant'){offset++;pick(selected,true);D.$('[data-act="live-variant"]')?.focus({preventScroll:true});return}
  if(a==='live-check'){await check();return}
- if(a==='live-script'){D.sceneModal(v);return}
- if(a==='live-start'){if(available()&&!status.busy&&(model!=='codex'||cap('codex')))launch();return}
+ if(a==='live-script'){openScript(v);return}
+ if(a==='live-start'){if(!el.disabled&&available()&&!status.busy&&(model!=='codex'||cap('codex')))launch();return}
  if(!active)return;
  const t=active;
+ if(a==='live-fast'&&t.phase==='idle'&&t.canSwitch&&(!t.items.length||t.draft.trim())){
+   // Only retry a user-confirmed text. Never switch to a remote service on failure.
+   t.model='schnell';
+   return request(t.draft.trim().slice(0,275));
+ }
  if(a==='live-send'&&t.draft.trim())return request(t.draft.trim().slice(0,275));
  if(a==='live-retry')return request('');
  if(a==='live-keyboard'){t.mode='text';drawFoot();D.$('#live-input')?.focus();return}
@@ -613,6 +675,11 @@ async function handle(a,v,el){
    if(t.guide.digits){
      t.guide.digits=false;t.guide.mini=false;t.guide.history=[];t.guide.practice=null;
      t.guide.scene=t.scene='cuantos';t.role=role(t.scene);
+     if(t.guide.adaptive){
+       t.guide.plan=C.plan('cuantos',{level:t.choiceLevel});
+       t.guide.progress=D.skills.track();t.roundId=null;t.level=t.guide.plan.level;
+       t.words=t.guide.plan.cards.map(k=>D.byCard[k].es);
+     }
      return request('');
    }
    drawFoot();drawFeed();
@@ -622,7 +689,7 @@ async function handle(a,v,el){
    cancelMic();t.showReview=false;t.finished=false;t.guide.solo=true;t.guide.extended=false;
    if(t.recap){
      t.recap=false;
-     modal(title(t.scene),'<div class="chat-info"><span id="live-model-info">'+ic('AudioWaveform',17)+(model==='codex'?'Codex':'Unsloth')+' · '+e(t.role)+'</span><span id="live-count"></span></div>'+
+     modal(title(t.scene),chatInfo(t)+
        '<div id="chat-feed" role="log" aria-live="polite"></div><div id="chat-foot"></div>','chat-box','live');
    }
    t.handsFree=automatic();t.mode=ui.s.prefs.quiet||D.mic.blocked()?'text':'mic';
@@ -653,7 +720,12 @@ async function handle(a,v,el){
  if(a==='live-reveal'){
    const [id,which]=v.split('-'),key=which==='de'?'translation':'hint';
    const row=t.items[+id];if(!row)return;
-   row[key]=!row[key];drawFeed(+id===t.items.length-1);
+   row[key]=!row[key];
+   if(row[key]&&t.guide.plan&&+id===t.items.length-1&&!row.practice&&!t.finished&&!row.assistance){
+     row.assistance=true;D.skills.help(t.guide.progress);t.level=D.skills.difficulty(t.guide.plan,t.guide.progress);
+     if(currentRound(t)){C.store(t);device.save()}
+   }
+   drawFeed(+id===t.items.length-1);
  }
 }
 document.addEventListener('input',ev=>{

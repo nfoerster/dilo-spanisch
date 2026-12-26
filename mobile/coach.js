@@ -4,20 +4,49 @@
 const {btn,e,ic,ib,ui}=D;
 const names={booking:'Reservierung auf einen Namen',article:'Artikel',verb:'Verbformen',quantity:'Mengen und Mehrzahl',
   takeaway:'Zum Mitnehmen',intro:'Dich vorstellen',place:'Nach dem Weg fragen',form:'Satzbau',digits:'Zahlen'};
-const scenes={booking:'mesa',article:'terraza',verb:'plaza',quantity:'cuantos',takeaway:'terraza',intro:'plaza',place:'camino',digits:'cuantos'};
-const order=['mesa','terraza','camino','checkin','plaza','tranquila','cuantos'];
+const skills=D.skills;
 const commandTips=['Was heißt das?', 'Noch mal langsam', 'Wie sage ich …?', 'Wie war ich?', 'Ohne Hilfe', 'Ein bisschen schwerer', 'Lass uns ins Café gehen'];
-function plan(){
- const recent=ui.s.recent.filter(x=>x.key.startsWith('live:'));
- const last=recent[0],focus=last?.focus;
- if(focus&&Object.hasOwn(scenes,focus)&&!last.repaired)return {scene:scenes[focus],focus};
- const used=recent.find(r=>r.mini);
- return {scene:order[(order.indexOf(used?.key.slice(5))+1)%order.length],focus:''};
+function plan(selected='mini',options={}){
+ return skills.choose(ui.s,selected,options);
 }
-function session(selected,style,enabled){
+function session(selected,style,enabled,choice,adaptive){
  const mini=enabled&&selected==='mini',digits=enabled&&selected==='digits';
- const {scene,focus}=mini?plan():{scene:digits?'cuantos':['mini','digits'].includes(selected)?'libre':selected,focus:''};
- return {scene,enabled,mini,digits,focus,style,step:0,extended:false,solo:false,history:[],cue:{},practice:null,fixes:[],sounds:[],number:0,quiz:false};
+ const {scene,focus}=mini?choice:{scene:digits?'cuantos':['mini','digits'].includes(selected)?'libre':selected,focus:''};
+ return {scene,enabled,mini,digits,focus,style,step:0,extended:false,solo:false,history:[],cue:{},practice:null,fixes:[],sounds:[],number:0,quiz:false,
+   adaptive,plan:adaptive?choice:null,progress:skills.track()};
+}
+function routes(level){
+ return Object.fromEntries([...D.scenarios.map(sc=>sc.id),'libre'].map(id=>{
+   const next=plan(id,{level});
+   return [id,[next.level,next.variant]];
+ }));
+}
+function observe(t,row){
+ const s=t.guide;
+ if(!s.adaptive)return;
+ if(row.reset&&s.history.length){
+   // Each restart or voice-directed change has its own evidence. The review still
+   // contains corrections from earlier in this same open conversation.
+   const scene=row.scene||s.scene,changed=scene!==s.scene||s.digits!==!!row.digits;
+   t.roundId=null;s.progress=skills.track();
+   if(changed){
+     const [level,variant]=s.routes?.[scene]||[];
+     s.plan=row.digits?null:plan(scene,{level:t.choiceLevel,variant});
+     if(s.plan&&level)s.plan.level=level;
+     s.focus='';
+     t.words=s.plan?.cards.map(k=>D.byCard[k].es)||[];
+   }
+ }
+ if(!s.plan)return;
+ if(row.challenge)s.progress.challenge=true;
+ if(row.level&&!row.reset&&skills.levels.includes(row.level)){
+   s.plan.level=row.level;s.plan.auto=false;
+ }
+ skills.observe(s.progress,s.plan,row,s.practice);
+ t.level=skills.difficulty(s.plan,s.progress);
+}
+function store(t){
+ if(t.roundId&&t.guide.plan)skills.commit(ui.s,t.roundId,t.guide.plan,t.guide.progress);
 }
 function reviewPoint(s){
  if(s.digits)return null;
@@ -26,7 +55,13 @@ function reviewPoint(s){
 }
 function payload(s,action){
  const point=reviewPoint(s);
+ const p=s.plan,t=s.progress;
  return {style:s.style,solo:s.solo,mini:s.mini,step:s.step,practice:s.practice,translation:s.cue.de||'',example:s.cue.example||'',
+   ...(s.adaptive?{routes:s.routes}:{}),
+   ...(p?{plan:{scene:p.scene,variant:p.variant,auto:p.auto,known:p.known.map(k=>D.byCard[k].es),anchor:p.anchor,
+     assisted:t.assisted||!!s.practice,simplify:p.auto&&t.pressure>0,
+     challenge:!t.challenge&&!t.assisted&&!s.practice&&t.streak>=1&&t.turns>=1&&(!p.auto||!t.pressure)&&
+       (t.used.includes(p.target)||t.streak>=3||p.scene==='libre')}}:{}),
    review:point?{skill:point.skill||'sound',solved:point.solved}:null,
    digits:s.digits,number:s.number,quiz:s.quiz,action:action||'',focus:s.focus,extended:s.extended};
 }
@@ -38,7 +73,7 @@ function advance(t,row){
    if(row.scene&&(D.byScene[row.scene]||['libre','profe'].includes(row.scene)))s.scene=row.scene;
  }
  if(row.solo)s.solo=true;
- if(row.level)t.level=row.level;
+ if(row.level&&!s.plan)t.level=row.level;
  if(row.advance){
    s.history.push(row.accepted);s.step++;
  }
@@ -65,7 +100,9 @@ function record(s,current,row){
 }
 function intro(s,desc){
  if(!s.enabled)return '<div class="chat-scenario">'+e(desc)+'</div>';
- const title=s.digits?'Erst nachsprechen, dann selbst zählen.':s.mini?'Fünf kurze Antworten, dann dein Rückblick.':desc;
+ const title=s.digits?'Erst nachsprechen, dann selbst zählen.':s.plan?
+   (s.mini?'5 Antworten · ':'')+(s.plan.auto?'Automatisch · ':'')+label(skills.difficulty(s.plan,s.progress))+
+   (s.plan.auto&&s.progress.pressure?' · Mit Unterstützung':''):s.mini?'Fünf kurze Antworten, dann dein Rückblick.':desc;
  return '<div class="chat-scenario">'+e(title)+'</div>'+
  '<details class="live-cues"><summary>'+ic('Mic',14)+(D.mic.path()==='whisper'||ui.s.prefs.quiet?'Du kannst auf Deutsch nachfragen':'Deutsche Fragen per Tastatur')+'</summary><p>'+
  commandTips.map(x=>'„'+e(x)+'“').join(' · ')+'</p></details>';
@@ -118,6 +155,35 @@ function shortcuts(t){
    (s.digits?[['hint','Lightbulb','Hilfe'],['skip','SkipForward','Weiter']]:[['slow','Turtle','Langsamer'],['translate','Languages','Deutsch'],['hint','Lightbulb','Hilf mir']]);
  return '<div class="coach-actions">'+actions.map(([key,icon,label])=>btn('live-cue',key,ic(icon,15)+label,'chat-help')).join('')+'</div>';
 }
+function label(level){return skills.labels[skills.levels.indexOf(level)]||'Einfach'}
+function result(t){
+ const {plan:p,progress:r}=t.guide;
+ if(!p||!r.turns&&!r.errors)return '';
+ const words=r.used.slice(0,3).map(k=>'<span lang="es">'+e(D.byCard[k].es)+'</span>').join(' · ');
+ const target=r.used.includes(p.target),helped=r.aided.includes(p.target);
+ const next=plan('mini');
+ return '<div class="practice-result"><strong>'+ic('Target',17)+
+   (target?'Zielwendung selbst verwendet':helped?'Zielwendung mit Hilfe geübt':'Dein Gespräch')+'</strong>'+
+   '<p>'+r.free+' selbstständig · '+r.guided+' mit Hilfe'+(r.errors?' · '+D.decl(r.errors,'Korrektur','Korrekturen'):'')+
+    (r.short?' · '+r.short+' ohne Wertung':'')+'</p>'+
+   (words?'<p>'+words+'</p>':'')+
+   (t.finished&&!target?'<div class="review-next"><small>Passend zu deiner Aufgabe</small><p lang="es">'+e(D.byCard[p.target].es)+'</p>'+
+    btn('one',p.target,'Ausdruck üben','chat-help')+'</div>':'')+
+   (t.finished?'<div class="review-next"><small>Nächste Minirunde · '+e(label(next.level))+'</small><p>'+e(next.goal)+'</p>'+
+      btn('live-open','mini','Minirunde vorbereiten','chat-help')+'</div>':'')+'</div>';
+}
+function profile(){
+ const p=plan('mini');
+ const rows=skills.overview(ui.s).slice(0,5).map(({scene,title,last,level,lesson})=>{
+   return btn('live-open',lesson?'profe:'+lesson:scene,'<span><b>'+e(title)+
+     '</b><small>'+last.free+' selbstständig · '+last.guided+' mit Hilfe · '+last.errors+' korrigiert'+(last.short?' · '+last.short+' ohne Wertung':'')+'</small></span><i>'+label(level)+'</i>','ability-row');
+ }).join('');
+ return '<section class="panel padded chat-profile"><div class="panel-head"><h2>Dein Spanisch im Gespräch</h2>'+ic('AudioWaveform',22)+'</div>'+
+   '<p class="footnote">Die Stufe gilt für die jeweilige Situation. Nachsprechen zählt als Übung. Für mehr Schwierigkeit zählen selbst formulierte Antworten.</p>'+
+   (rows?'<div class="profile-rows">'+rows+'</div>':'')+
+   '<div class="next-mission"><span><small>'+e(p.reason)+' · '+label(p.level)+'</small><b>'+e(p.goal)+'</b></span>'+
+   btn('live-open','mini','Minirunde','btn small soft')+'</div></section>';
+}
 function review(t){
  const s=t.guide;
  const lines=s.fixes.slice(-3).reverse();
@@ -138,7 +204,7 @@ function review(t){
  }else if(!s.sounds.length){
    html+='<p>Du kannst eine Frage wiederholen, nach einem Beispiel fragen oder mit eigenen Worten antworten.</p>';
  }
- return html+'</div>';
+ return html+result(t)+'</div>';
 }
-D.coaching={plan,session,payload,advance,record,intro,guidance,speaker,shortcuts,review,reviewPoint,marked,names};
+D.coaching={plan,session,routes,observe,store,payload,advance,record,intro,guidance,speaker,shortcuts,review,reviewPoint,marked,names,label,profile};
 })(Dilo);

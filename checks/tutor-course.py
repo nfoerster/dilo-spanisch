@@ -9,7 +9,7 @@ from spanish import ROLES, answer, messages_for, revision
 
 class CourseReferenceTests(unittest.TestCase):
     def test_reference(self):
-        self.assertEqual(len(CARDS), 192)
+        self.assertEqual(len(CARDS), 288)
         self.assertEqual(set(SCENES), set(ROLES) - {"libre", "profe"})
         for key, scene in SCENES.items():
             if key != "final":

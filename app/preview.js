@@ -3,6 +3,7 @@
 'use strict';
 const {ui,e,es,ic,ib,btn,art,modal,progress}=D;
 const meanings={
+ 'A Sevilla.':'Nach Sevilla.', 'A Valencia.':'Nach Valencia.', 'Venimos de Madrid.':'Wir kommen aus Madrid.', 'Es roja.':'Er ist rot.',
  'Una tostada con tomate, por favor.':'Einen Toast mit Tomate, bitte.',
  'Un bocadillo, por favor.':'Ein belegtes Baguette, bitte.',
  'Tres, por favor.':'Drei, bitte.', 'Doce euros.':'Zwölf Euro.',

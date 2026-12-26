@@ -8,9 +8,9 @@
     "build": "node tools/pack.cjs && node tools/mobile.cjs",
     "offline": "node tools/pack.cjs",
     "web": "node tools/mobile.cjs && npm --prefix site run build",
-    "test": "node checks/engine.cjs && node checks/sounds.cjs && node checks/merge.cjs && node tools/tutor-course.cjs --check",
-    "test:offline": "node checks/standalone.cjs && node checks/full.cjs && node checks/persistence.cjs && node checks/mic.cjs && node checks/echo.cjs && node checks/speech-web.cjs",
-    "test:site": "node checks/site.cjs && node checks/site-sync.cjs && node checks/site-install.cjs && node checks/site-layout.cjs && node checks/live-layout.cjs"
+    "test": "node checks/engine.cjs && node checks/skills.cjs && node checks/sounds.cjs && node checks/merge.cjs && node tools/tutor-course.cjs --check && node checks/docs.cjs",
+    "test:offline": "node checks/standalone.cjs && node checks/full.cjs && node checks/persistence.cjs && node checks/folder.cjs && node checks/display-name.cjs && node checks/mic.cjs && node checks/echo.cjs && node checks/speech-web.cjs",
+    "test:site": "node checks/site.cjs && node checks/site-sync.cjs && node checks/site-install.cjs && node checks/site-upgrade.cjs && node checks/site-version.cjs && node checks/site-profiles.cjs && node checks/display-name.cjs --site && node checks/site-layout.cjs && node checks/live-layout.cjs && node checks/live-recovery.cjs"
   },
   "devDependencies": {
     "lucide": "1.8.0",

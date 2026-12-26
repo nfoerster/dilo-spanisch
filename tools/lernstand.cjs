@@ -1,6 +1,6 @@
 /* Show the current review dates for a subsequent lesson in this project. Read only. */
 const fs=require('node:fs'),path=require('node:path');
-for(const part of ['course','basics','ordering','travel','market','scenes','variations','extras','engine']){
+for(const part of ['course','basics','ordering','travel','market','scenes','journeys','variations','extras','engine','missions','skills']){
  require('../app/'+part+'.js');
 }
 const dir=path.resolve(__dirname,'..','Lernstand');

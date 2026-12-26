@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
    await p.evaluate(async()=>{
      const d=Dilo,real=d.cloud.call;
      d.ui.s.prefs.quiet=false;d.ui.s.prefs.autoplay=true;
-     d.cloud.call=(q,...args)=>q==='?what=tutor'?Promise.resolve({online:true,caps:['codex','phones','whisper','coach']}):real(q,...args);
+     d.cloud.call=(q,...args)=>q==='?what=tutor'?Promise.resolve({online:true,caps:['codex','phones','whisper','coach','adaptive']}):real(q,...args);
      await d.live.check();
    });
    await click(p,'live-open');

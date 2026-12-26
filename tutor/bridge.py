@@ -50,7 +50,6 @@ class Bridge:
         self.loop=urllib.request.build_opener(NoRedirect())
         self.keys=rsa.generate_private_key(public_exponent=65537,key_size=2048)
         self.pub=b64(self.keys.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo))
-        self.base="http://127.0.0.1:49193" if demo else access.SITE
         self.ready=False
 
     def request(self, op, **args):
@@ -61,7 +60,8 @@ class Bridge:
                  "User-Agent":"Dilo-Tutor/1.0"}
         if not self.demo:
             headers["OAI-Sites-Authorization"]="Bearer "+self.auth["site"]
-        req=urllib.request.Request(self.base+"/api/dilo",data=data,headers=headers)
+        base=access.LOCAL if self.demo else access.site_origin(self.auth["origin"])
+        req=urllib.request.Request(base+"/api/dilo",data=data,headers=headers)
         with self.loop.open(req,timeout=4 if op=="stop" else 10) as stream:
             if "json" not in stream.headers.get("Content-Type",""):
                 raise PermissionError("Anmeldung fehlgeschlagen")
@@ -184,15 +184,20 @@ class Bridge:
         requested=choice if choice in ("schnell","gross") else self.default_choice
         if self.engine.choice!=requested:
             self.display("Wechsle Modell", "Das aktuelle Gespräch verwendet eine andere KI.")
+            transcribe.resident.close()
             self.engine.close()
             self.check()
             self.engine=Engine(requested)
         if not self.engine.alive():
             self.display("Lade Modell", "Gleich geht es weiter …")
+            transcribe.resident.close()
             self.engine.start(self.check)
         self.check()
         self.display("Antwort entsteht", "Unsloth formuliert die Antwort auf deinem PC.")
-        result=respond(self.engine,self.voice,data)
+        try:
+            result=respond(self.engine,self.voice,data)
+        except TimeoutError:
+            return {"error":"local_timeout"}
         result["model"]=self.engine.choice
         return result
 
@@ -224,7 +229,7 @@ class Bridge:
         except Exception:
             self.voice=None
         self.check()
-        self.caps.append("coach")
+        self.caps.extend(("coach","adaptive"))
         self.display("Verbinde mit Dilo", "Dein PC meldet sich bei deiner privaten App an.")
 
     def show_ready(self):
@@ -275,7 +280,7 @@ class Bridge:
         pool=concurrent.futures.ThreadPoolExecutor(max_workers=1)
         try:
             if self.demo:
-                self.auth=access.read_from(access.Path(__file__).resolve().parents[1]/".qa"/"demo-geschuetzt.dat")
+                self.auth=access.read_from(access.DEMO)
             else:
                 self.auth=access.read_from()
             self.prepare()
@@ -322,6 +327,7 @@ class Bridge:
                 except Exception:
                     pass
             pool.shutdown(wait=False,cancel_futures=True)
+            transcribe.resident.close()
             self.engine.close()
             self.display("Fehler" if fatal else "Beendet",fatal)
 

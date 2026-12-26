@@ -17,6 +17,13 @@ const assert=require('node:assert/strict');
    assert.equal((await a.ctx.request.post(api,{data:{op:'clear',job:'1'.repeat(32)}})).status(),403);
    await none.close();
    console.log('PASS account and relay roles');
+   const current=await (await a.ctx.request.get(api)).json();
+   const unwanted=await q.evaluate(()=>{const d=Dilo,v=d.fresh();d.skills.commit(v,d.cloud.uid(),d.skills.choose(v),d.skills.track());return v});
+   unwanted.speaking[0].transcript='This field must never enter a progress snapshot';
+   const invalidProfile=await a.ctx.request.post(api,{data:{op:'save',rev:current.rev+500,
+     change:'f'.repeat(32),snapshot:unwanted},headers:{'x-dilo-app':'1','x-dilo-scope':current.scope}});
+   assert.equal(invalidProfile.status(),400);
+   console.log('PASS server rejected open-text field in progress profile');
    // Drop just the successful reply, preserving the committed change server-side.
    let lost=0;
    await p.route('**/api/dilo',async route=>{

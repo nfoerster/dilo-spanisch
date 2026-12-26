@@ -166,6 +166,9 @@ select{font-weight:560}
 .pref .tabs{margin-top:10px}
 .pref .quiet-toggle{padding:6px}
 .pref .footnote{margin-top:6px}
+.name-field{display:grid;gap:12px}
+.name-field input{padding:12px;border:1px solid #9aafab;border-radius:12px;min-width:0;width:100%;font-size:16px;background:white}
+#name-error:not(:empty){margin-top:12px;color:#a63418;font-size:14px}
 .folder-warning{flex-wrap:wrap}
 .folder-warning span{flex:1 1 270px}
 .file-link{padding:15px 17px;border-radius:15px;background:#f4f8f6;margin-top:16px}

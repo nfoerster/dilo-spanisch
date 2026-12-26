@@ -5,13 +5,14 @@ import io
 import os
 from pathlib import Path
 import queue
+import subprocess
 import sys
 import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
 import webbrowser
 
-from access import SITE
+import access
 from bridge import Bridge
 from unsloth_engine import preferred, PREFERENCE
 
@@ -21,11 +22,53 @@ GREEN="#087866"
 GRAY="#52696c"
 
 
-def qr_png():
+def default_browser():
+    """Keep the Windows default browser profile, including Dilo sign-in and offline storage."""
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice") as key:
+            scheme=winreg.QueryValueEx(key,"ProgId")[0].lower()
+    except OSError:
+        return None
+    if scheme.startswith("chromehtml"):
+        suffix=Path("Google/Chrome/Application/chrome.exe")
+    elif scheme.startswith("msedgehtm"):
+        suffix=Path("Microsoft/Edge/Application/msedge.exe")
+    else:
+        return None
+    for location in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+        folder=os.environ.get(location)
+        if folder and (Path(folder)/suffix).is_file():
+            return Path(folder)/suffix
+    return None
+
+
+def course_url():
+    return access.read_from()["origin"]+"/lernen/"
+
+
+def open_course():
+    try:
+        url=course_url()
+    except Exception:
+        messagebox.showerror("Dilo", "Für die Web-App fehlt der eigene Sites-Zugang. Siehe tools/ENTWICKLUNG.md. Über Dilo starten.cmd kannst du den Offlinekurs öffnen.")
+        return
+    browser=default_browser()
+    if browser:
+        try:
+            subprocess.Popen([str(browser),"--app="+url])
+            return
+        except OSError:
+            pass
+    webbrowser.open_new_tab(url)
+
+
+def qr_png(probe=False):
     directory = Path(os.environ["LOCALAPPDATA"]) / "Dilo" / "stimme" / "lib"
     sys.path.append(str(directory))
     import segno
-    qr=segno.make(SITE+"/lernen/",error="M",micro=False)
+    qr=segno.make(access.LOCAL+"/lernen/" if probe else course_url(),error="M",micro=False)
     buf=io.BytesIO()
     qr.save(buf,kind="png",scale=4,border=4,dark=INK,light="#ffffff")
     return buf.getvalue()
@@ -74,7 +117,7 @@ class Window:
         pair=tk.Frame(root,bg=PAPER)
         pair.pack(fill="x",padx=23,pady=(16,14))
         try:
-            self.code=tk.PhotoImage(data=base64.b64encode(qr_png()))
+            self.code=tk.PhotoImage(data=base64.b64encode(qr_png(probe)))
             tk.Label(pair,image=self.code,bg="white",bd=0).pack(side="left",padx=(0,15))
         except Exception:
             self.code=None
@@ -82,7 +125,7 @@ class Window:
         side.pack(side="left",fill="both",expand=True)
         tk.Label(side,text="Auf dem Handy",bg=PAPER,fg=INK,font=("Segoe UI",11,"bold"),anchor="w").pack(fill="x",pady=(4,4))
         tk.Label(side,text="Scanne den Code mit der Kamera. Melde dich mit deinem ChatGPT-Konto an.",bg=PAPER,fg=GRAY,font=("Segoe UI",10),justify="left",wraplength=213,anchor="w").pack(fill="x")
-        tk.Button(side,text="Dilo am PC öffnen",command=lambda:webbrowser.open_new_tab(SITE+"/lernen/"),font=("Segoe UI",10,"bold"),bg=GREEN,activebackground="#006754",fg="white",activeforeground="white",cursor="hand2",relief="flat",bd=0,padx=10,pady=8).pack(fill="x",pady=(11,3))
+        tk.Button(side,text="Dilo am PC öffnen",command=open_course,font=("Segoe UI",10,"bold"),bg=GREEN,activebackground="#006754",fg="white",activeforeground="white",cursor="hand2",relief="flat",bd=0,padx=10,pady=8).pack(fill="x",pady=(11,3))
         self.awake=tk.BooleanVar(value=True)
         tk.Checkbutton(root,variable=self.awake,text="PC während des Tutor-Betriebs wach halten",command=self.power,font=("Segoe UI",10),bg=PAPER,activebackground=PAPER,fg=INK,anchor="w",cursor="hand2").pack(padx=22,fill="x")
         self.model=tk.Label(root,text="Unsloth · Nur auf diesem PC",bg=PAPER,fg=GRAY,font=("Segoe UI",9),anchor="w")
@@ -169,13 +212,14 @@ class Window:
 
 
 def run():
+    learning="--lernen" in sys.argv
     try:ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except OSError:pass
     root=tk.Tk()
     root.withdraw()
     if "--probe" in sys.argv:
         w=Window(root,probe=True);root.update_idletasks()
-        print("Fenster",root.winfo_reqwidth(),root.winfo_reqheight(),"QR",bool(w.code))
+        print("Fenster",root.winfo_reqwidth(),root.winfo_reqheight(),"QR",bool(w.code),"App",default_browser() or "Standardbrowser")
         assert w.code
         root.destroy()
         return
@@ -184,13 +228,20 @@ def run():
     win.CloseHandle.argtypes=[ctypes.c_void_p]
     mutex=win.CreateMutexW(None,False,"Local\\Dilo-Tutor-1")
     if ctypes.get_last_error()==183:
-        messagebox.showinfo("Dilo","Dein Dilo-Tutor läuft schon. Du kannst jetzt auf dem Handy üben.")
+        if learning:
+            open_course()
+        else:
+            messagebox.showinfo("Dilo","Dein Dilo-Tutor läuft schon. Du kannst jetzt auf dem Handy üben.")
+        if mutex:win.CloseHandle(mutex)
         root.destroy()
         return
     try:
         Window(root)
+        if learning:
+            root.after(100,open_course)
         root.deiconify();root.mainloop()
     except Exception:
+        if learning:open_course()
         messagebox.showerror("Dilo","Der Tutor konnte nicht starten. Prüfe, ob Unsloth Studio und die Dateien im Ordner „tutor“ vollständig sind.")
     finally:
         keep_awake(False)

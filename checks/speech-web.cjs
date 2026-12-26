@@ -12,6 +12,11 @@ const {start,url,watch}=require('./browser.cjs'),assert=require('node:assert/str
  console.log('Local speech',status);
  assert.equal(status.ready,true);
  const items=['¡Hola!', 'Buenos días.', 'Buenas tardes.', 'Buenas noches.', '¡Adiós!', '¡Hasta luego!', 'Me llamo Norman.', '¿Cómo te llamas?', 'Soy de Alemania.', '¿Y tú?', '¡Nos vemos mañana!', 'Bien, gracias.', 'Una cerveza, por favor.', 'La cuenta, por favor.', 'Un café con leche, por favor.', 'Agua sin gas.', 'Agua con gas.', 'A nombre de Norman.', 'Para tres personas.', 'Sin nueces, por favor.', '¿Tiene una mesa tranquila?', 'A la derecha.', 'A la izquierda.', '¿Dónde está el centro?', 'Todo recto.', 'Tengo una reserva a nombre de Norman.', 'No entiendo.', 'Más despacio, por favor.', 'No funciona el aire acondicionado.', '¿Me lo deja en diez euros?', '¡Me parece bien!','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
+ const course=process.argv.includes('--course');
+ const newLessons=process.argv.includes('--new');
+ if(course||newLessons){
+   items.splice(0,items.length,...await p.evaluate(all=>Dilo.cards.filter(c=>all||c.chapter>8).map(c=>c.es),course));
+ }
  let correct=0;
  for(let i=0;i<items.length;i++){
    const res=await p.evaluate(async expected=>{
@@ -22,7 +27,7 @@ const {start,url,watch}=require('./browser.cjs'),assert=require('node:assert/str
      const result=await Dilo.speech.recognize(pcm);
      return {...result,matched:Dilo.compare(result.text,[expected]).exact};
    },items[i]);
-   if(res.matched)correct++;else console.log('Mismatch',items[i],res);
+   if(res.matched)correct++;else console.log('Mismatch',items[i],res.text);
    assert(res.ok);
  }
  console.log('Local browser recognition',correct,'of',items.length,'remote requests',requests.length,'errors',errors.length);

@@ -3,7 +3,8 @@
 'use strict';
 const {lessons,byLesson,chapters,byCard,byScene,cards,scenarios,numbers,numberMap}=D;
 const intervals=[0,1,3,7,14,30,60];
-const path=chapters.flatMap(ch=>[...ch.lessons.map(l=>'lesson:'+l.id),'scene:'+ch.scenes[0].id]).concat('scene:final');
+const path=chapters.flatMap(ch=>[...ch.lessons.map(l=>'lesson:'+l.id),'scene:'+ch.scenes[0].id,...(ch.id===8?['scene:final']:[])]);
+const chapterKey=ref=>chapters.some(ch=>'ch'+ch.id===ref);
 const modes=['lesson','scene','echo','cards','listen','speak','grammar','read','numbers','redo'];
 const kinds=['learn','hear','say','rule','gap','read','turn','flash','select','number'];
 const own=(o,k)=>o&&Object.hasOwn(o,k);
@@ -14,7 +15,7 @@ function shift(date,days) {const dt=dateOf(date); dt.setDate(dt.getDate()+days);
 function dates(n,date=day()){return Array.from({length:n},(_,i)=>shift(date,i+1-n))}
 function fresh(){
  return {app:'Dilo',version:1,updated:0,prefs:{goal:5,quiet:false,autoplay:true,speed:1,size:5},
-   marks:[],days:{},terms:{},done:{},pending:{},recent:[]};
+   marks:[],days:{},terms:{},done:{},pending:{},recent:[],speaking:[]};
 }
 function dayRecord(state,today=day()) {
  return state.days[today]??={ms:0,rounds:0,answers:0,good:0,spoken:0,new:0,steps:0};
@@ -54,7 +55,7 @@ function practicePool(s,seed,scope,filter='all'){
  let pool=scope==='today'?due(s):scope==='stars'?cards.filter(c=>s.marks.includes(c.id)):
    scope==='weak'?cards.filter(c=>s.terms[c.id]?.miss>0&&s.terms[c.id]?.stage<3):
    scope==='seen'?cards.filter(c=>s.terms[c.id]):own(byLesson,scope)?byLesson[scope].cards:
-   /^ch[1-8]$/.test(scope)?cards.filter(c=>c.chapter===Number(scope.slice(2))):cards;
+   chapterKey(scope)?cards.filter(c=>c.chapter===Number(scope.slice(2))):cards;
  if(filter==='due')pool=pool.filter(c=>s.terms[c.id]?.due<=day());
  if(scope==='today')return pool;
  if(scope==='smart'){
@@ -176,6 +177,7 @@ function norm(s){return String(s||'').toLowerCase().replace(/ñ/g,'~').normalize
 // Compare spoken words (including Whisper's written digits), not punctuation or typing.
 function spokenForm(text){
  return norm(String(text).replace(/(\d+)\s*€/g,(_,n)=>n+(n==='1'?' euro':' euros')))
+   .replace(/\bcroissants\b/g,'cruasanes')
    .replace(/\b\d{1,3}\b/g,n=>norm(numbers.find(x=>x.num===Number(n))?.es||n));
 }
 function compare(spoken,answers){
@@ -336,13 +338,14 @@ function summary(s,date=day()){
  const newestLessons=[...new Set(s.recent.filter(x=>x.key.startsWith('lesson:')).map(x=>x.key.slice(7)))].slice(0,3).map(id=>byLesson[id]);
  const later=cards.filter(c=>s.terms[c.id]?.due>date).map(c=>s.terms[c.id].due).sort();
  const nums=numbers.filter(n=>s.terms[n.id]?.miss&&s.terms[n.id]?.stage<3);
- return ['# Dilo – Lernstand von Norman','', 'Stand vom '+date+'. Die Übersicht wird von der App aktualisiert.', '',
+ return ['# Dilo – Lernstand','', 'Stand vom '+date+'. Die Übersicht wird von der App aktualisiert.', '',
   '## Nächste Übung','', ...(active.length?active:[up?nameFor(up):'Freies Wiederholen']),'',
   '## Bisher geübt','', '- '+st.lessons+' von '+lessons.length+' Lektionen und '+st.scenes+' von '+scenarios.length+' Gesprächen abgeschlossen.',
   '- '+st.seen+' Lernkarten gesehen, davon '+st.stable+' an mindestens drei Lerntagen erfolgreich abgerufen.',
   '- '+st.days+(st.days===1?' aktiver Tag':' aktive Tage')+' und '+st.spoken+(st.spoken===1?' Sprechaufgabe.':' Sprechaufgaben.')+' Selbsteinschätzungen zählen mit.',
   ...(newestLessons.length?['','## Letzte Lektionen','',...newestLessons.map(l=>'- '+l.title+' · '+l.rule.name+' · '+l.cards.map(c=>c.es).join(' / '))]:[]),
   ...(!newestLessons.length&&newWords.length?['','## Zuletzt geübte Lernkarten','',...newWords.slice(0,8).map(c=>'- '+c.es+' – '+c.de)]:[]),
+  ...(D.skills?.report(s)||[]),
   '', '## Noch unsicher','',...hard.slice(0,12).map(c=>'- '+c.es+' – '+c.de),
   ...(nums.length?['- Zahlentrainer · '+nums.slice(0,10).map(n=>n.de+' ('+n.es+')').join(', ')]:[]),
   ...(!hard.length&&!nums.length?['Noch keine schwierigen Karten erfasst.']:[]),
@@ -366,10 +369,11 @@ function restore(raw){
    const [m,ref]=k.split(':');
    if(m==='live')return own(byScene,ref)||ref==='profe'||ref==='libre';
    if(['lesson','scene','echo'].includes(m))return own(m==='lesson'?byLesson:byScene,ref);
-   if(m==='read'||m==='grammar')return own(byLesson,ref)||/^ch[1-8]$/.test(ref);
+   if(m==='read'||m==='grammar')return own(byLesson,ref)||chapterKey(ref);
    return modes.includes(m);
  };
  ok(obj(s)&&s.app==='Dilo'&&s.version===1&&int(s.updated));
+ ok(s.speaking===undefined||D.skills.valid(s.speaking));
  const p=s.prefs;
  ok(obj(p)&&[3,5,10,15].includes(p.goal)&&[3,5,10].includes(p.size)&&[.75,.85,1,1.1].includes(p.speed)&&typeof p.quiet==='boolean'&&typeof p.autoplay==='boolean');
  ok(Array.isArray(s.marks)&&s.marks.every(id=>typeof id==='string'&&own(byCard,id))&&new Set(s.marks).size===s.marks.length);

@@ -4,12 +4,12 @@ Der Kurs, die Lernlogik, die Texte und die Bedienoberfläche wurden für dieses 
 
 ## Spanische Hörbeispiele
 
-Die MP3-Dateien in `app/voices` sprechen die eigens geschriebenen Beispiele und Dialoge. Beim Erstellen kamen [Piper 1.9.2](https://github.com/OHF-Voice/piper1-gpl), die unten genannten Stimmen für Spanisch aus Spanien und FFmpeg zum Einsatz. Sprechtempo, Pausen, Zahlenaussprache und Lautstärke wurden angepasst. Die Trainingsdaten, Sprachsyntheseprogramme und Synthesemodelle sind im Laufzeitpaket nicht enthalten.
+Die MP3-Dateien in `app/voices` sprechen die eigens geschriebenen Beispiele und Dialoge. Beim Erstellen kamen [Piper 1.9.2](https://github.com/OHF-Voice/piper1-gpl), die unten genannten Stimmen für Spanisch aus Spanien und je nach Umgebung FFmpeg oder LAME über lameenc zum Einsatz. Sprechtempo, Pausen, Zahlenaussprache und Lautstärke wurden angepasst. Die Trainingsdaten, Sprachsyntheseprogramme und Synthesemodelle sind im Laufzeitpaket nicht enthalten.
 
 - **davefx medium** verwendet laut [Modellkarte](https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_ES/davefx/medium/MODEL_CARD) einen [OHF-Voice-Datensatz](https://github.com/OHF-Voice/voice-datasets) unter [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **sharvard medium** verwendet laut [Modellkarte](https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_ES/sharvard/medium/MODEL_CARD) den Datensatz *Sharvard_IJA* von Vincent Aubanel, Maria Luisa García Lecumberri und Martin Cooke, LISTA Consortium, 2014. [Datensatz im Edinburgh DataShare](https://datashare.ed.ac.uk/handle/10283/574), [DOI 10.7488/ds/75](https://doi.org/10.7488/ds/75), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Die Beispiele wurden aus neuen Texten synthetisiert und als MP3 kodiert.
 
-Die 379 isolierten Hörbeispiele im MP3-Paket `app/offline/palabras.bin` wurden mit denselben beiden Piper-Stimmen synthetisiert, in der Lautstärke angeglichen und mit [LAME über lameenc](https://github.com/chrisstaite/lameenc) kodiert. Die absichtlich veränderten Sprachbeispiele unter `checks/fixtures` sind synthetische Aufnahmen mit der Stimme sharvard. Sie dienen nur den Tests.
+Die 577 isolierten Hörbeispiele im MP3-Paket `app/offline/palabras.bin` wurden mit denselben beiden Piper-Stimmen synthetisiert, in der Lautstärke angeglichen und mit [LAME über lameenc](https://github.com/chrisstaite/lameenc) kodiert. Die absichtlich veränderten Sprachbeispiele unter `checks/fixtures` sind synthetische Aufnahmen mit der Stimme sharvard. Sie dienen nur den Tests.
 
 Die 46 zusätzlichen, langsam gesprochenen Beispiele in `app/offline/despacio.bin` wurden mit einer für Dilo erstellten synthetischen Stimme in OpenAI Sound (AudioGen) auf Spanisch erzeugt. Die Beispiele wurden aus der Aufnahme geschnitten, in der Lautstärke angeglichen und mit FFmpeg über PyAV als MP3 kodiert. Das Stimmenprofil und die Originalaufnahme sind privat und gehören nicht zum Kursdownload.
 

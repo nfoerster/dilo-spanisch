@@ -5,8 +5,8 @@
   const chapters = [], lessons = [], cards = [], scenarios = [];
   const byLesson = {}, byCard = {}, byScene = {};
   const rows = text => text.trim().split(/\n/).map(x => x.trim().split('|').map(v => v.trim()));
-  function chapter(title, goal, icon, place) {
-    chapters.push({id:chapters.length + 1, title, goal, icon, place, lessons:[], scenes:[]});
+  function chapter(title, goal, icon, place, image=chapters.length+1, altImage=image+8) {
+    chapters.push({id:chapters.length + 1, title, goal, icon, place, image, altImage, lessons:[], scenes:[]});
   }
   function lesson(id, title, intro, phrases, rule, reading, conversation) {
     const ch = chapters.at(-1), l = {id, title, intro, chapter:ch.id, number:ch.lessons.length+1, index:lessons.length, cards:[]};
@@ -28,7 +28,7 @@
       const c=cards.find(v=>v.es===answer);
       return {say,meaning,cue,answer,also:also?.split('~')||[],hint,card:c?.id};
     });
-    const image=id==='final'?17:chapter+(variant?8:0);
+    const image=id==='final'?17:variant?ch.altImage:ch.image;
     const s={id,chapter,title,intro,role,turns,ending,variant,image,level:level||(variant?'Vertiefung':'Basis')};
     ch.scenes.push(s); scenarios.push(s); byScene[id]=s;
   }

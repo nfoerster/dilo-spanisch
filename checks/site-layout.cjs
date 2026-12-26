@@ -13,7 +13,7 @@ const assert=require('node:assert/strict');
           if(D.drill.open)D.drill.close();
           if(D.dialog.open)D.close();
           const page=['pc','cloud','prefs','word'].includes(name)?'home':name;
-          D.ui.page=page;D.ui.chapter=8;D.ui.gramChapter=6;D.render(true);
+          D.ui.page=page;D.ui.chapter=12;D.ui.gramChapter=10;D.render(true);
           if(name==='pc')document.querySelector('[data-act=live-open]').click();
           if(name==='cloud')document.querySelector('[data-act=cloud-open]').click();
           if(name==='prefs')D.settings();

@@ -61,7 +61,7 @@ Aquí tiene mi pasaporte.|Hier ist mein Reisepass.|Aquí tiene ist eine höflich
 ¿A qué hora es el desayuno?|Um wie viel Uhr gibt es Frühstück?|Für eine Uhrzeit fragst du mit a qué hora.`,
 ['Mit mi über Eigenes sprechen', 'Mi bedeutet „mein“ oder „meine“ und steht vor dem Gegenstand. Für mehrere Dinge sagst du mis. Es richtet sich nach der Anzahl der Dinge.', 'Mi pasaporte y mis maletas.', 'Mein Reisepass und meine Koffer.', 'Aquí tiene ___ pasaporte.', 'mi', 'mis', 'me', 'Ein Pass steht im Singular. Vor dem Nomen verwendest du mi.'],
 ['Habitación doble. Dos noches. Desayuno incluido.', 'Doppelzimmer für zwei Nächte. Frühstück inklusive.', 'Was ist im Preis enthalten?', 'Das Frühstück', 'Das Abendessen', 'Eine dritte Nacht'],
-`Bienvenido. ¿Tiene una reserva?|Willkommen. Haben Sie reserviert?|1|Bestätige die Reservierung samt deinem Namen.|Sí, tengo una reserva a nombre de Norman.~Tengo una reserva para Norman.
+`Bienvenido. ¿Tiene una reserva?|Willkommen. Haben Sie reserviert?|1|Bestätige die Reservierung auf den Namen Norman.|Sí, tengo una reserva a nombre de Norman.~Tengo una reserva para Norman.
 ¿Para cuántas noches?|Für wie viele Nächte?|3|Du bleibst zwei Nächte.|Dos noches.~Para dos noches, por favor.`);
 
 lesson('llave', 'Schlüssel & WLAN', 'Frag nach dem Zimmer, dem WLAN und dem Aufzug.',

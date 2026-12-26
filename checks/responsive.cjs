@@ -13,14 +13,14 @@ const assert=require('node:assert/strict');
      let list=await p.evaluate((section)=>{
        const D=Dilo,u=D.ui;
        D.close();D.device.clear();u.run=null;u.last=null;u.s.prefs.autoplay=false;
-       u.page=['home','path','words','grammar','scenes','progress'].includes(section)?section:'home';u.chapter=8;u.gramChapter=6;u.range=30;
+       u.page=['home','path','words','grammar','scenes','progress'].includes(section)?section:'home';u.chapter=12;u.gramChapter=11;u.range=30;
        if(section==='long'){u.s.pending={};D.begin('lesson:cuenta');u.run.at=3;D.render(true);}
        else if(section==='turn'||section==='alt'){
-         u.s.pending={};D.begin('scene:final',{version:section==='turn'?0:1});u.run.at=3;D.render(true);
+         u.s.pending={};D.begin('scene:recuerdos',{version:section==='turn'?0:1});u.run.at=3;D.render(true);
          document.querySelector('[data-act=reveal]').click();
        }else{
          u.s.pending={};D.render(true);
-         if(section==='view')D.sceneModal('final');
+         if(section==='view')D.sceneModal('panaderia');
          if(section==='numbers')D.numberModal();
          if(section==='card')D.cardModal('piso-4');
          if(section==='prefs')D.settings();

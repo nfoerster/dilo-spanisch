@@ -4,6 +4,27 @@ const {ui}=D;
 const KEY='dilo.progress.v1';
 const PREV=KEY+'.backup';
 let storageOK=true;
+// This optional greeting belongs to the browser. Do not copy it to a learning
+// record, report, microphone hint or model prompt.
+function nameKey(){return D.cloud?D.cloud.nameKey:'dilo.display-name.v1'}
+function validName(value){
+ return value.length<=18&&/^(?:\p{L}[\p{L}\p{M}]*(?:[ '’-]\p{L}[\p{L}\p{M}]*)*)?$/u.test(value);
+}
+function nickname(){
+ try{
+   const key=nameKey(),value=key?localStorage.getItem(key)||'':'';
+   return validName(value)?value:'';
+ }catch{return ''}
+}
+function rememberName(raw){
+ const key=nameKey(),name=raw.normalize('NFC').trim().replace(/\s+/g,' ');
+ if(!key)return 'Melde dich zuerst wieder in Dilo an.';
+ if(!validName(name))return 'Nutze bis zu 18 Zeichen mit Buchstaben, Leerzeichen, Bindestrich oder Apostroph.';
+ try{
+   if(name)localStorage.setItem(key,name);else localStorage.removeItem(key);
+   return '';
+ }catch{return 'Dieser Browser konnte den Namen nicht speichern.'}
+}
 function loaded(raw){
  try{return raw?D.restore(raw):null}catch{return null}
 }
@@ -193,7 +214,7 @@ async function stopMic(){
  if(feedback&&feedback.getBoundingClientRect().bottom>innerHeight-100)feedback.scrollIntoView({block:'center'});
 }
 function replay(btn){if(recorder.url)play(recorder.url,btn)}
-const device=D.device={get playId(){return playId},get canRecognize(){return D.mic.path()!=='listen'},blocked:false,conflict:false,load,save,exportState,say,play,silence,recorder,startMic,stopMic,clear,replay,pack,waveUrl};
+const device=D.device={get playId(){return playId},get canRecognize(){return D.mic.path()!=='listen'},blocked:false,conflict:false,nickname,rememberName,load,save,exportState,say,play,silence,recorder,startMic,stopMic,clear,replay,pack,waveUrl};
 window.addEventListener('storage',evt=>{
  if(evt.key!==KEY||!evt.newValue)return;
  const s=loaded(evt.newValue);

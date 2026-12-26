@@ -96,7 +96,7 @@ const fs=require('node:fs');
  await screen('graph-thirty');await p.selectOption('#range','14');assert.equal(await p.locator('.column').count(),14);
  await go('nav','home');await screen('graph-home');
  console.log('PASS 7, 14 and 30-day charts, five metrics and day details.');
- // Press the controls of every lesson and each scenario twice in both modes.
+ // Exercise all controls, including the first automatic change after two successes.
  const result=await p.evaluate(async()=>{
     const D=Dilo, counts={runs:0,tasks:0,cues:0,forms:0,defects:[]};
     function hit(selector,key,t){
@@ -106,14 +106,15 @@ const fs=require('node:fs');
     }
     for(const quiet of [true,false]){
      const state=D.ui.s=D.fresh();state.prefs.quiet=quiet;state.prefs.autoplay=false;
-     for(const key of D.lessons.map(l=>'lesson:'+l.id).concat(...[0,1].map(_=>D.scenarios.map(sc=>'scene:'+sc.id)))){
+     for(const key of D.lessons.map(l=>'lesson:'+l.id).concat(...[0,1,2].map(_=>D.scenarios.map(sc=>'scene:'+sc.id)))){
+       const expected=state.done[key]?.count===2?1:0;
        D.begin(key);
        if(!D.ui.run)throw new Error('run not started '+key);
        const r=D.ui.run;
-       if(key.startsWith('scene:')&&(r.tasks[0].version||0)!==0)throw new Error('variation '+key);
+       if(key.startsWith('scene:')&&(r.tasks[0].version||0)!==expected)throw new Error('variation '+key);
        while(D.ui.run){
          const t=D.stage(),at=r.at;
-         if(++counts.tasks>2000)throw new Error('loop '+key);
+         if(++counts.tasks>3000)throw new Error('loop '+key);
          if(document.body.innerText.includes('undefined'))counts.defects.push([key,t]);
          if(['learn','rule'].includes(t.k))hit('[data-act=continue]',key,t);
          else if(document.querySelector('.answers')){
@@ -130,11 +131,11 @@ const fs=require('node:fs');
        counts.runs++;
        if(counts.runs%10===0)await new Promise(r=>setTimeout(r,1));
      }
-     if(D.stats(state).scenes!==17||D.stats(state).lessons!==32||D.next(state))throw new Error('course stats');
+     if(D.stats(state).scenes!==25||D.stats(state).lessons!==48||D.next(state))throw new Error('course stats');
     }
     return counts;
  });
- assert.equal(result.defects.length,0);assert.equal(result.runs,132);
+ assert.equal(result.defects.length,0);assert.equal(result.runs,246);
  assert.equal(requests.length,0);assert.equal(errors.length,0);console.log('PASS DOM full course',result,'remote requests',requests.length);
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

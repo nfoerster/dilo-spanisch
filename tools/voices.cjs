@@ -1,6 +1,6 @@
 // Build an exact, collision-checked speech manifest from the course.
 const fs=require('node:fs'), crypto=require('node:crypto');
-const parts=['course','basics','ordering','travel','market','scenes','variations','extras'];
+const parts=['course','basics','ordering','travel','market','scenes','journeys','variations','extras'];
 for(const name of parts)if(fs.existsSync('app/'+name+'.js'))require('../app/'+name+'.js');
 const map={a:{},b:{}}, jobs={};
 function add(text, role='a'){

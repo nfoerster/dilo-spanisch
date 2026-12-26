@@ -37,6 +37,7 @@ const assert=require('node:assert/strict');
  });
  const saved=await files();
  assert.equal(Object.keys(saved).length,3);assert(saved['Dilo-Lernbericht.md'].includes('Hallo sagen · Schritt 3'));
+ assert.equal(saved['Dilo-Lernbericht.md'].split('\n')[0],'# Dilo – Lernstand');
  const current='Dilo-Fortschritt.json',prev='Dilo-Sicherung.json';
  assert.equal(JSON.parse(saved[current]).pending['lesson:hola'].at,2);
  assert(JSON.parse(saved[prev]).version===1);
@@ -44,6 +45,17 @@ const assert=require('node:assert/strict');
  await p.reload();await p.waitForSelector('html[data-ready]');
  assert.equal(await p.evaluate(()=>Dilo.ui.s.pending['lesson:hola']?.at),2);
  assert.equal(await p.evaluate(()=>Dilo.folder.active),true);
+ // A previously created report may still contain the former personalized heading.
+ await p.evaluate(async()=>{
+   await Dilo.folder.idle;
+   const folder=await (await navigator.storage.getDirectory()).getDirectoryHandle('Lernstand');
+   const file=await folder.getFileHandle('Dilo-Lernbericht.md'),w=await file.createWritable();
+   await w.write('# Dilo – Lernstand von Testperson\n');await w.close();
+   localStorage.removeItem('dilo.progress.v1');localStorage.removeItem('dilo.progress.v1.backup');
+ });
+ await p.reload();await p.waitForSelector('html[data-ready]');
+ assert.equal(await p.evaluate(()=>Dilo.ui.s.pending['lesson:hola']?.at),2);
+ assert.equal((await files())['Dilo-Lernbericht.md'].split('\n')[0],'# Dilo – Lernstand');
  await go('settings');await p.locator('[data-act=forget-folder]').scrollIntoViewIfNeeded();
  await p.screenshot({path:'.build/folder-linked.png'});
  await go('forget-folder');await p.waitForFunction(()=>!Dilo.folder.active);

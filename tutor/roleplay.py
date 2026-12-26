@@ -121,6 +121,7 @@ def align(scene, history, text):
         text = re.sub(r"\b[Oo]s apetece\b", "les apetece", text)
         text = re.sub(r"\bqueréis\b", "desean", text, flags=re.IGNORECASE)
         text = re.sub(r"\b(?:tú )?quieres\b", "desea", text, flags=re.IGNORECASE)
+        text = re.sub(r"\btu (?=mesa|reserva|habitación|llave|pedido)", "su ", text, flags=re.IGNORECASE)
     if scene == "camino":
         text = re.sub(r"\brecta (?=hasta |y luego |por )", "todo recto ", text, flags=re.IGNORECASE)
     if scene == "checkin":
@@ -135,11 +136,30 @@ def align(scene, history, text):
     s = normalize(text)
     if history and scene in {"mesa", "terraza", "tranquila", "playa"}:
         last = normalize(history[-1])
-        if has("nada mas|eso es todo|no gracias", last) and has(
-            "algo mas|otra cosa|alguna cosa mas|mas para", s
+        # A change stated as a conjunction is an order for both items. Do
+        # not force a choice or ask for an attribute they have just supplied.
+        if ("?" in text and "?" not in history[-1] and has("o",s) and not has("o|no|sin",last)
+                and not has("no queda|no hay|agotad[ao]|solo queda",s)):
+            named = [kind for kind in ("te verde","te negro","cafe solo","cafe con leche","zumo",
+                                       "naranja","cerveza","tostada","bocadillo","ensalada","paella")
+                     if has(kind,last) and has(kind,s)]
+            if len(named)>=2 and has("y",last) or any(" " in kind for kind in named):
+                return "De acuerdo. ¿Algo más?"
+        # A specific water order resolves the drinks question. In a restaurant
+        # the small model sometimes offered a different drink immediately.
+        if (has("agua", last) and not has("no|o|tienen|hay|puede", last)
+                and "?" not in history[-1] and "?" in text
+                and has(r"vinos?|cafes?|cervezas?|refrescos?|zumo|otra bebida|que desea beber", s)
+                and not has("no queda|no hay|agotad[ao]", s)):
+            if not has("gas|natural|mineral", last):
+                return "¿Con gas o sin gas?"
+            return "Muy bien. ¿Algo más?"
+        if has("nada mas|eso es todo|no gracias", last) and (
+            has("algo mas|otra cosa|alguna cosa mas|mas para", s)
+            or "?" in text and not has("cuenta|pagar|tarjeta|efectivo", s)
         ):
             first = text.split("¿", 1)[0].strip()
-            return first if first and first.endswith((".", "!")) else "Muy bien. Aquí tiene."
+            return first if first and first.endswith((".", "!")) and "?" not in first else "Muy bien. Aquí tiene."
         if "cuenta" in last and has("comida|aproveche", s):
             return "Aquí tiene la cuenta. ¡Muchas gracias!"
     if scene == "mesa" and has(
@@ -173,7 +193,82 @@ def gloss(text):
         "a nombre de quien": "Auf wessen Namen?",
         "a que nombre": "Auf welchen Namen?",
         "algo mas": "Sonst noch etwas?",
+        "muy bien algo mas": "Sehr gut. Sonst noch etwas?",
+        "de acuerdo algo mas": "In Ordnung. Sonst noch etwas?",
+        "con gas o sin gas": "Mit oder ohne Kohlensäure?",
         "para aqui o para llevar": "Für hier oder zum Mitnehmen?",
         "que le pongo": "Was darf es sein?",
         "que te pongo": "Was darf es für dich sein?",
     }.get(s, "")
+
+
+def adapt_line(scene, history, text, brief=False, finish=False):
+    """Constrain verbosity and keep volunteered facts intact on smaller models."""
+    # Keep the traveller's identity open. Use the same neutral address for
+    # everyone, without touching references to a third person or a name.
+    text = re.sub(r",\s*señor(?:a|ita)?\s*(?=[?!.]|$)", "", text, flags=re.I)
+    text = re.sub(r"\b(1[3-9]|2[0-3]):([0-5]\d) de la (?:tarde|noche)\b", r"\1:\2", text, flags=re.I)
+    # Keep one question at a time. A short model sometimes starts a second
+    # question before closing the first one.
+    text=re.sub(r"¿([^¿?!.]*[.!])",r"\1",text)
+    if text.count("?")>1:
+        text=text.split("?",1)[0].strip()+"?"
+    last = normalize(history[-1]) if history else ""
+    words = normalize(text)
+    question = normalize(text.split("¿")[-1])
+    acknowledgement = last in {"si","claro","bien","de acuerdo","vale","muy bien","entiendo","ok","si por favor"}
+    prior = normalize(history[-2].split("¿")[-1]) if len(history)>=2 else ""
+    if scene=="barco" and acknowledgement and has("le doy los billetes aqui",prior):
+        return "Aquí tiene los billetes. ¡Buen viaje!"
+    if has(r"correo|email|e mail|whatsapp|telefono|direccion de casa|datos personales|"
+           r"numero de (?:tarjeta|documento|pasaporte)|dni|pasaporte", words):
+        if scene == "barco":
+            return "Aquí tiene los billetes." if finish else "¿Le doy los billetes aquí?"
+        return "De acuerdo. Muchas gracias." if finish else "De acuerdo. ¿Algo más?"
+    if finish:
+        if "?" in text:
+            first = text.split("¿",1)[0].strip()
+            if "?" not in first and first.endswith((".","!")):
+                return first
+            return "¡Hasta pronto!"
+        return text
+    # Acknowledging a translated question does not supply the missing detail.
+    # Offer concrete choices before reopening an already settled part of the trip.
+    if acknowledgement and prior:
+        if has("como (?:desea|quiere|prefiere|va a) pagar|efectivo o (?:con )?tarjeta|tarjeta o (?:en )?efectivo",prior):
+            return "¿En efectivo o con tarjeta?"
+    # Ask for missing information, not something just established by the learner.
+    if scene == "maleta" and history and "?" in text and "?" not in history[-1]:
+        guest = normalize(" ".join(history[1::2]))
+        colours = r"naranja|roja|verde|azul|morada|violeta|negra|blanca|amarilla|rosa|gris|marron"
+        if brief and has("aerolinea|vueling|iberia|equipaje facturado",question):
+            return "¿De dónde viene?"
+        if has(colours+"|color", question) and has(colours,guest):
+            if not has("cinta|ruedas|marca",guest):
+                return "¿Tiene alguna marca especial?"
+            if not has("vengo|vuelo|llego",guest):
+                return "¿De dónde viene?"
+            return "¿Es esta su maleta?"
+        if has(colours,question) and not has(colours,guest) and " o " in question:
+            return "¿De qué color es su maleta?"
+    if scene == "barco" and len(history)>=2 and "?" not in history[-1]:
+        if has("dentro|fuera|interior|cubierta",last) and has("dentro|fuera|interior|cubierta",normalize(history[-2])):
+            return "Muy bien. ¿Cómo desea pagar?"
+        if has("maree|mareo|sabe nadar|marean|apellidos",words):
+            return "¿A qué hora les gustaría salir?"
+        if has("confirmar|reservar|reservo",question) and has("confirmo|de acuerdo|si por favor",last):
+            return "Muy bien. ¿Cómo desea pagar?"
+        if "dentro del puerto" in words:
+            text = text.replace("dentro del puerto","dentro del barco")
+    # Keep one accessible thought. For a real question, give the answer priority
+    # over additional information. Keep numerals, time and punctuation intact.
+    if brief and len(normalize(text).split())>10 or len(normalize(text).split())>24:
+        parts=re.findall(r"[^.!?]+[.!?]?",text)
+        sentence=[s.strip() for s in parts if normalize(s) not in {"perfecto","genial","muy bien","vale","claro","si","de acuerdo"}]
+        if sentence:
+            if history and "?" in history[-1]:
+                return sentence[0]
+            options=[s for s in sentence if s.endswith("?") and len(normalize(s).split())<=(10 if brief else 18)]
+            if options:return options[0]
+            return sentence[0]
+    return text

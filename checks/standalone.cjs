@@ -1,9 +1,7 @@
 const {start,watch}=require('./browser.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
-(async()=>{
- fs.mkdirSync('.build',{recursive:true});
- const dir=fs.mkdtempSync(path.resolve('.build','test-portable-'));
+require('./temporary.cjs')(async dir=>{
  const file=path.join(dir,'Dilo solo español.html');
  fs.copyFileSync('Dilo.html',file);
  const url=pathToFileURL(file).href,b=await start();
@@ -53,11 +51,11 @@ const {pathToFileURL}=require('node:url');
     return {decoded,images,isolated,fail,model:D.speech.ready,fonts:document.fonts.check('16px "DM Sans"'),total:files.length};
  });
  console.log('Isolated offline copy',media,'other requests',other);
- assert.deepEqual(media.fail,[]);assert(media.isolated>=425);assert.equal(media.decoded,media.total);assert.equal(media.images,22);
+ assert.deepEqual(media.fail,[]);assert(media.isolated>=425);assert.equal(media.decoded,media.total);assert.equal(media.images,30);
  assert(media.fonts&&media.model);assert.deepEqual(other,[]);assert.deepEqual(errors,[]);
  await p.locator('.hero-go').click();
  await p.waitForSelector('.playing');await p.locator('.next').click();
  assert.equal(await p.evaluate(()=>Dilo.ui.run.at),1);
  console.log('PASS offline startup, embedded sound, images, font, speech engine and playback');
  }finally{await b.close()}
-})().catch(err=>{console.error(err);process.exitCode=1});
+}).catch(err=>{console.error(err);process.exitCode=1});

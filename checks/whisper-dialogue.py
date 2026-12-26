@@ -31,6 +31,7 @@ if __name__=="__main__":
         ("es","Un café con leche, por favor.",("con leche",)),
         ("de","Ein bisschen schwieriger.",("schwieriger",)),
         ("es","Para tres personas.",("tres","3")),
+        ("de","Pause.",("pause",)),
     ]
     failed=[]
     for lang,text,expected in cases:

@@ -12,6 +12,8 @@ const assert=require('node:assert/strict');
      if(req.url().includes('/api/dilo')&&req.method()==='POST')posts.push(req.postData());
    });
    await p.evaluate(()=>{
+     // Another test may have synced keyboard practice on this disposable account.
+     Dilo.ui.s.prefs.quiet=false;Dilo.ui.s.prefs.autoplay=true;
      window.audioChecks=[];
      const original=HTMLMediaElement.prototype.play;
      HTMLMediaElement.prototype.play=function(...args){

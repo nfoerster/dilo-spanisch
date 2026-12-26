@@ -5,9 +5,13 @@ from __future__ import annotations
 import json
 import re
 
+from adaptive import guide_for, plan_for
+from challenges import reviewed
+from transfers import active_situation, train_clarification
+
 from course_reference import PHRASES, VALUES, lookup, normalize
 from repairs import local_fix, safe_revision, spoken
-from roleplay import agenda, align, gloss
+from roleplay import agenda, align, gloss, adapt_line
 from spanish import (
     GERMAN,
     RESPONSE,
@@ -153,11 +157,18 @@ def support(engine, scene, history, fields):
 def next_turn(engine, job, *, check=True, mini=False, finish=False):
     role, history, bill = messages_for(job)
     scene = job["scene"]
+    plan = plan_for(job)
     guide = SPEAK + "\n" + role
-    if mini:
+    if plan and scene not in {"libre","profe","plaza","despacio","apartamento","cita","charla","picnic","recuerdos","final"}:
+        guide += "\nUse usted or ustedes consistently. You know the local facts. Ask about the customer's preferences, never about your own business."
+    if plan and job.get("level") == "plus":
+        guide = guide.replace("a German beginner", "an A2 learner from Germany").replace("natural, easy Spanish", "natural conversational Spanish")
+    if mini and not plan:
         guide += "\n" + MICRO.get(scene, "Keep this a brief encounter on holiday in Spain.")
-    if goal := agenda(scene, history, finish):
+    if (goal := agenda(scene, history, finish)) and (not plan or not plan["challenge"] or finish):
         guide += "\nYour specific job for the NEXT line: " + goal
+    if extra := guide_for(job, history, finish):
+        guide += "\n" + extra
     if not check or not history:
         guide += "\nThis turn has already been checked. Both fix and why MUST be empty strings."
     if finish:
@@ -174,23 +185,35 @@ def next_turn(engine, job, *, check=True, mini=False, finish=False):
             x for x in guide.splitlines() if not x.startswith(("de:", "example:", "why:"))
         ).replace("Both fix and why MUST be empty strings.", 'Set fix to "".')
     fields = engine.respond(
-        [{"role": "system", "content": guide}, {"role": "user", "content": text}], target, temperature=0.18
+        [{"role": "system", "content": guide}, {"role": "user", "content": text}], target,
+        temperature=0.35 if plan and job.get("level") != "basic" else 0.18
     )
     fields = {k: clean(fields.get(k), 220 if k in ("es", "de") else 176) for k in TURN["required"]}
     if not fields["es"]:
         raise ValueError("Keine geeignete Antwort")
     aligned = align(scene, history, fields["es"])
+    if plan:
+        aligned = adapt_line(scene, history, aligned, job.get("level")=="basic" or plan["simplify"], finish)
     if aligned != fields["es"]:
         fields.update(es=aligned, de="", example="")
-    # Keep useful, well-tested course translations and facts, without dictating the dialogue.
-    fields["de"], fields["example"] = support(engine, scene, history, fields)
     correction = None
     if check and history:
         correction = safe_revision(history[-1], fields["fix"], fields["why"])
+    challenge = bool(plan and plan["challenge"] and not finish and not correction)
+    alternative = reviewed(scene, plan["index"], fields["es"]) if challenge else None
+    rail = None if finish or correction else train_clarification(job, history, fields["es"])
+    if rail:
+        fields["es"], fields["de"], fields["example"] = rail
+    elif alternative:
+        fields.update(alternative)
+    else:
+        fields["de"], fields["example"] = support(engine, scene, history, fields)
     row = {k: fields[k] for k in ("es", "de", "example")}
     row["tip"] = ""
+    if challenge:
+        row["challenge"] = True
     apply_price(row, bill)
-    if scene == "profe":
+    if scene == "profe" and not active_situation(job, history):
         practice_hint(row, job.get("words", []), history)
     elif normalize(row["es"]) == normalize(row["example"]) or finish:
         row["example"] = ""

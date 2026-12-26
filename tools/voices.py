@@ -4,15 +4,23 @@ import subprocess as sp
 import sys
 import json
 import re
-import numpy as np
-import piper_tts as pt
-import imageio_ffmpeg as ff
+import os
 
 ROOT=Path(__file__).resolve().parents[1]
 src=ROOT/'.build'
 out=ROOT/'app'/'voices'
 out.mkdir(exist_ok=True)
-encoder=ff.get_ffmpeg_exe()
+installed=Path(os.environ.get('LOCALAPPDATA',''))/'Dilo'/'stimme'
+if (installed/'lib').is_dir():
+    sys.path.insert(0,str(installed/'lib'))
+import numpy as np
+import piper_tts as pt
+try:
+    import imageio_ffmpeg as ff
+    encoder=ff.get_ffmpeg_exe()
+except ImportError:
+    import lameenc
+    encoder=None
 jobs=json.loads((src/'voice-jobs.json').read_text(encoding='utf-8'))
 # Spoken forms of symbols and numbers on signs.
 def speakable(text):
@@ -40,7 +48,10 @@ for role,model,speaker,pace in [('a','davefx',None,1.12),('b','sharvard',1,1.22)
     batch=[t for t in jobs if voice_for(t)==role and (not (out/(t['name']+'.mp3')).exists() or t['name'] in sys.argv or ('--'+role) in sys.argv)]
     if not batch:continue
     print('Preparing',len(batch),'clips',role,flush=True)
-    voice=pt.PiperVoice.load(src/(model+'.onnx'))
+    source=src/(model+'.onnx')
+    if model=='sharvard' and not source.exists():
+        source=installed/'es.onnx'
+    voice=pt.PiperVoice.load(source)
     for i,job in enumerate(batch):
         fn=out/(job['name']+'.mp3')
         cfg=pt.SynthesisConfig(speaker_id=speaker,length_scale=pace,noise_scale=.43,noise_w_scale=.27)
@@ -54,9 +65,17 @@ for role,model,speaker,pace in [('a','davefx',None,1.12),('b','sharvard',1,1.22)
             signal += [x*.84,np.zeros(4350)]
         if len(signal)<3: raise ValueError(job)
         data=np.int16(np.clip(np.concatenate(signal),-1,1)*32766)
-        result=sp.run([encoder,'-loglevel','error','-f','s16le','-ar','22050','-ac','1','-i','pipe:0',
-            '-map_metadata','-1','-b:a','64k','-f','mp3','pipe:1'],input=data.tobytes(),stdout=sp.PIPE,check=True)
-        if len(result.stdout)<1900:raise ValueError(job)
-        fn.write_bytes(result.stdout)
+        if encoder:
+            mp3=sp.run([encoder,'-loglevel','error','-f','s16le','-ar','22050','-ac','1','-i','pipe:0',
+                '-map_metadata','-1','-b:a','64k','-f','mp3','pipe:1'],input=data.tobytes(),stdout=sp.PIPE,check=True).stdout
+        else:
+            enc=lameenc.Encoder()
+            enc.set_in_sample_rate(22050)
+            enc.set_channels(1)
+            enc.set_bit_rate(64)
+            enc.set_quality(2)
+            mp3=enc.encode(data.tobytes())+enc.flush()
+        if len(mp3)<1900:raise ValueError(job)
+        fn.write_bytes(mp3)
         if i%35==0:print(f'{role}: {i+1}/{len(batch)}',flush=True)
 print('Pack ready',len(jobs),flush=True)

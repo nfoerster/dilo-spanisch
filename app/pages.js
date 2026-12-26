@@ -21,7 +21,7 @@ function pathPage(){
  const list=block.map((key,i)=>{
    const [mode,id]=key.split(':'),item=byLesson[id]||byScene[id],scene=mode==='scene';
    const done=s.done[key],active=s.pending[key]||key===next;
-   const desc=meta(key)||(scene?(id==='final'?'Alle Themen verbinden':'Gespräch · '+item.turns.length+' Antworten'):'6 Lernkarten · 4 Min.');
+   const desc=meta(key)||(scene?(id==='final'?'Die ersten acht Kapitel verbinden':'Gespräch · '+item.turns.length+' Antworten'):'6 Lernkarten · 4 Min.');
    return btn('start',key,`<span class="path-dot">${done?ic('Check',20):scene?ic('MessagesSquare',19):i+1}</span><span class="row-copy"><b>${e(item.title)}</b><small>${e(desc)}</small></span>${active?'<span class="recommended">'+(s.pending[key]?'Fortsetzen':'Starten')+' '+ic('ArrowRight',17)+'</span>':ic(done?'RotateCcw':'ChevronRight',18)}`,'step-row'+(done?' complete':'')+(active?' current':''));
  }).join('');
  const pct=counted(st.path,D.path.length);
@@ -29,11 +29,11 @@ function pathPage(){
  `<div class="journey-summary panel">${ic('Route',21)}<b>${st.path} von ${D.path.length} Stationen</b>${progress(pct)}<strong>${pct} %</strong>${next?inline('start',next,'Nächste Station'):inline('nav','progress','Zum Fortschritt')}</div>
   <div class="course-grid">${chSelect(ch.id,'chapter')}
     <div class="chapter-details"><section class="panel module">
-     <div class="chapter-cover">${art(ch.id)}<span class="location">${ic('MapPin',15)} ${ch.place}</span></div>
+     <div class="chapter-cover">${art(ch.image)}<span class="location">${ic('MapPin',15)} ${ch.place}</span></div>
      <div class="module-title"><div class="eyebrow">Kapitel ${ch.id}</div><h2>${ch.title}</h2><p>${ch.goal}</p></div>
      <div class="steps">${list}</div>
     </section>
-    <div class="next-chapter">${ch.id>1?btn('chapter',ch.id-1,ic('ChevronLeft',17)+'Zurück','link'):''}${ch.id<8?inline('chapter',ch.id+1,'Kapitel '+(ch.id+1)):inline('nav','scenes','Weitere Gespräche')}</div>
+    <div class="next-chapter">${ch.id>1?btn('chapter',ch.id-1,ic('ChevronLeft',17)+'Zurück','link'):''}${ch.id<chapters.length?inline('chapter',ch.id+1,'Kapitel '+(ch.id+1)):inline('nav','scenes','Weitere Gespräche')}</div>
     </div>
   </div>`+pausedList();
 }
@@ -136,6 +136,7 @@ function sceneModal(id,version=D.sceneVersion(ui.s,id)){
  <div class="split spaced">${pill('Kapitel '+sc.chapter+' · '+sc.level)}<small>${sc.turns.length} Antworten · ca. ${Math.ceil(sc.turns.length/2)} Min.</small></div>
  ${ui.s.pending[key]?pill('Pausiert · Schritt '+(ui.s.pending[key].at+1)):''}
  <p class="scene-intro">${e(sc.intro)}</p>
+ ${!ui.s.pending[key]&&ui.s.done[key]?btn('scene-change',id,ic('Shuffle',16)+(version?'Vertrauten Ablauf wählen':'Andere Situation üben'),'btn small soft'):''}
  ${ui.s.prefs.quiet?'<p class="footnote">Lies die Frage und wähle deine Antwort aus.</p>':
  '<div class="guided-note">'+ic('Mic',18)+'<div><b>Mit Rückmeldung zu jedem Satz</b><p>'+(ui.s.prefs.autoplay?'Nach dem Beispiel geht das Mikrofon an. Sprich nach und mach dann eine kurze Pause.':'Tippe auf „Antwort aufnehmen“ und sprich den Beispielsatz nach.')+'</p><small data-mic-route>'+e(D.mic.label())+'</small></div></div>'}
  <div class="split section-space">${quietToggle(true)}${btn('start',key,ic(ui.s.prefs.quiet?'BookOpen':'Mic',17)+(ui.s.prefs.quiet?(ui.s.pending[key]?'Fortsetzen':'Los geht’s'):'Mitsprechen'),'btn primary')}</div>
@@ -183,12 +184,26 @@ function progressPage(){
  <div class="goal-body">${ring(D.daily(s).ms/(s.prefs.goal*600),70)}<div><b>${time(D.daily(s).ms)}</b><p>von ${s.prefs.goal} Minuten heute</p></div></div>
  <p class="footnote">Gezählt wird die aktive Zeit in Übungen. Pausen und die Zeit in den Menüs bleiben außen vor.</p></section>
  </div>
+ ${D.coaching?.profile()||''}
  ${subtitle('Letzte Runden')}${s.recent.length?`<div class="panel list">${s.recent.slice(0,8).map(x=>`<div class="row history-row">${ic('CircleCheck',20)}<div class="row-copy"><b>${e(D.nameFor(x.key))}</b><small>${dateFmt(x.date)} · ${time(x.ms)}</small></div>${x.total?pill(x.good+'/'+x.total+' sicher',x.good/x.total<.7?'gold':''):pill(x.key.startsWith('live:')?(x.live||x.spoken||1)+' im Chat':x.key.startsWith('echo:')?x.spoken+' gesprochen':'Gezählt','gray')}</div>`).join('')}</div>`:empty('History','Hier erscheinen deine abgeschlossenen Runden.','Schon nach der ersten Übung siehst du, wie lange du gelernt hast.',inline('nav','home','Zum Start'))}
  ${pausedList()}`;
 }
 function goalModal(){
  modal('Dein Tagesziel',`<p>Wie viele Minuten möchtest du an einem Lerntag üben?</p>${tabs('set-goal',[3,5,10,15].map(n=>[n,n+' Min.']),ui.s.prefs.goal,'tabs equal')}<p class="footnote">Eine Lektion dauert ungefähr drei bis fünf Minuten. Eine Pause kostet dich keinen Lernfortschritt.</p>
  ${btn('close','','Fertig','btn primary full section-space')}`,'','goal');
+}
+function changeName(){
+ const name=D.device.nickname();
+ modal('Anzeigename',`<label class="name-field" for="display-name"><b>Wie soll Dilo dich begrüßen?</b>
+ <input id="display-name" value="${e(name)}" maxlength="18" placeholder="z. B. María" autocomplete="off" spellcheck="false" aria-describedby="name-hint name-error" enterkeyhint="done"></label>
+ <p class="footnote" id="name-hint">Optional, bis zu 18 Zeichen. Der Name bleibt in diesem Browser. Das Feld leeren, um ihn zu entfernen. Die Rollen im Kurs behalten ihre Beispielnamen.</p>
+ <p id="name-error" role="alert"></p>
+ <div class="wrap-line section-space">${btn('save-name','','Speichern','btn primary')}${btn('settings','','Abbrechen','btn secondary')}</div>`,'','name');
+ const input=D.$('#display-name');
+ input.focus();
+ input.addEventListener('keydown',evt=>{
+   if(evt.key==='Enter'&&!evt.isComposing){evt.preventDefault();D.$('[data-act="save-name"]').click()}
+ });
 }
 function settings(){
  const p=ui.s.prefs;
@@ -200,11 +215,12 @@ function settings(){
  <div class="pref split"><b>Automatisch vorspielen</b>${btn('autoplay','',`<i class="toggle"></i>`,'quiet-toggle'+(p.autoplay?' on':''),'Automatisch vorspielen','role="switch" aria-checked="'+p.autoplay+'"')}</div>
  ${D.mic.panel()}
  ${D.cloud?.settings()||''}
+ ${!D.cloud||D.cloud.nameKey?'<div class="pref split"><b>Anzeigename</b>'+btn('display-name','',D.device.nickname()?'Ändern':'Festlegen','btn secondary small')+'</div>':''}
  <div class="pref"><b>Lernstand</b><p class="footnote">${D.cloud?'Die Sicherung enthält deinen Lernstand und die Statistik. Gesprächsinhalte und Aufnahmen bleiben draußen.':'Dilo speichert automatisch in diesem Browser. Sichere deinen Stand vor einem Browserwechsel oder dem Löschen der Browserdaten.'}</p>
  <div class="wrap-line section-space">${btn('backup','',ic('Download',16)+'Sichern','btn secondary small')}${btn('restore','',ic('Upload',16)+'Einlesen','btn secondary small')}${btn('report','',ic('FileText',16)+'Lernbericht','btn secondary small')}</div>${D.folder.controls()}</div>
  ${document.getElementById('dilo-credits')?'<details class="credits"><summary>Quellen und Lizenzen</summary><pre>'+e(document.getElementById('dilo-credits').textContent)+'</pre></details>':''}</div>
  ${btn('close','','Fertig','btn primary full section-space')}`,'wide','settings');
  D.mic.initPanel();
 }
-Object.assign(D,{lead,tabs,launch,pathPage,wordsPage,wordList,wordPool,cardModal,numberModal,grammarPage,ruleModal,scenePage,sceneModal,progressPage,reviewModal,settings,goalModal});
+Object.assign(D,{lead,tabs,launch,pathPage,wordsPage,wordList,wordPool,cardModal,numberModal,grammarPage,ruleModal,scenePage,sceneModal,progressPage,reviewModal,settings,changeName,goalModal});
 })(Dilo);

@@ -3,7 +3,8 @@
 const fs=require('fs');
 require('../app/course.js');require('../app/voices.js');
 const list=[...new Set(Object.keys({...Dilo.voiceMap.a,...Dilo.voiceMap.b})
-  .map(s=>s.toLocaleLowerCase('es').replace(/[^a-záéíóúñü ]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean))];
+  // The model's Spanish lexicon uses the French spelling for this word.
+  .map(s=>s.toLocaleLowerCase('es').replace(/\bcruasanes\b/g,'croissants').replace(/[^a-záéíóúñü ]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean))];
 list.push('no sí gracias vale hola qué tal bien por favor quiero quisiera deseo desearía para mi mí gustaría',
   'dónde es están cuanto cuesta cuantos cómo hay un una dos tres sin con leche agua y cerveza',
   'yo soy alemán alemana de alemania llamo te llamas nombre normalmente norma norman roma hombre',

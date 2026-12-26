@@ -23,7 +23,7 @@ Soy de Alemania.|Ich komme aus Deutschland.|Soy de und das Land reichen schon. I
 ¿Y tú?|Und du?|Das einzelne y klingt wie i. Damit gibst du die Frage zurück.`,
 ['Me llamo und te llamas', 'Für deinen Namen verwendest du me llamo. Fragst du eine Person per Du, sagst du ¿Cómo te llamas? Das yo für „ich“ entfällt meist.', 'Me llamo Norman. ¿Y tú?', 'Ich heiße Norman. Und du?', '¿Cómo te ___?', 'llamas', 'llamo', 'llaman', 'Te gehört hier zu llamas. Die Form llamo passt zu me.'],
 ['Hola, me llamo Ana. Soy de Málaga.', 'Hallo, ich heiße Ana. Ich komme aus Málaga.', 'Was erfährst du über Ana?', 'Sie kommt aus Málaga.', 'Sie kommt aus Deutschland.', 'Sie fährt nach Málaga.'],
-`Hola, me llamo Ana. ¿Cómo te llamas?|Hallo, ich heiße Ana. Wie heißt du?|1|Verrate mir deinen Namen.|Soy Norman.
+`Hola, me llamo Ana. ¿Cómo te llamas?|Hallo, ich heiße Ana. Wie heißt du?|1|Stell dich für diese Übung als Norman vor.|Soy Norman.
 Encantada. ¿De dónde eres?|Freut mich. Woher kommst du?|4|Sag, dass du aus Deutschland kommst.|Vengo de Alemania.~Soy alemán.`);
 
 lesson('bien', 'Wie geht’s?', 'Frag nach dem Befinden und gib die Frage zurück.',
